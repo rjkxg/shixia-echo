@@ -192,7 +192,62 @@ body.hastouch #touch.hide{display:none!important}
   display:none;align-items:center;justify-content:center;text-align:center;font-size:16px;
   letter-spacing:1px;line-height:2;padding:30px}
 body.hastouch.needrotate #rotateTip{display:flex}
-/* 触屏：禁双击缩放、禁长按选中、禁橡皮筋 */
+/* ───── 新手教程引导条 ───── */
+#tutBar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:22;
+  width:min(680px,calc(100vw - 40px));display:none;padding:0 0 18px}
+#tutBar.show{display:block}
+#tutCard{background:linear-gradient(180deg,rgba(8,26,30,.97),rgba(5,18,22,.98));
+  border:1px solid rgba(110,225,235,.34);border-radius:12px;
+  box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 0 1px rgba(110,225,235,.08) inset;
+  padding:16px 20px 15px;position:relative;overflow:hidden}
+#tutCard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,#7ef0e2,#2f8f9e)}
+#tutHead{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+#tutStep{font:700 11px/1 Consolas,monospace;letter-spacing:2px;color:#7ef0e2;
+  border:1px solid rgba(126,240,226,.4);border-radius:3px;padding:3px 7px}
+#tutTitle{font-size:15px;letter-spacing:2px;color:#d6fbf6;font-weight:700}
+#tutBody{font-size:13.5px;line-height:1.85;color:#a9cbc7}
+#tutBody kbd{font:600 11px/1 Consolas,monospace;background:rgba(126,240,226,.13);
+  border:1px solid rgba(126,240,226,.3);border-color:rgba(126,240,226,.3);
+  border-radius:3px;padding:2px 5px;color:#bff8f2;margin:0 1px}
+#tutBody b{color:#eaf8f6}
+#tutBody .tutk{color:#ffd98a}
+#tutHint{margin-top:10px;padding:8px 11px;background:rgba(126,240,226,.07);
+  border-left:2px solid rgba(126,240,226,.5);border-radius:0 4px 4px 0;
+  font-size:13px;color:#bfeee8;line-height:1.6}
+#tutHint kbd{font:600 11px/1 Consolas,monospace;background:rgba(126,240,226,.16);
+  border:1px solid rgba(126,240,226,.35);border-radius:3px;padding:2px 5px;color:#eafffb}
+#tutFoot{margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+#tutSkip{font-size:12px;color:#6c8f8b;cursor:pointer;letter-spacing:1px;
+  border-bottom:1px dotted rgba(108,143,139,.5);padding-bottom:1px}
+#tutSkip:hover{color:#a9cbc7}
+#tutGo{font:600 12px/1 inherit;letter-spacing:2px;color:#06171a;cursor:pointer;
+  background:linear-gradient(180deg,#8ff3e6,#4fc9bd);border:0;border-radius:5px;
+  padding:9px 20px;box-shadow:0 2px 10px rgba(79,201,189,.35)}
+#tutGo:hover{filter:brightness(1.08)}
+#tutGo.done{background:linear-gradient(180deg,#ffd98a,#d9a544)}
+#tutDots{display:flex;gap:5px;margin-right:auto}
+#tutDots i{width:16px;height:3px;border-radius:2px;background:rgba(126,240,226,.2);
+  transition:.25s;display:block}
+#tutDots i.on{background:#7ef0e2;box-shadow:0 0 8px rgba(126,240,226,.7)}
+#tutDots i.ok{background:rgba(126,240,226,.55)}
+/* 触屏：教程条上移，让开摇杆/按钮 */
+body.hastouch #tutBar{bottom:0;width:calc(100vw - 24px);padding-bottom:8px}
+body.hastouch #tutCard{padding:11px 14px 10px}
+body.hastouch #tutBody{font-size:12px;line-height:1.6}
+body.hastouch #tutHint{font-size:11.5px;padding:6px 9px;margin-top:6px}
+@media (max-height:430px){
+  body.hastouch #tutBar{width:calc(100vw - 200px);left:auto;right:auto;margin-left:0;
+    transform:none;left:110px;bottom:6px}
+  body.hastouch #tutCard{padding:8px 11px}
+  body.hastouch #tutBody{font-size:11px;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.hastouch #tutHint{font-size:10.5px;margin-top:4px;padding:4px 7px}
+  body.hastouch #tutTitle{font-size:12px}
+  body.hastouch #tutFoot{margin-top:6px}
+  body.hastouch #tutGo{padding:6px 14px;font-size:11px}
+}
+
 body.hastouch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 body.hastouch #cv3d,body.hastouch #cv{touch-action:none}
 /* 触屏设备：键盘提示换掉，字号放大，HUD 避让控件 */
@@ -266,6 +321,20 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
 </div>
 <div id="hint"></div>
 <div id="toast"></div>
+
+<!-- 新手教程引导条 -->
+<div id="tutBar"><div id="tutCard">
+  <div id="tutHead">
+    <span id="tutStep">STEP 1/5</span>
+    <span id="tutTitle">第一步 · 走</span>
+  </div>
+  <div id="tutBody"></div>
+  <div id="tutHint"></div>
+  <div id="tutFoot">
+    <div id="tutDots"><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="tutSkip">跳过教程</span>
+  </div>
+</div></div>
 <div id="flash"></div>
 
 <div class="layer center" id="titleL"><div class="box">
@@ -274,11 +343,12 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
   <div class="tag">同一个房间，七十个不同的此刻。<br>有人在这里被按住脉搏，等一个人来。</div>
   <div>
     <span class="btn" id="btnNew">开始调查</span>
+    <span class="btn dim" id="btnTut">新手教程</span>
     <span class="btn dim" id="btnCont">继续上次</span>
     <span class="btn dim" id="btnCases">案件列表</span>
     <span class="btn dim" id="btnHelp">操作说明</span>
   </div>
-  <div class="foot">建议戴耳机 · 进度只保存在这台电脑的浏览器里</div>
+  <div class="foot">建议戴耳机 · 没玩过就先点「新手教程」，两分钟学会怎么走、怎么看、怎么穿层</div>
 </div></div>
 
 <div class="layer" id="dialogL"><div id="dialogBox">
@@ -851,6 +921,7 @@ function draw(){
   drawVignette();
   if(flashA>0){ ctx.save(); ctx.globalAlpha=flashA; ctx.fillStyle='#bff8f2'; ctx.fillRect(-2000,-2000,6000,6000); ctx.restore(); flashA=Math.max(0,flashA-0.05); }
   if(transit){ drawTransit(); }
+  tutTick();
   syncTouch();
   requestAnimationFrame(draw);
 }
@@ -1085,7 +1156,7 @@ function drawTransit(){
 function hud(){
   if(!G) return;
   var def=G.def;
-  $('lvlTag').textContent='CASE 0'+def.id+' · '+def.name;
+  $('lvlTag').textContent = def.tut ? 'TUTORIAL · '+def.name : 'CASE 0'+def.id+' · '+def.name;
   var obj='';
   (def.objectives||[]).forEach(function(o){ obj+='· '+o+'<br>'; });
   obj += '<span style="color:#5f8f92">· '+(G.cur==='present'?'现在在闪光里':'过去在琥珀色里')+'</span>';
@@ -1125,6 +1196,7 @@ function move(dir){
   p[0]=nx; p[1]=ny;
   stepTime(0.25);
   hud();
+  tutTick();
 }
 function enterOther(byForce){
   if(mode!=='playing') return;
@@ -1140,6 +1212,7 @@ function enterOther(byForce){
   showHint(to==='past'?'过去。这里的东西，全凭你在「现在」看清楚过什么。':'现在。你能亲手改变这一层。',2600);
   enterOtherDone();
   hud();
+  tutTick();
 }
 
 function interact(){
@@ -1164,6 +1237,7 @@ function interact(){
   // 门禁 / 裂隙
   if(E.hasAt(G.def.doors,fx,fy)||E.hasAt(G.def.fissures,fx,fy)){ enterOther(true); return; }
   toast('什么也没有。');
+  tutTick();
 }
 function same(a,b){ return a[0]===b[0]&&a[1]===b[1]; }
 
@@ -1264,6 +1338,7 @@ function closeDialog(){
   if(dc){ var f=dc; dc=null; f(); return; }
   if(G && G.pendingClear){ G.pendingClear=false; showClear(); return; }
   if(mode==='dialog') mode='playing';
+  tutTick();
 }
 $('dialogL').addEventListener('click', function(){ if(DQ.length) nextDialog(); else closeDialog(); });
 
@@ -1303,6 +1378,7 @@ function clearCond(){
 function tryClear(){
   if(mode!=='playing' && mode!=='dialog') return;
   if(!G || G.cleared || !clearCond()) return;
+  if(tutOn || G.isTut){ return; }   // 教程不走通关结算，由 tutTick 收尾
   G.pendingClear=true;
 }
 function enterOtherDone(){ /* 进入另一层时也检查一次 */ tryClear(); }
@@ -1607,6 +1683,172 @@ document.addEventListener('pointerdown', function(e){
   if(DQ.length) nextDialog(); else closeDialog();
 }, {passive:false});
 
+/* ------------------ 新手教程 ------------------ */
+/* 教程是一份独立关卡（不进 LEVELS，不影响存档/案件列表），
+   配一条底部引导条，每步都用探针检查玩家是否真的做到了。 */
+var TUT = {
+  id: -1,
+  tut: true,
+  name: '学会看',
+  place: '观澜大厦 · 未启用的会议室',
+  lay: 1,
+  start: 1220, end: 1290,
+  spawn: [9, 6],
+  map: [
+    '###################',
+    '#.................#',
+    '#.................#',
+    '#.................#',
+    '#....##.....##....#',
+    '#.................#',
+    '#.................#',
+    '#.................#',
+    '#....##.....##....#',
+    '#.................#',
+    '#.................#',
+    '#.................#',
+    '###################'
+  ],
+  blood: [[9, 5]],
+  fissures: [[11, 6]],
+  doors: [],
+  clocks: [{ at: [7, 9], m: 2 }],
+  cabinet: [9, 9],
+  crates: [],
+  items: [],
+  plate: null,
+  quiz: [],
+  objectives: ['跟着下面的引导条做', '学会了就能开始查案'],
+  intro: [
+    { who:'', text:'（教程）这不是案子。这是让你先学会走路的走廊。' },
+    { who:'你', text:'……右手还在抖。刚才那口冷咖啡的味道还没散。' },
+    { who:'', text:'空会议室。脚边有一块深色印子，右边有一道不自然的裂缝。' },
+    { who:'', text:'先学会三件事：怎么走、怎么看、怎么穿到另一层去。' }
+  ]
+};
+
+var TUT_STEPS = [
+  {
+    title: '走 · 移动',
+    body: '用 <b>WASD</b>（手机拖<b>左下摇杆</b>）走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。',
+    hint: '往上走一格，踩到那块深色印子上。',
+    need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
+  },
+  {
+    title: '看 · 调查',
+    body: '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。',
+    hint: '按 <b>Z</b>，看清它。',
+    need: function(){ return G && G.seenBlood && G.seenBlood.present; }
+  },
+  {
+    title: '穿 · 跨层',
+    body: '右边那道<b>裂缝</b>就是门。<b>走过去就穿层</b>——不用按任何键。<br>扫描线在切它：只有亮着的那一半能走，暗的那一半是墙。',
+    hint: '往右走两格，踩上裂缝。',
+    need: function(){ return G && G.cur === 'past'; }
+  },
+  {
+    title: '拨 · 信号钟',
+    body: '你现在在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：一次拨动，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
+    hint: '原地按 <b>Z</b> 穿回「现在」，再去左下角那座钟前按 <b>Z</b>。',
+    need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
+  },
+  {
+    title: '开 · 收尾',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会穿、会拨——你已经会了。正式案子里，这四件事拼起来，就是一条人命。',
+    hint: '走到下面的柜子前按 <b>Z</b>，教程结束。',
+    need: function(){ return G && G.cabinetDone; }
+  }
+];
+
+var tutOn = false, tutStep = 0, tutShown = -1;
+
+/* 教程状态：把 TUT 临时挂进 LEVELS 借 createState 建，建完立刻摘掉 */
+function createTutState(){
+  var n=E.LEVELS.length;
+  E.LEVELS.push(TUT);
+  var S=E.createState(n);
+  E.LEVELS.length=n;
+  S.isTut=true;
+  S.li=-1;
+  S.seenBlood={present:false,past:false};
+  S.seenCrates={present:false,past:false};
+  S.cabinetDone=false;
+  S.log=[];
+  return S;
+}
+
+function tutStart(){
+  tutOn=true; tutStep=0; tutShown=-1;
+  closeAll();
+  G=createTutState();
+  G.seenBlood={present:false,past:false};
+  G.seenCrates={present:false,past:false};
+  $('hud').classList.add('show');
+  hud();
+  tutRender();
+  // 先讲两句，再进引导
+  askDialog(TUT.intro.slice(), function(){ mode='playing'; });
+}
+
+function tutRender(){
+  var bar=$('tutBar');
+  if(!tutOn){ bar.classList.remove('show'); return; }
+  var st=TUT_STEPS[tutStep];
+  if(!st){ tutEnd(true); return; }
+  bar.classList.add('show');
+  $('tutStep').textContent='STEP '+(tutStep+1)+'/'+TUT_STEPS.length;
+  $('tutTitle').textContent=st.title;
+  $('tutBody').innerHTML=st.body;
+  $('tutHint').innerHTML='▸ '+st.hint;
+  var dots=$('tutDots').children;
+  for(var i=0;i<dots.length;i++){
+    dots[i].className = i<tutStep?'ok':(i===tutStep?'on':'');
+  }
+  // 步骤切换时闪一下
+  if(tutShown!==tutStep){
+    tutShown=tutStep;
+    var c=$('tutCard');
+    c.style.transition='none'; c.style.transform='translateY(8px)'; c.style.opacity='.5';
+    requestAnimationFrame(function(){
+      c.style.transition='transform .3s cubic-bezier(.2,.8,.3,1),opacity .3s';
+      c.style.transform='translateY(0)'; c.style.opacity='1';
+    });
+  }
+}
+
+/* 每帧探针：条件满足且不在对话里，就推进 */
+function tutTick(){
+  if(!tutOn||!G) return;
+  if(mode==='dialog') return;          // 对话时不推进，等玩家读完
+  if(mode!=='playing') return;
+  var guard=0;
+  while(guard++<6){
+    var st=TUT_STEPS[tutStep];
+    if(!st) break;
+    if(!st.need()) break;
+    tutStep++;
+    tutRender();
+  }
+}
+
+function tutEnd(silent){
+  tutOn=false;
+  $('tutBar').classList.remove('show');
+  save.tutDone=true; persist();
+  if(!silent){
+    askDialog([
+      {who:'', text:'教程结束。你现在知道该怎么做了。'},
+      {who:'她（它）', text:'那就来吧。第一个现场，门在档案室东墙下面。'}
+    ], function(){
+      // 回标题，让玩家自己开始正式案件
+      G=null; mode='title';
+      $('hud').classList.remove('show');
+      closeAll();
+      $('titleL').classList.add('show');
+    });
+  }
+}
+
 window.addEventListener('keydown', function(e){
   if(e.key==='Escape'){
     if(mode==='playing'){ mode='paused'; $('menuL').classList.add('show'); }
@@ -1624,6 +1866,8 @@ window.addEventListener('keydown', function(e){
 });
 function rewind(){
   if(!G) return;
+  // 教程里回溯 = 直接重来教程
+  if(G.isTut||tutOn){ tutStart(); toast('教程重新开始。'); return; }
   var kc={present:G.seenBlood.present, past:G.seenBlood.past};
   var li=G.li, rw=G.rewinds||0, t0=G.t0;
   G=E.createState(li);
@@ -1650,6 +1894,8 @@ function timeUp(){
 /* ------------------ 按钮绑定 ------------------ */
 function bind(id, fn){ var el=$(id); if(el) el.onclick=fn; }
 bind('btnNew', function(){ closeAll(); save.unlocked=Math.max(1,save.unlocked); startLevel(0); });
+bind('btnTut', function(){ tutStart(); });
+bind('tutSkip', function(){ tutEnd(false); });
 bind('btnCont', function(){ closeAll(); startLevel(Math.min(save.unlocked-1, E.LEVELS.length-1)); });
 bind('btnCases', openLevels);
 bind('btnHelp', function(){ $('helpL').classList.add('show'); });
