@@ -55,6 +55,62 @@ h1,h2,h3{font-weight:600;margin:0}
 #clockSub{font-size:12px;color:#5d9ea0;letter-spacing:2px;text-align:right}
 #mind{font-size:11px;color:#c9a06a;margin-top:3px;letter-spacing:2px;min-height:14px}
 
+/* ---------- 时隙怀表 ---------- */
+#watch{
+  position:fixed; right:26px; bottom:96px; z-index:60;
+  width:88px; height:88px; border-radius:50%;
+  display:none; place-items:center; cursor:pointer;
+  background:radial-gradient(circle at 34% 28%, rgba(150,240,232,.30), rgba(16,30,38,.88) 68%);
+  border:2px solid rgba(120,240,230,.55);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 22px rgba(90,220,215,.28), inset 0 0 18px rgba(90,220,215,.18);
+  transition:transform .16s ease, box-shadow .25s ease, border-color .3s ease;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+#watch.show{ display:grid; }
+#watch:hover{ transform:scale(1.06); box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 34px rgba(90,220,215,.5), inset 0 0 22px rgba(90,220,215,.28); }
+#watch:active{ transform:scale(.94); }
+#watch svg{ position:absolute; inset:0; width:100%; height:100%; }
+#watch .wg{ fill:none; stroke:rgba(140,235,225,.75); stroke-width:1.4; }
+#watch .wt{ stroke:rgba(255,205,120,.95); stroke-width:2.6; stroke-linecap:round; transform-origin:44px 44px; transition:transform .5s cubic-bezier(.3,1.5,.5,1); }
+#watch .wb{ fill:rgba(120,240,230,.9); }
+#watch .wl{
+  position:absolute; left:0; right:0; bottom:-19px; text-align:center;
+  font-size:11px; letter-spacing:.12em; color:rgba(160,240,232,.9);
+  text-shadow:0 1px 4px #000; pointer-events:none; white-space:nowrap;
+}
+#watch .wh{
+  position:absolute; left:0; right:0; top:-17px; text-align:center;
+  font-size:10px; letter-spacing:.18em; color:rgba(255,205,120,.85);
+  text-shadow:0 1px 4px #000; pointer-events:none;
+}
+/* 在「过去」时，整块表换成琥珀色 */
+body.past #watch{
+  border-color:rgba(255,190,110,.7);
+  background:radial-gradient(circle at 34% 28%, rgba(255,200,120,.32), rgba(40,24,12,.9) 68%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 26px rgba(255,170,80,.4), inset 0 0 20px rgba(255,170,80,.2);
+}
+body.past #watch .wg{ stroke:rgba(255,200,130,.8); }
+body.past #watch .wb{ fill:rgba(255,190,110,.95); }
+body.past #watch .wl{ color:rgba(255,205,140,.95); }
+/* 按下的那一下：涟漪 */
+#watch .wripple{
+  position:absolute; inset:0; border-radius:50%; border:2px solid rgba(140,235,225,.85);
+  opacity:0; pointer-events:none;
+}
+#watch.gop .wripple{ animation:wr .55s ease-out; }
+@keyframes wr{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(1.65); opacity:0; } }
+
+@media (max-width:820px){
+  #watch{ right:14px; bottom:150px; width:74px; height:74px; }
+  #watch .wl{ font-size:10px; bottom:-17px; }
+}
+@media (max-height:430px) and (orientation:landscape){
+  #watch{ right:12px; bottom:12px; width:64px; height:64px; }
+  #watch .wl{ display:none; }
+  #watch .wh{ display:none; }
+}
+
 #inventory{position:fixed;left:14px;bottom:12px;display:flex;gap:8px;z-index:10;pointer-events:none}
 #inventory:empty{display:none}
 .slot{min-width:56px;padding:5px 10px;border:1px solid #2a5b62;background:rgba(6,18,22,.85);border-radius:3px;
@@ -252,7 +308,63 @@ body.hastouch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:no
 body.hastouch #cv3d,body.hastouch #cv{touch-action:none}
 /* 触屏设备：键盘提示换掉，字号放大，HUD 避让控件 */
 body.hastouch #keysHint{display:none}
-body.hastouch #inventory{bottom:auto;top:56px}
+body.hastouch /* ---------- 时隙怀表 ---------- */
+#watch{
+  position:fixed; right:26px; bottom:96px; z-index:60;
+  width:88px; height:88px; border-radius:50%;
+  display:none; place-items:center; cursor:pointer;
+  background:radial-gradient(circle at 34% 28%, rgba(150,240,232,.30), rgba(16,30,38,.88) 68%);
+  border:2px solid rgba(120,240,230,.55);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 22px rgba(90,220,215,.28), inset 0 0 18px rgba(90,220,215,.18);
+  transition:transform .16s ease, box-shadow .25s ease, border-color .3s ease;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+#watch.show{ display:grid; }
+#watch:hover{ transform:scale(1.06); box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 34px rgba(90,220,215,.5), inset 0 0 22px rgba(90,220,215,.28); }
+#watch:active{ transform:scale(.94); }
+#watch svg{ position:absolute; inset:0; width:100%; height:100%; }
+#watch .wg{ fill:none; stroke:rgba(140,235,225,.75); stroke-width:1.4; }
+#watch .wt{ stroke:rgba(255,205,120,.95); stroke-width:2.6; stroke-linecap:round; transform-origin:44px 44px; transition:transform .5s cubic-bezier(.3,1.5,.5,1); }
+#watch .wb{ fill:rgba(120,240,230,.9); }
+#watch .wl{
+  position:absolute; left:0; right:0; bottom:-19px; text-align:center;
+  font-size:11px; letter-spacing:.12em; color:rgba(160,240,232,.9);
+  text-shadow:0 1px 4px #000; pointer-events:none; white-space:nowrap;
+}
+#watch .wh{
+  position:absolute; left:0; right:0; top:-17px; text-align:center;
+  font-size:10px; letter-spacing:.18em; color:rgba(255,205,120,.85);
+  text-shadow:0 1px 4px #000; pointer-events:none;
+}
+/* 在「过去」时，整块表换成琥珀色 */
+body.past #watch{
+  border-color:rgba(255,190,110,.7);
+  background:radial-gradient(circle at 34% 28%, rgba(255,200,120,.32), rgba(40,24,12,.9) 68%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 26px rgba(255,170,80,.4), inset 0 0 20px rgba(255,170,80,.2);
+}
+body.past #watch .wg{ stroke:rgba(255,200,130,.8); }
+body.past #watch .wb{ fill:rgba(255,190,110,.95); }
+body.past #watch .wl{ color:rgba(255,205,140,.95); }
+/* 按下的那一下：涟漪 */
+#watch .wripple{
+  position:absolute; inset:0; border-radius:50%; border:2px solid rgba(140,235,225,.85);
+  opacity:0; pointer-events:none;
+}
+#watch.gop .wripple{ animation:wr .55s ease-out; }
+@keyframes wr{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(1.65); opacity:0; } }
+
+@media (max-width:820px){
+  #watch{ right:14px; bottom:150px; width:74px; height:74px; }
+  #watch .wl{ font-size:10px; bottom:-17px; }
+}
+@media (max-height:430px) and (orientation:landscape){
+  #watch{ right:12px; bottom:12px; width:64px; height:64px; }
+  #watch .wl{ display:none; }
+  #watch .wh{ display:none; }
+}
+
+#inventory{bottom:auto;top:56px}
 body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
 @media (max-width:640px){
   body.hastouch #clock{font-size:19px}
@@ -272,7 +384,63 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
   body.hastouch #clock{font-size:16px;line-height:1.2}
   body.hastouch #clockSub{font-size:10px}
   body.hastouch #mind{font-size:10px;line-height:1.5}
-  body.hastouch #inventory{top:44px}
+  body.hastouch /* ---------- 时隙怀表 ---------- */
+#watch{
+  position:fixed; right:26px; bottom:96px; z-index:60;
+  width:88px; height:88px; border-radius:50%;
+  display:none; place-items:center; cursor:pointer;
+  background:radial-gradient(circle at 34% 28%, rgba(150,240,232,.30), rgba(16,30,38,.88) 68%);
+  border:2px solid rgba(120,240,230,.55);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 22px rgba(90,220,215,.28), inset 0 0 18px rgba(90,220,215,.18);
+  transition:transform .16s ease, box-shadow .25s ease, border-color .3s ease;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+#watch.show{ display:grid; }
+#watch:hover{ transform:scale(1.06); box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 34px rgba(90,220,215,.5), inset 0 0 22px rgba(90,220,215,.28); }
+#watch:active{ transform:scale(.94); }
+#watch svg{ position:absolute; inset:0; width:100%; height:100%; }
+#watch .wg{ fill:none; stroke:rgba(140,235,225,.75); stroke-width:1.4; }
+#watch .wt{ stroke:rgba(255,205,120,.95); stroke-width:2.6; stroke-linecap:round; transform-origin:44px 44px; transition:transform .5s cubic-bezier(.3,1.5,.5,1); }
+#watch .wb{ fill:rgba(120,240,230,.9); }
+#watch .wl{
+  position:absolute; left:0; right:0; bottom:-19px; text-align:center;
+  font-size:11px; letter-spacing:.12em; color:rgba(160,240,232,.9);
+  text-shadow:0 1px 4px #000; pointer-events:none; white-space:nowrap;
+}
+#watch .wh{
+  position:absolute; left:0; right:0; top:-17px; text-align:center;
+  font-size:10px; letter-spacing:.18em; color:rgba(255,205,120,.85);
+  text-shadow:0 1px 4px #000; pointer-events:none;
+}
+/* 在「过去」时，整块表换成琥珀色 */
+body.past #watch{
+  border-color:rgba(255,190,110,.7);
+  background:radial-gradient(circle at 34% 28%, rgba(255,200,120,.32), rgba(40,24,12,.9) 68%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 0 26px rgba(255,170,80,.4), inset 0 0 20px rgba(255,170,80,.2);
+}
+body.past #watch .wg{ stroke:rgba(255,200,130,.8); }
+body.past #watch .wb{ fill:rgba(255,190,110,.95); }
+body.past #watch .wl{ color:rgba(255,205,140,.95); }
+/* 按下的那一下：涟漪 */
+#watch .wripple{
+  position:absolute; inset:0; border-radius:50%; border:2px solid rgba(140,235,225,.85);
+  opacity:0; pointer-events:none;
+}
+#watch.gop .wripple{ animation:wr .55s ease-out; }
+@keyframes wr{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(1.65); opacity:0; } }
+
+@media (max-width:820px){
+  #watch{ right:14px; bottom:150px; width:74px; height:74px; }
+  #watch .wl{ font-size:10px; bottom:-17px; }
+}
+@media (max-height:430px) and (orientation:landscape){
+  #watch{ right:12px; bottom:12px; width:64px; height:64px; }
+  #watch .wl{ display:none; }
+  #watch .wh{ display:none; }
+}
+
+#inventory{top:44px}
   body.hastouch #hint{font-size:13px;padding:0 76px;line-height:1.45}
   body.hastouch #toast{font-size:13px;top:auto;bottom:150px}
   #stick{width:96px;height:96px;left:12px;bottom:12px}
@@ -299,6 +467,19 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
 </div>
 <div id="inventory"></div>
 
+<!-- 时隙怀表：点一下就换时刻 -->
+<div id="watch" title="时隙怀表（V）">
+  <svg viewBox="0 0 88 88">
+    <circle class="wg" cx="44" cy="44" r="31"/>
+    <circle class="wg" cx="44" cy="44" r="25" style="opacity:.45;stroke-dasharray:1 4"/>
+    <line class="wt" id="watchHand" x1="44" y1="44" x2="44" y2="22"/>
+    <circle class="wb" cx="44" cy="44" r="3"/>
+  </svg>
+  <span class="wripple"></span>
+  <span class="wh">时隙怀表</span>
+  <span class="wl" id="watchLbl">现在</span>
+</div>
+
 <!-- 触屏控件 -->
 <div id="touch">
   <div id="stick">
@@ -309,13 +490,14 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
     <div class="tb tbMain" id="actInteract" data-k="interact"><b>Z</b>调查</div>
     <div class="tb" data-k="wait"><b>X</b>等待</div>
     <div class="tb" data-k="codex"><b>J</b>档案</div>
+    <div class="tb tbWatch" data-k="watch"><b>V</b>换时刻</div>
     <div class="tb" data-k="rewind"><b>T</b>回溯</div>
   </div>
 </div>
 <div id="rotateTip">请把手机横过来<br><span style="opacity:.6;font-size:13px">横屏视野更宽，操作更顺手</span></div>
 <div id="keysHint">
   <b>WASD</b> 移动 · <b>Z/空格</b> 调查<br>
-  <b>X</b> 等待一分钟 · <b>T</b> 回溯到开场<br>
+  <b>V</b> 拨怀表换时刻（随时可用）· <b>X</b> 等待一分钟 · <b>T</b> 回溯到开场<br>
   <b>J</b> 档案 · <b>H</b> 帮助 · <b>Esc</b> 菜单<br>
   <span class="camhint"><b>拖动</b> 转视角 · <b>滚轮</b> 缩放 · <b>右键</b> 平移 · <b>Q/E</b> 旋转 · <b>R</b> 复位 · <b>F1</b> 3D自查</span>
 </div>
@@ -923,6 +1105,7 @@ function draw(){
   if(transit){ drawTransit(); }
   tutTick();
   syncTouch();
+  syncWatch();
   requestAnimationFrame(draw);
 }
 
@@ -1167,6 +1350,7 @@ function hud(){
   var left=def.end-G.t;
   $('clockSub').textContent = left>0 ? '距离证据湮灭 '+Math.ceil(left)+' 分' : '证据已湮灭';
   $('mind').textContent = G.cur==='past' ? '记忆层 · 你不在场' : '';
+  syncWatch();
   // 背包
   var inv='';
   (G.def.items||[]).forEach(function(it){
@@ -1189,8 +1373,8 @@ function move(dir){
   // 推箱子
   if(E.crateAt(G,G.cur,nx,ny)>=0 && c!=='#'){ toast('箱子推不动——得先弄清楚它。'); return; }
   if(E.blocked(G,G.cur,nx,ny)){ return; }
-  // 裂隙 / 门禁 → 掉进过去
-  if(E.hasAt(G.def.fissures,nx,ny) || E.hasAt(G.def.doors,nx,ny)){
+  // 门禁：门是空间上的隔断，仍要穿过去才换层
+  if(E.hasAt(G.def.doors,nx,ny)){
     enterOther(true); return;
   }
   p[0]=nx; p[1]=ny;
@@ -1198,21 +1382,41 @@ function move(dir){
   hud();
   tutTick();
 }
-function enterOther(byForce){
-  if(mode!=='playing') return;
+function enterOther(byForce, via){
+  if(mode!=='playing'||!G) return;
   var from=G.cur, to=E.OTHER(from);
   transit={from:from,to:to,start:now()};
-  flashA=0.5;
+  flashA=0.6;
   G.cur=to;
-  if(!G.pos[to]) G.pos[to]=G.def.spawn.slice();
-  // 进入的那一层：给一块落脚地
-  if(E.blocked(G,to,G.pos[to][0],G.pos[to][1])) G.pos[to]=G.def.spawn.slice();
-  E.spawnGate(G);
+  // 换层时站在原地——怀表是「就地跳时刻」，不该把人挪走
+  if(!G.pos[to]) G.pos[to]=G.pos[from].slice();
+  if(E.blocked(G,to,G.pos[to][0],G.pos[to][1])){
+    // 同一格在这一层是墙，才退到出生点
+    G.pos[to]=G.def.spawn.slice();
+    showHint('这一格在那边是实心的，你被挤回了入口。',2400);
+  }
+  if(via==='door') E.spawnGate(G);
   stepTime(0.5);
-  showHint(to==='past'?'过去。这里的东西，全凭你在「现在」看清楚过什么。':'现在。你能亲手改变这一层。',2600);
+  var msg=to==='past'
+    ? '过去。这里的东西，全凭你在「现在」看清楚过什么。'
+    : '现在。你能亲手改变这一层。';
+  showHint(msg,2600);
   enterOtherDone();
   hud();
+  syncWatch();
   tutTick();
+}
+
+/* 怀表：随便站在哪，按一下就在两个时刻之间跳 */
+function pocketSwitch(){
+  if(mode!=='playing'||!G){ return; }
+  if(G.watchBroken){ toast('表还在走，可它的针拨不动。'); return; }
+  enterOther(true,'watch');
+  if(G.cur==='past'){
+    toast('滴答——你踩进了'+ (G.def.end? '另一段时间' : '过去') +'。');
+  } else {
+    toast('滴答——回来了，回到「现在」。');
+  }
 }
 
 function interact(){
@@ -1232,10 +1436,10 @@ function interact(){
     if(G.def.cabinet && same(G.def.cabinet,[tx,ty])){ readCabinet(); return; }
     if(G.def.plate && same(G.def.plate,[tx,ty])){ readPlate(); return; }
     var g=E.gateAt(G,ln,tx,ty);
-    if(g){ enterOther(false); return; }
+    if(g){ enterOther(false,'door'); return; }
   }
-  // 门禁 / 裂隙
-  if(E.hasAt(G.def.doors,fx,fy)||E.hasAt(G.def.fissures,fx,fy)){ enterOther(true); return; }
+  // 门禁
+  if(E.hasAt(G.def.doors,fx,fy)){ enterOther(true); return; }
   toast('什么也没有。');
   tutTick();
 }
@@ -1639,10 +1843,34 @@ function doKey(k){
   if(k==='codex'){ if(G && (mode==='playing'||mode==='paused'||mode==='clear')) openCodex(mode==='clear'); return; }
   if(mode!=='playing') return;
   if(k==='interact') interact();
+  else if(k==='watch'){ watchPulse(); pocketSwitch(); }
   else if(k==='wait') waitMinute();
   else if(k==='rewind') rewind();
 }
 
+/* ---------------- 时隙怀表 ---------------- */
+var _watchIn = false;
+function syncWatch(){
+  var w=$('watch'); if(!w) return;
+  var tl=$('titleL');
+  var on = !!(G && mode==='playing' && !(tl && tl.classList.contains('show')));
+  if(on !== _watchIn){ _watchIn = on; w.classList.toggle('show', on); }
+  if(!G) return;
+  var past = G.cur==='past';
+  document.body.classList.toggle('past', past);
+  var hand=$('watchHand');
+  // 现在：指针竖在 12 点；过去：转半圈指到 6 点
+  if(hand) hand.style.transform = past ? 'rotate(180deg)' : 'rotate(0deg)';
+  var lb=$('watchLbl');
+  if(lb) lb.textContent = past ? '过去' : '现在';
+  w.setAttribute('title', past?'时隙怀表 · 正在过去（点一下回现在）':'时隙怀表 · 正在现在（点一下去过去）');
+}
+function watchPulse(){
+  var w=$('watch'); if(!w) return;
+  w.classList.remove('gop');
+  void w.offsetWidth;
+  w.classList.add('gop');
+}
 /* 竖屏提示：只在真机触屏时出现 */
 function checkRotate(){
   if(!IS_TOUCH){ document.body.classList.remove('needrotate'); return; }
@@ -1710,7 +1938,7 @@ var TUT = {
     '###################'
   ],
   blood: [[9, 5]],
-  fissures: [[11, 6]],
+  fissures: [],
   doors: [],
   clocks: [{ at: [7, 9], m: 2 }],
   cabinet: [9, 9],
@@ -1719,11 +1947,13 @@ var TUT = {
   plate: null,
   quiz: [],
   objectives: ['跟着下面的引导条做', '学会了就能开始查案'],
+  watch: true,
   intro: [
     { who:'', text:'（教程）这不是案子。这是让你先学会走路的走廊。' },
     { who:'你', text:'……右手还在抖。刚才那口冷咖啡的味道还没散。' },
-    { who:'', text:'空会议室。脚边有一块深色印子，右边有一道不自然的裂缝。' },
-    { who:'', text:'先学会三件事：怎么走、怎么看、怎么穿到另一层去。' }
+    { who:'', text:'空会议室。地上有一块深色的印子。你右手心攥着一样东西——一只旧怀表，表壳上刻着「时隙」。' },
+    { who:'', text:'点它，或者按 V，你就地拨到另一个时刻。再点一下，回来。站在哪儿都能拨。' },
+    { who:'', text:'先学会三件事：怎么走、怎么看、怎么拨时刻。' }
   ]
 };
 
@@ -1741,15 +1971,15 @@ var TUT_STEPS = [
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
   {
-    title: '穿 · 跨层',
-    body: '右边那道<b>裂缝</b>就是门。<b>走过去就穿层</b>——不用按任何键。<br>扫描线在切它：只有亮着的那一半能走，暗的那一半是墙。',
-    hint: '往右走两格，踩上裂缝。',
+    title: '拨 · 时隙怀表',
+    body: '你手上有一只<b>时隙怀表</b>。点它——或者按 <b>V</b>——就<b>就地跳进过去</b>，再点一下就回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。',
+    hint: '按 <b>V</b>，或者点右下角那只表。',
     need: function(){ return G && G.cur === 'past'; }
   },
   {
     title: '拨 · 信号钟',
-    body: '你现在在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：一次拨动，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
-    hint: '原地按 <b>Z</b> 穿回「现在」，再去左下角那座钟前按 <b>Z</b>。',
+    body: '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：一次拨动，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
+    hint: '再按一次 <b>V</b> 回「现在」，去左下角那座钟前按 <b>Z</b>。',
     need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
   },
   {
@@ -1838,6 +2068,7 @@ function tutEnd(silent){
   if(!silent){
     askDialog([
       {who:'', text:'教程结束。你现在知道该怎么做了。'},
+      {who:'', text:'记住：怀表随时能按，站在哪儿都能拨。案子里的每一层时间，都要你亲手拨过去看。'},
       {who:'她（它）', text:'那就来吧。第一个现场，门在档案室东墙下面。'}
     ], function(){
       // 回标题，让玩家自己开始正式案件
@@ -1861,6 +2092,7 @@ window.addEventListener('keydown', function(e){
   if(mode!=='playing') return;
   if(KEY[e.key]){ e.preventDefault(); move(resolveDir(KEY[e.key])); return; }
   if(e.key==='z'||e.key==='Z'||e.key===' '){ e.preventDefault(); interact(); return; }
+  if(e.key==='v'||e.key==='V'){ e.preventDefault(); pocketSwitch(); return; }
   if(e.key==='x'||e.key==='X'){ waitMinute(); return; }
   if(e.key==='t'||e.key==='T'){ rewind(); return; }
 });
@@ -1895,6 +2127,7 @@ function timeUp(){
 function bind(id, fn){ var el=$(id); if(el) el.onclick=fn; }
 bind('btnNew', function(){ closeAll(); save.unlocked=Math.max(1,save.unlocked); startLevel(0); });
 bind('btnTut', function(){ tutStart(); });
+bind('watch', function(){ if(mode==='playing'){ watchPulse(); pocketSwitch(); } });
 bind('tutSkip', function(){ tutEnd(false); });
 bind('btnCont', function(){ closeAll(); startLevel(Math.min(save.unlocked-1, E.LEVELS.length-1)); });
 bind('btnCases', openLevels);
