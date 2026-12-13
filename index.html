@@ -60,11 +60,13 @@ h1,h2,h3{font-weight:600;margin:0}
   position:fixed; inset:0; z-index:80; display:none;
   background:rgba(4,10,14,.82); backdrop-filter:blur(6px);
   -webkit-backdrop-filter:blur(6px);
+  /* 底部给按键提示让出一条：面板内容整体上移，别盖住操作条 */
   align-items:center; justify-content:center;
+  padding:0 0 96px;
 }
 #tlPanel.show{ display:flex; }
 #tlCard{
-  width:min(720px,94vw); max-height:88vh; overflow:auto;
+  width:min(720px,94vw); max-height:calc(100vh - 180px); overflow:auto;
   background:linear-gradient(160deg,#0d1a22,#101c22 60%,#0a1418);
   border:1px solid rgba(120,240,230,.28); border-radius:14px;
   box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 0 40px rgba(60,180,180,.05);
@@ -197,7 +199,9 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   font-size:11px;color:#7fcac4;text-align:center;letter-spacing:1px}
 .slot b{display:block;font-size:13px;color:#dffaf6;letter-spacing:1px;margin-top:2px;font-weight:600}
 #keysHint{position:fixed;right:14px;bottom:10px;font-size:11px;color:#3c6a6f;letter-spacing:1px;
-  text-align:right;line-height:1.9;z-index:10;pointer-events:none}
+  text-align:right;line-height:1.9;z-index:90;pointer-events:none;transition:color .2s}
+/* 怀表面板开着的时候，按键提示要压在上面并能看清 */
+#tlPanel.show ~ #keysHint{color:#9fd8da;text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,1)}
 #keysHint b{color:#79bfc0;font-weight:600}
 #hint{position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:72vw;text-align:center;color:#ffe7a8;
   background:rgba(30,24,6,.92);border:1px solid #6b5320;padding:7px 16px;border-radius:3px;font-size:14px;
@@ -744,7 +748,7 @@ var LEVELS = [
   ],
   crates:[[10,4]],
   blood:[[5,3],[6,3]],
-  fissures:[[8,5]],
+  fissures:[],
   doors:[[14,1],[9,10]],
   clocks:[{at:[3,11],m:2},{at:[9,11],m:2}],
   cabinet:[9,8], plate:[3,5],
@@ -800,7 +804,7 @@ var LEVELS = [
   ],
   crates:[[3,8],[7,8],[16,8]],
   blood:[[4,2],[5,2],[10,9],[11,9]],
-  fissures:[[12,8]],
+  fissures:[],
   doors:[[9,4]],
   clocks:[{at:[3,11],m:2},{at:[9,11],m:2}],
   cabinet:[7,6], plate:[5,8],
@@ -851,7 +855,7 @@ var LEVELS = [
   ],
   crates:[],
   blood:[[13,7],[14,7]],
-  fissures:[[6,9]],
+  fissures:[],
   doors:[[9,2]],
   clocks:[{at:[3,11],m:2},{at:[7,11],m:2},{at:[18,11],m:2}],
   cabinet:[6,4], plate:null,
@@ -895,7 +899,7 @@ var LEVELS = [
   ],
   crates:[[8,8],[12,8]],
   blood:[[5,2],[6,2]],
-  fissures:[[3,6]],
+  fissures:[],
   doors:[[15,2]],
   clocks:[{at:[3,10],m:2},{at:[6,10],m:2},{at:[9,10],m:2},{at:[15,10],m:1}],
   cabinet:[5,4], plate:null,
@@ -940,7 +944,7 @@ var LEVELS = [
   ],
   crates:[],
   blood:[[5,3],[6,3]],
-  fissures:[[13,9]],
+  fissures:[],
   doors:[[14,1],[9,10]],
   clocks:[{at:[3,11],m:2},{at:[9,11],m:2}],
   cabinet:[9,8], plate:[3,5],
@@ -992,7 +996,7 @@ var LEVELS = [
   ],
   crates:[],
   blood:[[5,3],[6,3]],
-  fissures:[[16,9]],
+  fissures:[],
   doors:[[14,1],[9,10]],
   clocks:[{at:[3,11],m:2},{at:[9,11],m:2}],
   cabinet:[9,8], plate:[3,5],
@@ -1658,25 +1662,29 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
           { who: '值班保安', text: '哎？这个点走廊里怎么还有人。' },
           { who: '你', text: '……我来拿东西。' },
           { who: '值班保安', text: '十七层那间？今儿个早锁了。' },
-          { who: '值班保安', text: '只有打扫的老陈有钥匙。他一般就这前后在。' },
-          { who: '', text: '（老陈。这名字后面会再出现。）' }
+          { who: '值班保安', text: '钥匙不在我这儿。打扫的老陈有一把。' },
+          { who: '你', text: '他在哪？' },
+          { who: '值班保安', text: '他每晚这个前后会上来一趟。你等着吧——' },
+          { who: '值班保安', text: '或者，往早里退一会儿。他比你来得早。' }
         ],
         again: [ { who: '值班保安', text: '还没走？快点啊，我要关门了。' } ],
-        give: { clue: { id: 'N1-a', name: '老陈有钥匙', h: '值班保安的话',
-                 b: '十七层在这个时刻已经锁了。只有打扫的老陈有钥匙，而他每天就这段时间在。' } } },
+        give: { clue: { id: 'N1-a', name: '老陈有一把钥匙', h: '值班保安的话',
+                 b: '十七层在这个时刻已经锁了。钥匙只有一把，在打扫的老陈身上——而他每晚都在这一段上来一趟。' } } },
 
-      { at: 15, pos: [3, 11], name: '打扫的老陈',
+      { at: 15, pos: [11, 9], name: '打扫的老陈',
         lines: [
-          { who: '老陈', text: '你是……昨天来还借阅卡的那个孩子？' },
-          { who: '你', text: '您认识我？' },
-          { who: '老陈', text: '不是我认识你。是你爸让我等的。' },
-          { who: '老陈', text: '他说，会有人在这个点回来找东西。让我把门开着。' },
-          { who: '你', text: '他还说了什么？' },
-          { who: '老陈', text: '他说——「别相信墙上的钟」。' }
+          { who: '老陈', text: '你是……' },
+          { who: '老陈', text: '（他看了你很久，久到你开始不自在。）' },
+          { who: '老陈', text: '你爸让我等的就是这个点。' },
+          { who: '你', text: '您认识我爸？' },
+          { who: '老陈', text: '不认识。他就留了一句话，还有这个。' },
+          { who: '老陈', text: '（他把一串钥匙放在你手里，转身就走。）' },
+          { who: '你', text: '等一下——他说了什么？' },
+          { who: '老陈', text: '他说：「别相信墙上的钟。』' }
         ],
         again: [ { who: '老陈', text: '快去吧。我这儿再撑一会儿。' } ],
         give: { clue: { id: 'N1-b', name: '别相信墙上的钟', h: '父亲留下的话',
-                 b: '老陈在这几分钟里等一个人——等的是你。父亲很早就知道你会回来。' },
+                 b: '老陈在这几分钟里等一个人——等的是你。父亲很早就知道你会回来，还给你留了钥匙。' },
                 flag: 'fatherTold' } }
     ],
 
@@ -1729,14 +1737,21 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
      --------------------------------------------------------------- */
   var GATES = {
     0: [
-      { id: 'G0', at: 10, gpos: [9, 3], need: ['N1-a', 'N1-b'],
-        question: '两句话对上了。你要以哪个身份走进那扇门？',
+      { id: 'G0', at: 10, gpos: [12, 5], need: ['N1-a', 'N1-b'],
+        question: '门上的读卡器亮着。<b>你要让它以为你是谁？</b>',
+        hint: '（保安说钥匙在老陈身上。老陈把钥匙给了你，还留了一句话。）',
         options: [
-          { t: '还借阅卡的孩子', ok: false,
-            r: '门的读卡器没有任何反应。（孩子没有权限。）' },
-          { t: '老陈', ok: true,
-            r: '锁响了。门开了一条缝。<br>「借你的路，我走一次。」' }
+          { t: '还借阅卡的孩子 —— 我本来就在这儿',
+            ok: false,
+            r: '读卡器闪了一下，拒绝。<br>「权限不足。本楼层访客不入册。」' },
+          { t: '打扫的老陈 —— 用他给的钥匙',
+            ok: true,
+            r: '锁「咔」了一声。<br>门开了一条缝，比你矮半个头——像是给另一个人开的。<br><b>「借你的路，我走一次。」</b>' },
+          { t: '墙上那口钟 —— 别相信它',
+            ok: false,
+            r: '你把怀表贴上去。读卡器没有反应。<br>父亲说的不是这个意思。<br>（钟不是身份。钟是别人动过手脚的东西。）' }
         ],
+        fail: '差一点。再想想谁才有这一层的钥匙。',
         onPass: 'doorOpen' }
     ]
   };
@@ -2976,9 +2991,16 @@ function gateHere(){
 function tryGate(dlg){
   if(!dlg) return false;
   if(!dlg.ready){
+    var g0=dlg.def;
+    var key='L'+(G?G.def.id:1);
+    var have=((save.evidence||{})[key]||[]).map(function(e){ return e.id; });
+    var miss=(g0.need||[]).filter(function(n){ return have.indexOf(n)<0 && !(G&&G.flags&&G.flags[n]); });
+    var hintTxt = miss.length ? '（还差 '+miss.length+' 处。门要的不是力气，是<b>说得通的话</b>。）'
+                              : '（话都有了。可还差一点什么。）';
     askDialog([
-      { who:'', text:'门上有一道锁，锁眼里是几个字的形状。' },
-      { who:'你', text:'（还差东西。得再弄清楚一点。）' }
+      { who:'', text:'门上有一道锁。锁眼里是几个字的形状。' },
+      { who:'', text:hintTxt },
+      { who:'你', text:'（去找还在的那几个人。他们只在特定的几分钟里在。）' }
     ]);
     return true;
   }
@@ -2986,7 +3008,9 @@ function tryGate(dlg){
   var opts=g.options.map(function(o){
     return { t:o.t, ok:o.ok, r:o.r, gate:g.id };
   });
-  askDialog([{ who:'', text:g.question }, { who:'', text:'', _opts:opts }], function(){
+  askDialog([{ who:'', text:g.question }]
+    .concat(g.hint ? [{ who:'', text:'<span style="opacity:.72">'+g.hint+'</span>' }] : [])
+    .concat([{ who:'', text:'', _opts:opts }]), function(){
     if(mode==='dialog') mode='playing';
   });
   return true;
@@ -3417,7 +3441,9 @@ function createTutState(){
   return S;
 }
 
-function tutStart(){
+var tutAfter=null;
+function tutStart(cb){
+  tutAfter = (typeof cb==='function') ? cb : null;
   tutOn=true; tutStep=0; tutShown=-1;
   closeAll();
   G=createTutState();
@@ -3481,12 +3507,17 @@ function tutEnd(silent){
       {who:'', text:'记住：怀表随时能按，站在哪儿都能拨。案子里的每一层时间，都要你亲手拨过去看。'},
       {who:'她（它）', text:'那就来吧。第一个现场，门在档案室东墙下面。'}
     ], function(){
-      // 回标题，让玩家自己开始正式案件
+      var nxt=tutAfter; tutAfter=null;
+      if(nxt){ G=null; closeAll(); nxt(); return; }
+      // 没有指定去向：回标题，让玩家自己开始正式案件
       G=null; mode='title';
       $('hud').classList.remove('show');
       closeAll();
       $('titleL').classList.add('show');
     });
+  } else {
+    var nxt2=tutAfter; tutAfter=null;
+    if(nxt2){ G=null; closeAll(); nxt2(); }
   }
 }
 
@@ -3539,9 +3570,14 @@ function bind(id, fn){ var el=$(id); if(el) el.onclick=fn; }
 bind('btnNew', function(){
   closeAll();
   save.unlocked=Math.max(1,save.unlocked);
-  if(save.prologueSeen){ startLevel(0); return; }
+  // 序章 →（没玩过就）新手教程 → 第一关。教程是独立的一段，不绑某一关
+  var goFirst=function(){
+    if(!save.tutDone){ tutStart(function(){ startLevel(0); }); return; }
+    startLevel(0);
+  };
+  if(save.prologueSeen){ goFirst(); return; }
   save.prologueSeen=true; persist();
-  playPrologue(function(){ startLevel(0); });
+  playPrologue(goFirst);
 });
 bind('btnTut', function(){ tutStart(); });
 bind('watch', function(){
