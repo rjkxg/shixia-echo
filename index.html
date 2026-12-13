@@ -285,7 +285,30 @@ kbd{border:1px solid #2f6a70;border-bottom-width:2px;border-radius:3px;padding:1
 #cv3d{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;background:#060d0e;cursor:grab;
   touch-action:none;-webkit-user-select:none;user-select:none}
 #cv3d:active{cursor:grabbing}
-#cv{position:fixed;inset:0;z-index:1;pointer-events:none}
+/* 2D 网格：默认缩在右上角当小地图。顶部 HUD 高约 130px，所以往下让开 */
+#cv{
+  position:fixed; right:14px; top:142px; z-index:6; pointer-events:none;
+  width:216px; height:148px; background:rgba(5,14,16,.62);
+  border:1px solid rgba(120,240,230,.22); border-radius:8px;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);
+  transition:width .18s ease, height .18s ease, right .18s ease, top .18s ease,
+             border-radius .18s ease, background .18s ease;
+}
+/* 教程阶段要讲网格规则，用原来的全屏 */
+body.tut-on #cv{
+  right:0 !important; top:0 !important;
+  width:100vw !important; height:100vh !important;
+  border-radius:0; border:none; box-shadow:none; background:transparent;
+  z-index:1;
+}
+/* 按 M 切成全屏速览时：盖在上面但半透明 */
+body.cv-full #cv{
+  right:0 !important; top:0 !important;
+  width:100vw !important; height:100vh !important;
+  border-radius:0; border:none; background:rgba(5,14,16,.55); z-index:40;
+}
+/* 小地图太小的时候藏掉上面的标注字，免得糊成一团 */
+body:not(.tut-on):not(.cv-full) #cv{ image-rendering:pixelated }
 body.mode-title #cv3d,body.mode-dialog #cv3d{opacity:.55}
 
 /* ───── 触屏控件（只在触屏设备显示）───── */
@@ -1849,15 +1872,30 @@ var cv=$('cv'), ctx=cv.getContext('2d');
 var VW=1000, VH=700;
 function resize(){
   var dpr=Math.min(2, window.devicePixelRatio||1);
-  var w=window.innerWidth, h=window.innerHeight;
-  cv.width=w*dpr; cv.height=h*dpr;
-  cv.style.width=w+'px'; cv.style.height=h+'px';
-  var s=Math.min(w/ (W*48), h/(H*48));
+  // 读 canvas 真实显示框（小地图 216×148 / 全屏 100vw×100vh）
+  var r=cv.getBoundingClientRect();
+  var w=Math.max(1, Math.round(r.width  || window.innerWidth));
+  var h=Math.max(1, Math.round(r.height || window.innerHeight));
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  var s=Math.min(w/(W*48), h/(H*48));
   VW=W*48; VH=H*48;
   ctx.setTransform(dpr*s, 0, 0, dpr*s, dpr*(w - VW*s)/2, dpr*(h - VH*s)/2);
   ctx.imageSmoothingEnabled=true;
 }
+// 小地图 ↔ 全屏速览
+function toggleMinimap(){
+  document.body.classList.toggle('cv-full');
+  var on=document.body.classList.contains('cv-full');
+  if(G) showHint(on ? '地图全屏（按 M 收回右上角）' : '');
+  resizeSoon();
+}
+window.toggleMinimap=toggleMinimap;
+
 window.addEventListener('resize', resize, false);
+// 小地图 ↔ 全屏 切换后要重新量尺寸（CSS 过渡 180ms）
+function resizeSoon(){ setTimeout(function(){ try{ resize(); }catch(e){} }, 220); }
+window.addEventListener('DOMContentLoaded', resizeSoon, false);
+document.addEventListener('tut-stage-change', resizeSoon, false);
 
 var CS=48;   // 格子像素
 
@@ -3445,6 +3483,8 @@ var tutAfter=null;
 function tutStart(cb){
   tutAfter = (typeof cb==='function') ? cb : null;
   tutOn=true; tutStep=0; tutShown=-1;
+  document.body.classList.add('tut-on');
+  document.dispatchEvent(new Event('tut-stage-change'));
   closeAll();
   G=createTutState();
   G.seenBlood={present:false,past:false};
@@ -3499,6 +3539,8 @@ function tutTick(){
 
 function tutEnd(silent){
   tutOn=false;
+  document.body.classList.remove('tut-on');
+  document.dispatchEvent(new Event('tut-stage-change'));
   $('tutBar').classList.remove('show');
   save.tutDone=true; persist();
   if(!silent){
@@ -3530,6 +3572,7 @@ window.addEventListener('keydown', function(e){
   }
   if(mode==='dialog'){ if(e.key===' '||e.key==='z'||e.key==='Z'||e.key==='Enter'){ e.preventDefault(); if(DQ.length) nextDialog(); else closeDialog(); } return; }
   if(e.key==='j'||e.key==='J'){ if(G && (mode==='playing'||mode==='paused'||mode==='clear')){ e.preventDefault(); openCodex(mode==='clear'); } return; }
+  if(e.key==='m'||e.key==='M'){ e.preventDefault(); toggleMinimap(); return; }
   if(e.key==='h'||e.key==='H'){ e.preventDefault(); if(mode==='playing') mode='paused'; $('helpL').classList.add('show'); return; }
   if(mode!=='playing') return;
   if(KEY[e.key]){ e.preventDefault(); move(resolveDir(KEY[e.key])); return; }
