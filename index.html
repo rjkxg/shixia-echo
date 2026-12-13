@@ -3426,11 +3426,51 @@ function watchPulse(){
   void w.offsetWidth;
   w.classList.add('gop');
 }
-/* 竖屏提示：只在真机触屏时出现 */
+/* 竖屏提示：只在真机触屏时出现
+   之前只看 innerHeight > innerWidth 且只在 resize / orientationchange 时算一次，
+   手机横过来以后常有两个坑：
+     1) 地址栏收起/弹出会改 innerHeight，把宽高推到接近相等，判定抖到错误一边；
+     2) 有些浏览器横屏时 resize 早于布局更新，读到的还是竖屏尺寸，之后再没机会重算。
+   现在：优先用 visualViewport 的真实尺寸，再用 1.02 的比例容差判横竖，
+   并且在一小段时间内连续重算几次，等布局真正稳定下来。 */
+var _rotTimer = null, _rotN = 0, _rotLast = null;
+/* 取一个可信的视口尺寸。
+   布局视口（innerWidth/innerHeight）是唯一在横竖切换时一定跟着变的值，所以以它为准。
+   visualViewport 只在「它给出的宽高比与布局视口明显不同、且自身不是退化值」时才采信，
+   因为有些浏览器里它的尺寸会滞后甚至固定不动，反而会把判定带偏。 */
+function _viewportSize(){
+  var lw = window.innerWidth  || 0;
+  var lh = window.innerHeight || 0;
+  var vv = window.visualViewport;
+  if (vv && vv.width > 0 && vv.height > 0) {
+    var vw = vv.width, vh = vv.height;
+    // 视觉视口明显小于布局视口 = 键盘弹出 / 被压缩，这时它更接近真实可见区
+    if (vw <= lw && vh <= lh && (lw - vw > lw * 0.15 || lh - vh > lh * 0.15)) {
+      return { w: vw, h: vh };
+    }
+  }
+  return { w: lw, h: lh };
+}
 function checkRotate(){
-  if(!IS_TOUCH){ document.body.classList.remove('needrotate'); return; }
-  var portrait = window.innerHeight > window.innerWidth;
-  document.body.classList.toggle('needrotate', portrait);
+  if(!IS_TOUCH && !FORCE_TOUCH){ document.body.classList.remove('needrotate'); return; }
+  var sz = _viewportSize();
+  if (!(sz.w > 0) || !(sz.h > 0)) return;   // 尺寸还没备好，别下结论
+  // 1.02 的容差：接近正方形时按横屏算，避免地址栏抖动来回闪
+  var portrait = sz.h > sz.w * 1.02;
+  if (portrait !== _rotLast) {
+    _rotLast = portrait;
+    document.body.classList.toggle('needrotate', portrait);
+  }
+}
+/* 连续重算：横竖切换后布局要过一会儿才稳，短时间内多算几次 */
+function recheckRotate(){
+  _rotN = 0;
+  if(_rotTimer) clearInterval(_rotTimer);
+  checkRotate();
+  _rotTimer = setInterval(function(){
+    checkRotate();
+    if(++_rotN >= 8){ clearInterval(_rotTimer); _rotTimer = null; }
+  }, 120);
 }
 /* 触屏控件只在「游戏进行中」显示，其余界面（标题/对话/菜单/通关）一律藏起来 */
 var _touchHidden = null;
@@ -3447,12 +3487,32 @@ function syncTouch(){
   var ht = (IS_TOUCH || FORCE_TOUCH);
   if(document.body.classList.contains('hastouch')!==ht) document.body.classList.toggle('hastouch', ht);
 }
-window.addEventListener('resize', syncTouch);
-if(IS_TOUCH){
-  document.body.classList.add('hastouch');
-  window.addEventListener('orientationchange', function(){ setTimeout(checkRotate,180); });
-  window.addEventListener('resize', checkRotate);
-  checkRotate();
+window.addEventListener('resize', function(){ syncTouch(); recheckRotate(); });
+if(IS_TOUCH || FORCE_TOUCH){
+  if(IS_TOUCH) document.body.classList.add('hastouch');
+  window.addEventListener('orientationchange', recheckRotate);
+  window.addEventListener('resize', recheckRotate);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', recheckRotate);
+  }
+  // 从后台切回来、或 bfcache 返回时也重算一次
+  window.addEventListener('pageshow', recheckRotate);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) recheckRotate();
+  });
+  // 用屏幕方向 API 再兜一层（支持的浏览器上它最准）
+  if(screen.orientation && screen.orientation.addEventListener){
+    screen.orientation.addEventListener('change', recheckRotate);
+  }
+  // 画布尺寸变化也重算（旋转后 canvas 会重排）
+  window.addEventListener('resize', function(){ setTimeout(checkRotate, 60); });
+  recheckRotate();
+
+  /* 自愈心跳：不依赖任何事件，按真实视口持续校正。
+     checkRotate 只在结果变化时才碰 class，所以这里不会引起抖动。 */
+  if(!window.__rotBeat){
+    window.__rotBeat = setInterval(checkRotate, 400);
+  }
 }
 syncTouch();
 
