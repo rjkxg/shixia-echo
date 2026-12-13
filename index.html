@@ -62155,22 +62155,55 @@ class Scene3D {
     if (B['spine']) B['spine'].rotation.y = sw * 0.06;
   }
 
-  /* 让角色背对相机（第三人称跟随视角，能看到前方）
-   * 相机在 target + (sin yaw, ·, cos yaw)*dist，人站在 target，
-   * 所以「人→相机」的方位角就是 yaw。
-   * 模型建好后整体转过 PI，此时它的正面朝 -Z；要让它背对相机，
-   * rotation.y 直接取 yaw 即可（+PI 是正对相机，别加）。 */
-  faceCamera(dt, speed) {
+  /* 网格方向 → 模型 rotation.y
+   * 模型建好后正面朝 -Z；rotation.y=0 即朝北（网格 up）。
+   * 网格 x 右增、y 下增，world z 与 grid y 同向，故：
+   *   up    → 0        （朝 -Z）
+   *   down  → PI       （朝 +Z）
+   *   right → -PI/2    （朝 +X）
+   *   left  →  PI/2    （朝 -X） */
+  static yawOfDir(dir) {
+    switch (dir) {
+      case 'up':    return 0;
+      case 'down':  return Math.PI;
+      case 'right': return -Math.PI / 2;
+      case 'left':  return  Math.PI / 2;
+      default:      return 0;
+    }
+  }
+
+  /* 让角色转向指定网格方向。speed 越大转得越快。
+   * 移动时用大值（干脆利落），静止摆正时用小值（柔和）。 */
+  faceDir(dir, dt, speed) {
     const g = this.playerGroup;
     if (!g) return 0;
-    const want = this.cam.yaw;
+    const want = this.constructor.yawOfDir(dir);
     if (this.modelYaw === undefined) this.modelYaw = want;
     let d = want - this.modelYaw;
     while (d > Math.PI) d -= Math.PI * 2;
     while (d < -Math.PI) d += Math.PI * 2;
-    this.modelYaw += d * Math.min(1, dt * (speed || 8));
+    this.modelYaw += d * Math.min(1, dt * (speed || 14));
     g.rotation.y = this.modelYaw;
     return Math.abs(d);
+  }
+
+  /* 兼容旧调用名：没有明确方向时，退化为「面向相机前方」 */
+  faceCamera(dt, speed) {
+    const dirs = this.cameraDirs ? this.cameraDirs() : { fwd: 'up' };
+    return this.faceDir(dirs.fwd, dt, speed);
+  }
+
+  /* 相机缓缓转回角色背后：
+   * 相机在 target + (sin yaw, ·, cos yaw)*dist ⇒ 背对时 cam.yaw = 模型朝向 + PI */
+  easeCameraBehind(dt, rate) {
+    if (!this.cam || !this.cam.follow) return;
+    const g = this.playerGroup;
+    if (!g) return;
+    const want = g.rotation.y + Math.PI;
+    let d = want - this.cam.yaw;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    this.cam.yaw += d * Math.min(1, dt * (rate || 2.6));
   }
 
   /* 每帧：角色/灯光跟随 + 自由视角相机 */
@@ -62184,7 +62217,8 @@ class Scene3D {
       if (this.playerGroup) {
         this.walkPhase = (this.walkPhase || 0) + dt * 2.0;
         this.animateLimbs(Math.sin(this.walkPhase) * 0.1);
-        this.faceCamera(dt);
+        // 标题页没有输入：让角色朝向相机前方（背对镜头），保持原样
+        this.faceCamera(dt, 3);
       }
       this.updateCamera(dt);
       this.renderer.render(this.scene, this.camera);
@@ -62237,14 +62271,28 @@ class Scene3D {
       g.position.x = this.player.position.x;
       g.position.z = this.player.position.z;
 
-      // 朝向：始终正对相机（相机自由转动，人跟着转过来）
+      // ── 朝向：按「走向哪一格」转身，不是永远背对相机 ──
       const gx = s.pos[s.cur][0], gy = s.pos[s.cur][1];
       const walkingNow = (this.lastGX !== undefined) && (this.lastGX !== gx || this.lastGY !== gy);
+
+      if (walkingNow) {
+        // 用位移差推出网格方向：按哪个键就往哪边转身
+        const dx = gx - this.lastGX, dy = gy - this.lastGY;
+        const movedDir = Math.abs(dx) >= Math.abs(dy)
+          ? (dx > 0 ? 'right' : 'left')
+          : (dy > 0 ? 'down' : 'up');
+        this.faceWant = movedDir;
+      }
       this.lastGX = gx; this.lastGY = gy;
 
-      const turnLeft = this.faceCamera(dt, walkingNow ? 14 : 8);
+      // 走动时转得快（干脆），停下后维持最后朝向（不自己转回去）
+      const turnLeft = this.faceWant
+        ? this.faceDir(this.faceWant, dt, walkingNow ? 18 : 10)
+        : 0;
 
-      // 走动：换格时摆臂，站着时轻微呼吸
+      // 相机缓缓跟到角色背后（第三方跟随），但不和玩家抢镜头
+      this.easeCameraBehind(dt, walkingNow ? 2.4 : 1.2);
+
       const walking = walkingNow || turnLeft > 0.01;
       this.walkPhase = (this.walkPhase || 0) + dt * (walking ? 9 : 2.4);
       const sw = walking ? Math.sin(this.walkPhase) : Math.sin(this.walkPhase) * 0.12;
@@ -62263,6 +62311,14 @@ class Scene3D {
     this.updateCamera(dt);
     this.setClock(s.t.h || Math.floor(s.t.m / 60), (s.t.m || 0) % 60);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /* 切关/重开时清朝向缓存，免得上局的方向被沿用 */
+  resetFacing() {
+    this.faceWant = null;
+    this.lastGX = undefined;
+    this.lastGY = undefined;
+    this.modelYaw = undefined;
   }
 
   /* ---------- 自由视角：拖动旋转 / 滚轮缩放 / 右键平移 ---------- */
@@ -62424,6 +62480,8 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
       if (lastLevel !== G.li || lastG !== G) {
         lastLevel = G.li; lastG = G;
         S.buildLevel(G.def);
+        // 换关/重开：清掉上一局的朝向缓存，角色从「面朝前方」重新开始
+        if (S.resetFacing) S.resetFacing();
         S.inGame = true;
       }
       var gates = (G.gates || []).map(function (g) {
