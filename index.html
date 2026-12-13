@@ -1305,6 +1305,224 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
 </script>
 <script>
+/* ==== inlined: src_moments.js ==== */
+/* =========================================================================
+   moments.js —— 「专属分钟」系统 + 清道员追捕
+   某些东西只在特定的几分钟里存在。玩家得自己拨到那一刻才看得见。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     数据格式：关卡里加 moments:[ {...} ]
+        at:   刻度索引 或 'all'（整个关口）
+        kind: 'trace'  痕迹（调查后得到线索）
+              'door'   这一刻才有门
+              'block'  这一刻路被堵
+              'light'  这一刻灯亮着
+              'prop'   这一刻才有某件东西
+        pos:  [x,y] 或 [[x,y],[x,y]]
+        text: 调查时说的话
+        clue: { id, name, h, b } 加入证据本
+        once: 只看一次（默认 true）
+     --------------------------------------------------------------- */
+
+  /* 每关的专属分钟线索：编好了直接塞进 LEVELS */
+  var MOMENTS = {
+    /* 第 1 关 —— 20:20 到 21:30，起点在中间 */
+    0: [
+      { at: 3, kind: 'trace', pos: [[6, 8]], once: true,
+        text: '地上有一道很浅的拖痕，只在这几分钟里还没被踩掉。',
+        clue: { id: 'M1-a', name: '凌晨的拖痕', h: '一条被后来的脚步抹掉的拖痕',
+                b: '从窗下一直拖向门。拖痕还没干的时候，有个人先到过这里。' } },
+      { at: 21, kind: 'trace', pos: [[14, 4]], once: true,
+        text: '这面墙在这个时刻还是湿的。有一行字，写在漆下面是反的。',
+        clue: { id: 'M1-b', name: '墙里的反字', h: '漆层下面的字',
+                b: '「门只开给亮着的一半」。写的人知道会被刷掉，所以写了两次。' } },
+      { at: 8, kind: 'light', pos: [[5, 9]], once: false,
+        text: '' },
+      { at: 17, kind: 'trace', pos: [[11, 10]], once: true,
+        text: '有人在这个时刻蹲在这儿。烟灰还在，现在早就没了。',
+        clue: { id: 'M1-c', name: '还热的烟灰', h: '一个蹲守者的痕迹',
+                b: '有人比你早到，而且在那里蹲了很久。他在等谁？' } }
+    ],
+
+    /* 第 2 关 —— 只有那么几分钟门是开的 */
+    1: [
+      { at: 5, kind: 'trace', pos: [[9, 4]], once: true,
+        text: '这几分钟里，地毯上还有一串没散的水印。',
+        clue: { id: 'M2-a', name: '水印的脚印', h: '一串往门外去的湿脚印',
+                b: '脚印是往外走的，而且步子很稳。走的人不慌。' } },
+      { at: 14, kind: 'trace', pos: [[4, 8]], once: true,
+        text: '这面镜子在这几分钟里还没被搬走。镜面上有个手印。',
+        clue: { id: 'M2-b', name: '镜子上的手印', h: '一枚按在镜面上的手印',
+                b: '比你的手小一圈。按得很用力，像是想抓住什么。' } }
+    ],
+
+    /* 第 3 关 */
+    2: [
+      { at: 2, kind: 'trace', pos: [[7, 5]], once: true,
+        text: '这一刻窗外还有光。光打在地上，照出一块颜色不一样的地方。',
+        clue: { id: 'M3-a', name: '被换过的地板', h: '一块后来被换掉的地板',
+                b: '颜色差一点点。有人撬开过它，又把新的塞了回去。' } },
+      { at: 10, kind: 'trace', pos: [[12, 8]], once: true,
+        text: '这几分钟里，这扇窗是开着的。窗台上有半个鞋印。',
+        clue: { id: 'M3-b', name: '窗台上的鞋印', h: '半个往外的鞋印',
+                b: '只有半个。踩上去的人没有把重心交出去——他犹豫了。' } }
+    ],
+
+    /* 第 4 关 */
+    3: [
+      { at: 1, kind: 'trace', pos: [[7, 3]], once: true,
+        text: '这一刻桌上还摊着东西，没被收走。',
+        clue: { id: 'M4-a', name: '没收拾的桌面', h: '被收走前的一瞬',
+                b: '桌上本来有三样东西。后来只剩两样。少的那一件，谁都说不清是什么。' } },
+      { at: 5, kind: 'trace', pos: [[11, 7]], once: true,
+        text: '这几分钟，墙上挂钟的针是停的。停在 20:58。',
+        clue: { id: 'M4-b', name: '停住的挂钟', h: '停在同一刻的挂钟',
+                b: '钟停的时候，房间里的人应该都看见了。可没人提过。' } }
+    ],
+
+    /* 第 5 关 */
+    4: [
+      { at: 1, kind: 'trace', pos: [[6, 6]], once: true,
+        text: '这一刻她的手还搭在桌沿上。后来那只手就不在那儿了。',
+        clue: { id: 'M5-a', name: '最后的位置', h: '一切还没发生的一刻',
+                b: '你看见的不是尸体，是一个人还活着的样子。这比照片更难受。' } },
+      { at: 4, kind: 'trace', pos: [[13, 4]], once: true,
+        text: '这几分钟里，档案柜的门是虚掩的。后来它被锁上了。',
+        clue: { id: 'M5-b', name: '虚掩的柜门', h: '还没被锁上的档案柜',
+                b: '谁锁的？钥匙只有一把，现在在你口袋里。' } }
+    ],
+
+    /* 第 6 关 —— 终点，只给一条最狠的 */
+    5: [
+      { at: 0, kind: 'trace', pos: [[9, 6]], once: true,
+        text: '最早的那一刻。你站在这里——这间屋子还没有人进来过。',
+        clue: { id: 'M6-a', name: '最初的一刻', h: '一切开始之前',
+                b: '屋子里是空的。也就是说，第一个进来的人，是你。' } }
+    ]
+  };
+
+  /* ---------------------------------------------------------------
+     清道员：会在时间轴上逼近
+     每关有一个搜索者，在刻度之间游走。玩家跳到它附近会被抓。
+     --------------------------------------------------------------- */
+  var CHASER = {
+    /* 从哪一刻开始出现、多久挪一次、挪的步长 */
+    spawnAfter: 6,        // 跳了这么多次之后开始追
+    moveEvery: 9.0,       // 秒
+    stepRange: 2,         // 每次最多挪几刻
+    catchRadius: 0,       // 同刻就抓（0 = 必须同一刻）
+    /* 靠近时的台词 */
+    nearLine: '时序局 · 清道员：我听见表响了。',
+    sameLine: '时序局 · 清道员：你就在这一刻，对吧。'
+  };
+
+  function makeChaser(baseIdx, nTicks) {
+    return {
+      on: false,
+      at: Math.max(0, Math.min(nTicks - 1, baseIdx)),
+      t: 0,
+      jumps: 0
+    };
+  }
+
+  /* 每帧推进：返回 {moved:bool, same:bool, near:bool} */
+  function chaserTick(S, dt) {
+    var c = S.chaser;
+    if (!c || !c.on) return null;
+    c.t += dt;
+    var res = { moved: false, same: false, near: false };
+    if (c.t >= CHASER.moveEvery) {
+      c.t = 0;
+      var n = (S.ticks || []).length;
+      var dir = (Math.random() < 0.62) ? 1 : -1;   // 偏向往「后」追
+      var stepN = 1 + Math.floor(Math.random() * CHASER.stepRange);
+      var nx = c.at + dir * stepN;
+      if (nx < 0) nx = Math.min(n - 1, -nx);
+      if (nx > n - 1) nx = Math.max(0, 2 * (n - 1) - nx);
+      c.at = nx;
+      res.moved = true;
+    }
+    var cur = (typeof S.ti === 'number') ? S.ti : 0;
+    res.same = (c.at === cur);
+    res.near = (Math.abs(c.at - cur) <= 1);
+    return res;
+  }
+
+  root.MOMENTS = MOMENTS;
+  root.CHASER = CHASER;
+  root.makeChaser = makeChaser;
+  root.chaserTick = chaserTick;
+})(window);
+
+</script>
+<script>
+/* ==== inlined: src_briefings.js ==== */
+/* =========================================================================
+   briefings.js —— 每关开场的短对话：推进案件与反派线
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  var BRIEF = {
+    0: [
+      { who: '', text: '观澜大厦，17 层档案室。20:20。' },
+      { who: '你', text: '（灯还亮着。警戒线是我自己拉的那一圈。）' },
+      { who: '她（它）', text: '你回来得比我想的早。' },
+      { who: '你', text: '你一直在？' },
+      { who: '她（它）', text: '我不在。我只是被留在这儿了。' },
+      { who: '时序局 · 广播', text: '编号 R-07，请停在原地等待回收。' },
+      { who: '你', text: '（先看清楚。看清楚之前，什么都别碰。）' }
+    ],
+    1: [
+      { who: '', text: '档案室，第二趟。你在时间轴上来回拨了几次。' },
+      { who: '她（它）', text: '你越拨越远了。' },
+      { who: '你', text: '有些东西只在特定的几分钟里还在。' },
+      { who: '她（它）', text: '对。血迹会干，脚印会散，字会被刷掉。' },
+      { who: '她（它）', text: '但你得记住：每一次拨动，他都知道。' },
+      { who: '时序局 · 清道员', text: '……你听见我了吗。' },
+      { who: '你', text: '（听见了。所以我得更快点。）' }
+    ],
+    2: [
+      { who: '', text: '第三处现场。这次连门的编号都被刮掉了。' },
+      { who: '你', text: '（刮得这么干净，反而说明有人在藏东西。）' },
+      { who: '时序局 · 清道员', text: '你已经踩进我的片区了。' },
+      { who: '你', text: '那你来找我啊。' },
+      { who: '时序局 · 清道员', text: '……你以为拨开时间就能躲？' },
+      { who: '她（它）', text: '别跟他说话。他会记住你的声音。' }
+    ],
+    3: [
+      { who: '', text: '第四处。这里的钟停过一次，然后又走了。' },
+      { who: '她（它）', text: '你有没有想过，为什么每次都是你来得最早？' },
+      { who: '你', text: '因为表在我手上。' },
+      { who: '她（它）', text: '……嗯。因为表在你手上。' },
+      { who: '时序局 · 广播', text: '片区封锁倒计时开始。' }
+    ],
+    4: [
+      { who: '', text: '第五处。这一次，你看见了她还活着的样子。' },
+      { who: '你', text: '我不想再看一遍。' },
+      { who: '她（它）', text: '可你只有看。' },
+      { who: '她（它）', text: '看清楚的人才有资格难过。' },
+      { who: '时序局 · 清道员', text: 'R-07。最后一次。' }
+    ],
+    5: [
+      { who: '', text: '最后一处。21:20，也是最晚的那一段。' },
+      { who: '她（它）', text: '到这儿了。' },
+      { who: '你', text: '到这儿了。' },
+      { who: '她（它）', text: '你随时可以停下来。拨回去，就当我们从没见过。' },
+      { who: '你', text: '然后呢？一直躲？' },
+      { who: '她（它）', text: '……那就别躲了。' },
+      { who: '时序局 · 裁缝', text: '我看见你了。' }
+    ]
+  };
+
+  root.BRIEF = BRIEF;
+})(window);
+
+</script>
+<script>
 /* =====================================================================
    第二段：剧情 & 游戏流程（依赖 DOM）
    ===================================================================== */
@@ -1312,6 +1530,7 @@ var GAME = (function(){
 'use strict';
 var E=ECHO, W=E.W, H=E.H, hm=E.hm, DIRV=E.DIRV;
 var TL=window.TL, STORY=window.STORY;
+var MOMENTS=window.MOMENTS, BRIEF=window.BRIEF, CHASER=window.CHASER;
 var $=function(id){ return document.getElementById(id); };
 
 /* ------------------ 存档 ------------------ */
@@ -1421,11 +1640,30 @@ function newRun(li){
     grace: (typeof hd.grace==='number'? hd.grace : 20)
   };
 
+  G.mseen = {};
+
+  // 清道员：跳几次之后开始追
+  G.chaser = window.makeChaser(G.baseIdx, G.ticks.length);
+  G.chaser.on = false;
+
   mode='playing';
   closeAll();
   $('hud').classList.add('show');
   syncWatch();
-  showHint('按 <b>V</b> 拨怀表，挑任意一刻跳过去。别在同一下待太久。',4600);
+
+  // 关卡前剧情（每关只播一次）
+  var br = BRIEF[G.li];
+  if(br && !(save.briefSeen && save.briefSeen[G.li])){
+    save.briefSeen = save.briefSeen || {};
+    save.briefSeen[G.li] = true; persist();
+    mode='dialog';
+    askDialog(br, function(){
+      if(mode==='dialog') mode='playing';
+      showHint('按 <b>V</b> 拨怀表，挑任意一刻跳过去。别在同一下待太久。',4600);
+    });
+  } else {
+    showHint('按 <b>V</b> 拨怀表，挑任意一刻跳过去。别在同一下待太久。',4600);
+  }
 }
 
 /* ------------------ 绘制 ------------------ */
@@ -1455,6 +1693,7 @@ function draw(){
   syncTouch();
   syncWatch();
   huntTick();
+  chaserHunt();
   requestAnimationFrame(draw);
 }
 
@@ -1558,6 +1797,31 @@ function drawMarks(){
 
 function drawObjects(){
   var past=G.cur==='past';
+
+  // —— 专属分钟物：只在它存在的那几分钟里发着微光 ——
+  try{
+    var mo = activeMoments();
+    for(var mi=0; mi<mo.length; mi++){
+      var mm=mo[mi];
+      if(mm.kind!=='trace') continue;
+      var pts = Array.isArray(mm.pos[0]) ? mm.pos : [mm.pos];
+      for(var pi=0; pi<pts.length; pi++){
+        var mx=pts[pi][0]*CS+CS/2, my=pts[pi][1]*CS+CS/2;
+        var pulse=0.55+0.45*Math.sin(anim*3.1+pi);
+        var rg=ctx.createRadialGradient(mx,my,1,mx,my,CS*0.72);
+        rg.addColorStop(0,'rgba(255,225,140,'+(0.55*pulse)+')');
+        rg.addColorStop(1,'rgba(255,225,140,0)');
+        ctx.save();
+        ctx.fillStyle=rg;
+        ctx.beginPath(); ctx.arc(mx,my,CS*0.72,0,7); ctx.fill();
+        ctx.strokeStyle='rgba(255,235,170,'+(0.75*pulse)+')';
+        ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.arc(mx,my,CS*0.26,0,7); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }catch(e){}
+
   // 箱子
   (G.layers[G.cur].crates||[]).forEach(function(c){
     var px=c[0]*CS, py=c[1]*CS;
@@ -1777,6 +2041,8 @@ function jumpTo(idx, via){
   var fromT = T[curTickIdx()], toT = T[idx];
   var gap = toT - fromT;
 
+  if(G.chaser) G.chaser.jumps++;
+
   // 追捕：跳得越远，暴露越多
   if(G.heat && via!=='force'){
     G.heat.v = Math.min(100, G.heat.v + STORY.HUNT.jumpCost(gap));
@@ -1836,6 +2102,8 @@ function interact(){
   var targets=[[x,y],[fx,fy]];
   for(var i=0;i<targets.length;i++){
     var tx=targets[i][0], ty=targets[i][1];
+    var mo=momentAt(tx,ty);
+    if(mo && mo.kind==='trace'){ readMoment(mo); return; }
     var it=E.itemAt(G,ln,tx,ty);
     if(it){ take(it); return; }
     var ci=E.clockAt(G,tx,ty);
@@ -2272,15 +2540,98 @@ function playPrologue(cb){
   mode='dialog';
   $('hud').classList.remove('show');
   askDialog(lines, function(){
-    mode='title';
-    $('titleL').classList.add('show');
+    $('dialogL').classList.remove('show');
+    $('titleL').classList.remove('show');
     closeAll();
     if(cb) cb();
   });
 }
 
+/* ---------------- 专属分钟：只在特定几分钟存在的东西 ---------------- */
+function momentsOf(){
+  if(!G) return [];
+  if(!G.def.moments){
+    var src = MOMENTS[G.li];
+    G.def.moments = src ? src.slice() : [];
+  }
+  return G.def.moments;
+}
+
+/* 当前这一刻有哪些专属物 */
+function activeMoments(){
+  if(!G) return [];
+  var cur=curTickIdx();
+  return momentsOf().filter(function(m){
+    if(m.at!==cur && m.at!=='all') return false;
+    if(m.once && G.mseen && G.mseen[m.clue?m.clue.id:('k'+m.kind+m.at)]) return false;
+    return true;
+  });
+}
+
+/* 某个坐标上有没有专属物 */
+function momentAt(x,y){
+  var a=activeMoments();
+  for(var i=0;i<a.length;i++){
+    var pos=a[i].pos;
+    var pts = Array.isArray(pos[0]) ? pos : [pos];
+    for(var j=0;j<pts.length;j++){
+      if(pts[j][0]===x && pts[j][1]===y) return a[i];
+    }
+  }
+  return null;
+}
+
+/* 调查专属物 */
+function readMoment(m){
+  var key = m.clue ? m.clue.id : ('k'+m.kind+m.at);
+  G.mseen = G.mseen || {};
+  if(m.once) G.mseen[key]=true;
+  if(m.clue){
+    addEvidence({ id:m.clue.id, name:m.clue.name, h:m.clue.h, b:m.clue.b });
+  }
+  flashA=0.35;
+  askDialog([{who:'', text:m.text}].concat(
+    m.clue ? [{who:'', text:'记下了：<b>'+m.clue.name+'</b>。'}] : []
+  ));
+}
+
+/* 这一刻是不是有专属的「额外可见」——给绘制用 */
+function momentVisible(x,y){
+  return !!momentAt(x,y);
+}
+
 /* ---------------- 追捕：时序局 ---------------- */
 var _heatToastAt = 0;
+function chaserHunt(){
+  if(!G || !G.chaser) return;
+  var c=G.chaser;
+  // 跳够次数就入场（不看 mode，免得玩家停在面板里时永远触发不了）
+  if(!c.on && c.jumps>=CHASER.spawnAfter){
+    c.on=true;
+    c.at = Math.max(0, G.baseIdx - 3);
+    c.t = 0;
+    toast('你听见另一个人拨表的声音。');
+  }
+  if(!c.on) return;
+  // 面板开着时清道员也照走，但不判「同刻被抓」
+  if(mode!=='playing'){
+    window.chaserTick(G, 0.016);
+    return;
+  }
+  var r=window.chaserTick(G, 0.016);
+  if(!r) return;
+  if(r.same && !c.caughtThisTick){
+    c.caughtThisTick=true;
+    // 同一刻撞上 → 直接被抓
+    if(G.heat) G.heat.v=100;
+  } else if(!r.same){
+    c.caughtThisTick=false;
+  }
+  if(r.moved && r.near){
+    toast(CHASER.nearLine);
+  }
+}
+
 function huntTick(){
   if(!G || !G.heat) return;
   if(mode!=='playing') return;
@@ -2715,6 +3066,10 @@ if(!Object.keys(save.done).length){ /* 首次 */ }
 var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move,
   interact:interact, save:save, E:E, rewind:rewind, closeDialog:closeDialog,
   openCodex:openCodex, setMode:function(m){ mode=m; } };
+API.momentAt = momentAt;
+API.activeMoments = activeMoments;
+API.readMoment = readMoment;
+API.curTickIdx = curTickIdx;
 window.__ECHO=API;
 return API;
 })();
