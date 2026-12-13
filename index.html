@@ -330,6 +330,22 @@ body.mode-title #cv3d,body.mode-dialog #cv3d{opacity:.55}
 /* ───── 触屏控件（只在触屏设备显示）───── */
 #touch{position:fixed;inset:0;z-index:30;pointer-events:none;display:none}
 body.hastouch #touch{display:block}
+/* 右半屏：拖动转视角（明日之后式，与左摇杆完全独立） */
+#lookPad{position:absolute;top:0;right:0;width:56%;height:100%;
+  z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;
+  background:transparent}
+body.hastouch #acts{position:relative;z-index:3}
+body.hastouch #stick{position:fixed;z-index:3}
+#lookPad span{position:absolute;right:14px;top:12px;font-size:11px;opacity:.28;
+  color:#cfe;letter-spacing:1px;pointer-events:none;
+  transition:opacity .25s}
+#lookPad.touched span{opacity:0}
+/* 视角归位小按钮 */
+#camReset{position:absolute;right:16px;bottom:calc(50% - 24px);width:44px;height:44px;
+  border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;
+  background:rgba(20,34,48,.55);border:1px solid rgba(120,200,255,.35);
+  color:#9fd8ff;font-size:18px;line-height:1;touch-action:none}
+#camReset:active{background:rgba(60,140,200,.6)}
 body.hastouch #touch.hide{display:none!important}
 
 /* 左下：虚拟摇杆 */
@@ -620,6 +636,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 
 <!-- 触屏控件 -->
 <div id="touch">
+  <div id="lookPad"><span>拖动转视角</span></div>
   <div id="stick">
     <span class="arw u">▲</span><span class="arw d">▼</span><span class="arw l">◀</span><span class="arw r">▶</span>
     <div id="stickKnob"></div>
@@ -631,6 +648,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     <div class="tb tbWatch" data-k="watch"><b>V</b>换时刻</div>
     <div class="tb" data-k="rewind"><b>T</b>回溯</div>
   </div>
+  <div id="camReset" title="视角归位">⟲</div>
 </div>
 <div id="rotateTip">请把手机横过来<br><span style="opacity:.6;font-size:13px">横屏视野更宽，操作更顺手</span></div>
 <div id="keysHint">
@@ -3090,6 +3108,56 @@ function touchMove(dir){
   el.addEventListener('pointerleave', end);
 })();
 
+/* 右半屏拖动 = 转视角（明日之后 / 和平精英 同款，与左摇杆互不干扰）
+ * 手指怎么划，镜头就怎么转；画面里角色会自己转，但镜头不会自动追人。 */
+(function initLookPad(){
+  var pad=$('lookPad');
+  if(!pad) return;
+  var active=false, pid=null, lx=0, ly=0;
+  function scene(){
+    var S=window.__ECHO3D;
+    return (S && S.cam) ? S : null;
+  }
+  function begin(e){
+    active=true; pid=e.pointerId; lx=e.clientX; ly=e.clientY;
+    try{ pad.setPointerCapture(pid); }catch(_){}
+    pad.classList.add('touched');
+    e.preventDefault(); e.stopPropagation();
+  }
+  function move(e){
+    if(!active || e.pointerId!==pid) return;
+    e.preventDefault(); e.stopPropagation();
+    var dx=e.clientX-lx, dy=e.clientY-ly;
+    lx=e.clientX; ly=e.clientY;
+    var S=scene();
+    if(!S) return;
+    // 手指右划 ⇒ 镜头向右转；灵敏度与鼠标拖拽保持一致（0.006 rad/px）
+    S.cam.yaw -= dx*0.006;
+    S.cam.pitch = Math.max(0.08, Math.min(1.45, S.cam.pitch + dy*0.005));
+    S.cam.recenter = false;      // 拖过就停在这儿，不自动归位
+  }
+  function end(e){
+    if(e && pid!==null && e.pointerId!==pid) return;
+    active=false; pid=null;
+    pad.classList.remove('touched');
+  }
+  pad.addEventListener('pointerdown', begin, {passive:false});
+  pad.addEventListener('pointermove', move, {passive:false});
+  pad.addEventListener('pointerup', end);
+  pad.addEventListener('pointercancel', end);
+
+  // 归位按钮：镜头拉回角色背后
+  var rs=$('camReset');
+  if(rs){
+    rs.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      var S=scene();
+      if(S && S.recenterCamera) S.recenterCamera();
+      else if(S){ S.cam.recenter = true; }
+    }, {passive:false});
+  }
+})();
+
 /* 动作按钮 */
 (function initActs(){
   var acts=$('acts');
@@ -3582,7 +3650,8 @@ document.addEventListener('pointerdown', function(e){
   if(!IS_TOUCH) return;
   if(mode!=='dialog') return;
   var t=e.target;
-  if(t && (t.closest('#acts') || t.closest('#stick') || t.closest('.btn'))) return;
+  if(t && (t.closest('#acts') || t.closest('#stick') || t.closest('#lookPad') ||
+           t.closest('#camReset') || t.closest('.btn'))) return;
   e.preventDefault();
   if(DQ.length) nextDialog(); else closeDialog();
 }, {passive:false});
@@ -61766,6 +61835,7 @@ class Scene3D {
       dist: 5.0,         // 距离
       tx: 0, ty: 1.1, tz: 0,
       follow: true,      // 是否自动跟随角色
+    recenter: false,   // 是否正在把镜头拉回角色背后（玩家按 R / 双击触发）
     };
 
     this.resize();
@@ -62193,20 +62263,32 @@ class Scene3D {
     return this.faceDir(dirs.fwd, dt, speed);
   }
 
-  /* 相机死死咬住角色背后 —— 任何时候都只看得到后背。
-   * 相机在 target + (sin yaw, ·, cos yaw)*dist；
-   * 角色模型正面朝 -Z（模型实例已转 PI），rotation.y=θ 时正面 = (-sinθ, -cosθ)，
-   * 要让相机落在背面(+Z 侧)，必须 cam.yaw == θ。
+  /* 视角与移动分离：这里【不】强制把镜头拉到角色背后。
    *
-   * 关键：不能「角色先转、相机再追」——那中间几帧相机在侧面，
-   * 会看到侧脸甚至正脸。所以这里直接把 cam.yaw 赋成角色的 modelYaw，
-   * 两者永远相等，不存在过渡期。
-   * 玩家手动拖镜头（follow=false）时不干预，按下方向键才恢复。 */
+   * 明日之后的做法是镜头完全归玩家，角色自己转。
+   * 所以只有在 this.cam.follow 为 true（玩家按了 R / 双击要归位）
+   * 的时候，才把 cam.yaw 平滑收到角色背后；平时一律不动。
+   *
+   * 归位目标：相机位置 = target + (sin yaw, ·, cos yaw)*dist，
+   * 角色模型正面朝 -Z，rotation.y=θ 时正面 = (-sinθ, -cosθ)，
+   * 相机落在 +Z 侧的背面 ⇒ cam.yaw = θ。 */
   easeCameraBehind(dt, rate) {
-    if (!this.cam || !this.cam.follow) return;
+    if (!this.cam || !this.cam.recenter) return;   // 只在玩家要求归位时才动
     const g = this.playerGroup;
     if (!g) return;
-    this.cam.yaw = (this.modelYaw !== undefined) ? this.modelYaw : g.rotation.y;
+    const want = (this.modelYaw !== undefined) ? this.modelYaw : g.rotation.y;
+    let d = want - this.cam.yaw;
+    while (d > Math.PI) d -= Math.PI * 2;
+    while (d < -Math.PI) d += Math.PI * 2;
+    this.cam.yaw += d * Math.min(1, dt * (rate || 6));
+    if (Math.abs(d) < 0.004) { this.cam.yaw = want; this.cam.recenter = false; }
+  }
+
+  /* 请求把镜头拉回角色背后（R 键 / 双击） */
+  recenterCamera() {
+    if (!this.cam) return;
+    this.cam.recenter = true;
+    this.cam.follow = true;
   }
 
   /* 每帧：角色/灯光跟随 + 自由视角相机 */
@@ -62383,7 +62465,10 @@ class Scene3D {
     el.addEventListener('pointerdown', e => {
       el.setPointerCapture(e.pointerId);
       drag = { x: e.clientX, y: e.clientY, btn: e.button };
-      if (e.button === 0) { c.follow = true; }   // 左键拖动=环绕，同时恢复跟随
+      if (e.button === 0) {
+        // 明日之后式：左键拖动 = 只转镜头，转动后镜头就停在这里，不再自动追人
+        c.recenter = false;
+      }
     });
 
     el.addEventListener('pointermove', e => {
@@ -62408,6 +62493,12 @@ class Scene3D {
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
 
+    // 双击画布：镜头拉回角色背后
+    el.addEventListener('dblclick', e => {
+      e.preventDefault();
+      this.recenterCamera();
+    });
+
     el.addEventListener('wheel', e => {
       e.preventDefault();
       c.dist = Math.max(3.2, Math.min(24, c.dist * (1 + Math.sign(e.deltaY) * 0.12)));
@@ -62416,9 +62507,9 @@ class Scene3D {
     // 键盘：Q/E 转视角，R 复位
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase();
-      if (k === 'q') { c.yaw += 0.12; c.follow = true; }
-      else if (k === 'e') { c.yaw -= 0.12; c.follow = true; }
-      else if (k === 'r') { c.yaw = 0; c.pitch = 0.72; c.dist = 9.5; c.follow = true; }
+      if (k === 'q') { c.yaw += 0.12; c.recenter = false; }
+      else if (k === 'e') { c.yaw -= 0.12; c.recenter = false; }
+      else if (k === 'r') { c.pitch = 0.72; c.dist = 9.5; this.recenterCamera(); }
     });
   }
 }
