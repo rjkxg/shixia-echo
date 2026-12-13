@@ -1634,6 +1634,155 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
 </script>
 <script>
+/* ==== inlined: src_actors.js ==== */
+﻿/* =========================================================================
+   actors.js —— 时间轴上的「人」与「逻辑闸」
+   有些人只在某几分钟里在。你得在他还在的时候拦住他。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     ACTORS：在某几分钟出现的活人，可以对话、问出东西
+       at:   刻度索引（也可 'any' 表示整个关口都在）
+       pos:  [x,y]
+       name: 名字
+       lines: 第一次对话
+       again: 第二次以后
+       give:  { clue:{id,name,h,b} } 或 { key:'flag名' } 或 { open:'某个逻辑闸的 id' }
+     --------------------------------------------------------------- */
+  var ACTORS = {
+    0: [
+      { at: 6, pos: [13, 8], name: '值班保安',
+        lines: [
+          { who: '值班保安', text: '哎？这个点走廊里怎么还有人。' },
+          { who: '你', text: '……我来拿东西。' },
+          { who: '值班保安', text: '十七层那间？今儿个早锁了。' },
+          { who: '值班保安', text: '只有打扫的老陈有钥匙。他一般就这前后在。' },
+          { who: '', text: '（老陈。这名字后面会再出现。）' }
+        ],
+        again: [ { who: '值班保安', text: '还没走？快点啊，我要关门了。' } ],
+        give: { clue: { id: 'N1-a', name: '老陈有钥匙', h: '值班保安的话',
+                 b: '十七层在这个时刻已经锁了。只有打扫的老陈有钥匙，而他每天就这段时间在。' } } },
+
+      { at: 15, pos: [3, 11], name: '打扫的老陈',
+        lines: [
+          { who: '老陈', text: '你是……昨天来还借阅卡的那个孩子？' },
+          { who: '你', text: '您认识我？' },
+          { who: '老陈', text: '不是我认识你。是你爸让我等的。' },
+          { who: '老陈', text: '他说，会有人在这个点回来找东西。让我把门开着。' },
+          { who: '你', text: '他还说了什么？' },
+          { who: '老陈', text: '他说——「别相信墙上的钟」。' }
+        ],
+        again: [ { who: '老陈', text: '快去吧。我这儿再撑一会儿。' } ],
+        give: { clue: { id: 'N1-b', name: '别相信墙上的钟', h: '父亲留下的话',
+                 b: '老陈在这几分钟里等一个人——等的是你。父亲很早就知道你会回来。' },
+                flag: 'fatherTold' } }
+    ],
+
+    1: [
+      { at: 9, pos: [6, 5], name: '泵房管理员',
+        lines: [
+          { who: '泵房管理员', text: '水位表？早坏了，别看了。' },
+          { who: '你', text: '那墙上画的那道线是？' },
+          { who: '泵房管理员', text: '……那是上一次水到的地方。' },
+          { who: '你', text: '上一次？' },
+          { who: '泵房管理员', text: '这泵房来过两回水。第一回没人记得。' }
+        ],
+        again: [ { who: '泵房管理员', text: '我真不知道了。就这些。' } ],
+        give: { clue: { id: 'N2-a', name: '两回水', h: '泵房来过两次水',
+                 b: '水位线只画了一道，但他说来过两回。第一回没有记录——因为那一回，是在另一条时间线上。' } } }
+    ],
+
+    2: [
+      { at: 4, pos: [10, 6], name: '夜班护士',
+        lines: [
+          { who: '夜班护士', text: '这层不让人上来了。' },
+          { who: '你', text: '您一直在这儿？' },
+          { who: '夜班护士', text: '一直。从八点起就没下去过。' },
+          { who: '你', text: '中间有谁经过吗？' },
+          { who: '夜班护士', text: '……有过一个。可我回头的时候，走廊是空的。' }
+        ],
+        again: [ { who: '夜班护士', text: '我真的看见了。我没当班时说。' } ],
+        give: { clue: { id: 'N3-a', name: '走廊里空的那一下', h: '护士说见过一个人',
+                 b: '她看见了，然后回头人就没了。这不是跑掉了——是被人从这条时间线上抹掉了。' } } }
+    ],
+
+    3: [
+      { at: 3, pos: [8, 4], name: '配电工',
+        lines: [
+          { who: '配电工', text: '别碰那个开关。' },
+          { who: '你', text: '停过电？' },
+          { who: '配电工', text: '停过。二十点五十八，整整一分钟。' },
+          { who: '你', text: '这么久？' },
+          { who: '配电工', text: '不是跳闸。是有人自己按的。' }
+        ],
+        again: [ { who: '配电工', text: '我登记了。记录还在。' } ],
+        give: { clue: { id: 'N4-a', name: '有人按的闸', h: '20:58 主动断电',
+                 b: '那一分钟的黑，是有人自己制造出来的。他在接线，还是在处理什么。' } } }
+    ]
+  };
+
+  /* ---------------------------------------------------------------
+     GATES：逻辑闸。要满足条件才开。
+       需要某几件线索 / 某个 flag / 某句话
+     --------------------------------------------------------------- */
+  var GATES = {
+    0: [
+      { id: 'G0', at: 10, gpos: [9, 3], need: ['N1-a', 'N1-b'],
+        question: '两句话对上了。你要以哪个身份走进那扇门？',
+        options: [
+          { t: '还借阅卡的孩子', ok: false,
+            r: '门的读卡器没有任何反应。（孩子没有权限。）' },
+          { t: '老陈', ok: true,
+            r: '锁响了。门开了一条缝。<br>「借你的路，我走一次。」' }
+        ],
+        onPass: 'doorOpen' }
+    ]
+  };
+
+  /* 查询这一刻在场的人 */
+  function actorsAt(levelId, tickIdx) {
+    var list = ACTORS[levelId] || [];
+    return list.filter(function (a) {
+      return a.at === 'any' || a.at === tickIdx;
+    });
+  }
+
+  function actorAtPos(levelId, tickIdx, x, y) {
+    var a = actorsAt(levelId, tickIdx);
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].pos[0] === x && a[i].pos[1] === y) return a[i];
+    }
+    return null;
+  }
+
+  /* 这一刻有闸吗，条件满足吗 */
+  function gateAt(levelId, tickIdx, haveIds, flags) {
+    var list = GATES[levelId] || [];
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      if (g.at !== tickIdx) continue;
+      var ok = g.need.every(function (n) {
+        return haveIds.indexOf(n) >= 0 || (flags && flags[n]);
+      });
+      return { def: g, ready: ok };
+    }
+    return null;
+  }
+
+  root.ACTORS = ACTORS;
+  root.GATES = GATES;
+  root.ACTOR = {
+    actorsAt: actorsAt,
+    actorAtPos: actorAtPos,
+    gateAt: gateAt
+  };
+})(window);
+
+
+</script>
+<script>
 /* =====================================================================
    第二段：剧情 & 游戏流程（依赖 DOM）
    ===================================================================== */
@@ -1643,6 +1792,7 @@ var E=ECHO, W=E.W, H=E.H, hm=E.hm, DIRV=E.DIRV;
 var TL=window.TL, STORY=window.STORY;
 var MOMENTS=window.MOMENTS, BRIEF=window.BRIEF, CHASER=window.CHASER;
 var DEDUCE=window.DEDUCE, PUZZLES=window.PUZZLES, FINALE=window.FINALE;
+var ACTOR=window.ACTOR, ACTORS=window.ACTORS, GATES=window.GATES;
 var $=function(id){ return document.getElementById(id); };
 
 /* ------------------ 存档 ------------------ */
@@ -1910,6 +2060,36 @@ function drawMarks(){
 
 function drawObjects(){
   var past=G.cur==='past';
+
+  // —— 时间轴上的人：只有他还在的那几分钟才看得见 ——
+  try{
+    var here = actorHere();
+    for(var hi=0; hi<(here?here.length:0); hi++){
+      var aa=here[hi];
+      var ax=aa.pos[0]*CS+CS/2, ay=aa.pos[1]*CS+CS/2;
+      var br2=0.5+0.5*Math.sin(anim*2.2+hi);
+      // 脚下光晕
+      var ag=ctx.createRadialGradient(ax,ay+CS*0.18,1,ax,ay+CS*0.18,CS*0.55);
+      ag.addColorStop(0,'rgba(160,255,240,'+(0.30*br2)+')');
+      ag.addColorStop(1,'rgba(160,255,240,0)');
+      ctx.save();
+      ctx.fillStyle=ag;
+      ctx.beginPath(); ctx.ellipse(ax,ay+CS*0.18,CS*0.55,CS*0.26,0,0,7); ctx.fill();
+      // 简笔人形：头 + 肩
+      ctx.fillStyle='rgba(226,246,244,'+(0.78*br2+0.2)+')';
+      ctx.beginPath(); ctx.arc(ax,ay-CS*0.22,CS*0.15,0,7); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(ax-CS*0.24, ay+CS*0.16);
+      ctx.quadraticCurveTo(ax, ay-CS*0.30, ax+CS*0.24, ay+CS*0.16);
+      ctx.closePath(); ctx.fill();
+      // 名字
+      ctx.fillStyle='rgba(150,255,240,0.9)';
+      ctx.font='600 11px system-ui';
+      ctx.textAlign='center';
+      ctx.fillText(aa.name, ax, ay-CS*0.52);
+      ctx.restore();
+    }
+  }catch(e){}
 
   // —— 清道员：他在别的时刻，你能看见一个模糊的影子 ——
   try{
@@ -2244,6 +2424,14 @@ function interact(){
   var targets=[[x,y],[fx,fy]];
   for(var i=0;i<targets.length;i++){
     var tx=targets[i][0], ty=targets[i][1];
+    var dg=gateHere();
+    if(dg && dg.def.gpos && same(dg.def.gpos,[tx,ty])){
+      if(!(G.flags && G.flags[dg.def.id])){
+        tryGate(dg); return;
+      }
+    }
+    var ac=actorAt(tx,ty);
+    if(ac){ talkTo(ac); return; }
     var mo=momentAt(tx,ty);
     if(mo && mo.kind==='trace'){ readMoment(mo); return; }
     var it=E.itemAt(G,ln,tx,ty);
@@ -2361,6 +2549,25 @@ function nextDialog(){
   }
   $('dialogWho').querySelector('.n').textContent=l.who||'';
   $('dialogTime').textContent=l.who?'':'';
+  if(l._opts){
+    // 全部选项一次渲染成一列
+    var list=l._opts;
+    var html='';
+    for(var oi=0; oi<list.length; oi++){
+      html+='<span class="optRow" data-oi="'+oi+'">'+(oi+1)+'. '+list[oi].t+'</span>';
+    }
+    $('dialogText').innerHTML=html;
+    var rows=document.querySelectorAll('#dialogText .optRow');
+    for(var ri=0; ri<rows.length; ri++){
+      rows[ri].__opt=list[+rows[ri].getAttribute('data-oi')];
+      rows[ri].style.cssText='display:block;cursor:pointer;padding:10px 14px;margin:6px 0;'+
+        'border:1px solid rgba(120,240,230,0.45);border-radius:8px;'+
+        'background:rgba(120,240,230,0.10);color:#d8fffb;font-size:15px;';
+    }
+    $('dialogL').className='layer show nar';
+    $('dialogNext').style.visibility='hidden';
+    return;
+  }
   $('dialogText').innerHTML=l.text;
   $('dialogL').className='layer show'+(l.who?'':' nar');
   $('dialogNext').style.visibility=DQ.length?'visible':'hidden';
@@ -2372,7 +2579,36 @@ function closeDialog(){
   if(mode==='dialog') mode='playing';
   tutTick();
 }
-$('dialogL').addEventListener('click', function(){ if(DQ.length) nextDialog(); else closeDialog(); });
+$('dialogL').addEventListener('click', function(ev){
+  // 如果当前显示的是选项：以「实际点到的那一行」为准，不是永远取第一个
+  var tgt = ev && ev.target;
+  var row = tgt && tgt.closest ? tgt.closest('.optRow') : null;
+  if(!row) row = document.querySelector('#dialogText .optRow');
+  if(row && row.__opt){
+    var o=row.__opt;
+    DQ.length=0;                 // 清掉剩余选项
+    $('dialogText').innerHTML=o.r||'';
+    row.__opt=null;
+    if(o.ok){
+      // 通过
+      if(o.gate && G){ G.flags=G.flags||{}; G.flags[o.gate]=true; }
+      flashA=0.45;
+      $('dialogNext').style.visibility='visible';
+      dc=null;
+      askDialog([{who:'', text:o.r}], function(){
+        if(mode==='dialog') mode='playing';
+      });
+    } else {
+      $('dialogNext').style.visibility='visible';
+      dc=null;
+      askDialog([{who:'', text:o.r}], function(){
+        if(mode==='dialog') mode='playing';
+      });
+    }
+    return;
+  }
+  if(DQ.length) nextDialog(); else closeDialog();
+});
 
 /* ------------------ 提示 & 弹字 ------------------ */
 var hintT=0, toastT=0;
@@ -2687,6 +2923,73 @@ function playPrologue(cb){
     closeAll();
     if(cb) cb();
   });
+}
+
+/* ---------------- 时间轴上的活人 ---------------- */
+function actorHere(){
+  if(!G || G.isTut) return null;
+  G.talked = G.talked || {};
+  return ACTOR.actorsAt(G.li, curTickIdx());
+}
+
+function actorAt(x,y){
+  if(!G || G.isTut) return null;
+  return ACTOR.actorAtPos(G.li, curTickIdx(), x, y);
+}
+
+function talkTo(a){
+  if(!a) return;
+  G.talked = G.talked || {};
+  var key = a.name+'@'+a.at;
+  var first = !G.talked[key];
+  var lines = first ? (a.lines||[]) : (a.again||a.lines||[]);
+  askDialog(lines.slice(), function(){
+    if(mode==='dialog') mode='playing';
+    if(first){
+      G.talked[key]=true;
+      // 第一次对话给东西
+      if(a.give){
+        if(a.give.clue){
+          addEvidence({ id:a.give.clue.id, name:a.give.clue.name, h:a.give.clue.h, b:a.give.clue.b });
+          toast('记下了：'+a.give.clue.name);
+        }
+        if(a.give.flag){
+          G.flags = G.flags || {};
+          G.flags[a.give.flag]=true;
+        }
+      }
+      flashA=0.3;
+    }
+    deduceTick();
+  });
+}
+
+/* ---------------- 逻辑闸：条件对上才开 ---------------- */
+function gateHere(){
+  if(!G || G.isTut) return null;
+  var key='L'+G.def.id;
+  var ev=save.evidence[key]||[];
+  var have=ev.map(function(e){ return e.id; });
+  return ACTOR.gateAt(G.li, curTickIdx(), have, G.flags||{});
+}
+
+function tryGate(dlg){
+  if(!dlg) return false;
+  if(!dlg.ready){
+    askDialog([
+      { who:'', text:'门上有一道锁，锁眼里是几个字的形状。' },
+      { who:'你', text:'（还差东西。得再弄清楚一点。）' }
+    ]);
+    return true;
+  }
+  var g=dlg.def;
+  var opts=g.options.map(function(o){
+    return { t:o.t, ok:o.ok, r:o.r, gate:g.id };
+  });
+  askDialog([{ who:'', text:g.question }, { who:'', text:'', _opts:opts }], function(){
+    if(mode==='dialog') mode='playing';
+  });
+  return true;
 }
 
 /* ---------------- 线索拼图 ---------------- */
