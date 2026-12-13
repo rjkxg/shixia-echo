@@ -620,8 +620,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 <div id="keysHint">
   <b>WASD</b> 移动 · <b>Z/空格</b> 调查<br>
   <b>V</b> 拨怀表换时刻（随时可用）· <b>X</b> 等待一分钟 · <b>T</b> 回溯到开场<br>
-  <b>J</b> 档案 · <b>H</b> 帮助 · <b>Esc</b> 菜单<br>
-  <span class="camhint"><b>拖动</b> 转视角 · <b>滚轮</b> 缩放 · <b>右键</b> 平移 · <b>Q/E</b> 旋转 · <b>R</b> 复位 · <b>F1</b> 3D自查</span>
+  <b>J</b> 档案 · <b>H</b> 帮助 · <b>Esc</b> 菜单
 </div>
 <div id="hint"></div>
 <div id="toast"></div>
@@ -2458,7 +2457,12 @@ function jumpTo(idx, via){
 function enterOther(byForce, via){
   if(!G) return;
   var T=ticks();
-  jumpTo(curTickIdx()===0 ? 1 : 0, via||'force');
+  // 门不再自动把你送走：时间是你自己拨的。
+  // 站在门前只给一句提示，换时刻请按 V / 点怀表。
+  var i=curTickIdx();
+  var base=(typeof G.baseIdx==='number')? G.baseIdx : 0;
+  var where=(i<base)? '过去' : '现在';
+  toast('门是两层之间的缝。要换时刻，按 V 拨怀表。');
 }
 
 /* 怀表：拨到任意一刻（打开时间轴选择器） */
