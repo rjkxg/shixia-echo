@@ -62193,17 +62193,20 @@ class Scene3D {
     return this.faceDir(dirs.fwd, dt, speed);
   }
 
-  /* 相机缓缓转回角色背后：
-   * 相机在 target + (sin yaw, ·, cos yaw)*dist ⇒ 背对时 cam.yaw = 模型朝向 + PI */
+  /* 相机死死咬住角色背后 —— 任何时候都只看得到后背。
+   * 相机在 target + (sin yaw, ·, cos yaw)*dist；
+   * 角色模型正面朝 -Z（模型实例已转 PI），rotation.y=θ 时正面 = (-sinθ, -cosθ)，
+   * 要让相机落在背面(+Z 侧)，必须 cam.yaw == θ。
+   *
+   * 关键：不能「角色先转、相机再追」——那中间几帧相机在侧面，
+   * 会看到侧脸甚至正脸。所以这里直接把 cam.yaw 赋成角色的 modelYaw，
+   * 两者永远相等，不存在过渡期。
+   * 玩家手动拖镜头（follow=false）时不干预，按下方向键才恢复。 */
   easeCameraBehind(dt, rate) {
     if (!this.cam || !this.cam.follow) return;
     const g = this.playerGroup;
     if (!g) return;
-    const want = g.rotation.y + Math.PI;
-    let d = want - this.cam.yaw;
-    while (d > Math.PI) d -= Math.PI * 2;
-    while (d < -Math.PI) d += Math.PI * 2;
-    this.cam.yaw += d * Math.min(1, dt * (rate || 2.6));
+    this.cam.yaw = (this.modelYaw !== undefined) ? this.modelYaw : g.rotation.y;
   }
 
   /* 每帧：角色/灯光跟随 + 自由视角相机 */
