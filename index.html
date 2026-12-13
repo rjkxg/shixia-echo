@@ -808,6 +808,14 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   <div><span class="btn" id="btnNext">继续</span><span class="btn dim" id="btnRetry">重做本关</span></div>
 </div></div>
 
+<div class="layer center" id="caughtL" style="background:radial-gradient(ellipse at center,rgba(60,10,10,.82),rgba(6,8,10,.96))"><div class="box">
+  <div class="caseNo" id="ctCase">CASE 01</div>
+  <h2 id="ctTitle" style="color:#ff6f6f">你被抓住了</h2>
+  <div class="stat" id="ctStat"></div>
+  <div class="note" id="ctNote"></div>
+  <div><span class="btn" id="btnRetryCaught">重新来这一关</span><span class="btn dim" id="btnCaughtLevels">回到关卡选择</span></div>
+</div></div>
+
 <div class="layer center" id="levelsL"><div class="box" id="levelsBox"></div></div>
 
 <div class="layer center" id="helpL"><div class="box">
@@ -3767,7 +3775,11 @@ function jumpTo(idx, via){
 
 /* 旧接口保留：门 / 遗迹等仍可调用 */
 /* 门 = 陷阱。踩上去会被甩到一个随机的时刻，暴露度猛涨。
-   它不是出口，是时序局布下的饵——门口那圈亮着的东西，就是诱饵。 */
+   它不是出口，是时序局布下的饵——门口那圈亮着的东西，就是诱饵。
+
+   ★ 和「被抓」的区别（很重要）：
+     · 踩到门 → 随机跳跃到别的时刻，还能继续玩，只是暴露度变高。
+     · 被清道员抓住 → 这一关直接结束，回结算界面，只能重开。 */
 function enterOther(byForce, via){
   if(!G) return;
   var T=ticks();
@@ -4028,7 +4040,7 @@ function addEvidence(it){
 
 /* ------------------ 关卡流程 ------------------ */
 function closeAll(){
-  ['titleL','levelsL','helpL','menuL','codexL','clearL','dialogL','endingL'].forEach(function(id){ $(id).classList.remove('show'); });
+  ['titleL','levelsL','helpL','menuL','codexL','clearL','dialogL','endingL','caughtL'].forEach(function(id){ $(id).classList.remove('show'); });
   $('hud').classList.remove('show');
 }
 
@@ -4713,44 +4725,48 @@ function huntTick(){
   }
 }
 
+/* 被抓住 = 这一关直接结束。没有翻身，没有甩到别处；
+   想再试只能重开这一关。——这是和「门」完全不同的惩罚：
+   门（陷阱）只把你随机甩走，还能接着玩。 */
 function onCaught(){
   if(!G) return;
-  mode='dialog';
-  var T=G.ticks, n=T.length;
-  var cur=curTickIdx();
-  // 被甩到一个远处的时刻（至少隔 2 刻），不是你原本待的那一段
-  var pool=[];
-  for(var i=0;i<n;i++){ if(Math.abs(i-cur)>=2) pool.push(i); }
-  var dest = pool.length ? pool[Math.floor(Math.random()*pool.length)] : Math.floor(n/2);
+  if(G.caughtEnd) return;          // 防止同一帧重复触发
+  G.caughtEnd = true;
+  stopAutoWalk();
 
-  // 封死「你被抓的地方」周围两刻，一时半会儿回不去
-  // 封锁只记「被封的目标时刻」：从任何地方都跳不进去，比枚举配对省得多
-  G.def.jumpBlock = {
-    at: [Math.max(0,cur-1), cur, Math.min(n-1,cur+1)],
-    why: '那一段被收走了，你拨不回去。'
-  };
-  G.unlockAtJump = (G.jumps||0) + 6;
-  G.caughtCount=(G.caughtCount||0)+1;
+  var T = G.ticks, cur = curTickIdx();
+  var at = TL.hm(T[cur]);
+  var li = G.li;
 
-  askDialog([
-    {who:'时序局 · 清道员', text:STORY.HUNT.caughtText},
-    {who:'', text:'他抓住你手腕的那一刻，怀表自己挣了一下。'},
-    {who:'', text:'你被甩了出去——落点不是你自己选的。'},
-    {who:'', text:'怀表上显示 '+TL.hm(T[dest])+'。<b>刚才待过的那一段，你暂时回不去了。</b>'},
-    {who:'你', text:'（第 '+G.caughtCount+' 次了。他越来越准。）'}
-  ], function(){
-    mode='playing';
-    jumpTo(dest,'force');
-    if(G && G.heat){
-      G.heat.v = 18; G.heat.caught=false; G.heat.jumpy=0;
-    }
-    if(G && G.chaser){
-      G.chaser.on = false;
-      G.chaser.jumps = 0;
-      G.chaser.t = 0;
-    }
-    hud();
-  });
+  /* 冻住一切：指针、追捕、输入 */
+  mode = 'caught';
+  closeTimeline();
+  var _tb = $('tutBar'); if(_tb) _tb.classList.remove('show');
+  var _tt = $('tutTip'); if(_tt) _tt.classList.remove('show');
+  document.body.classList.remove('tut-focus');
+  if(G.chaser){ G.chaser.on = false; }
+  if(G.heat){ G.heat.caught = true; }
+
+  G.caughtCount = (G.caughtCount||0) + 1;
+
+  /* 结算面板 */
+  var d = E.LEVELS[li];
+  $('ctCase').textContent = 'CASE ' + String(li+1).padStart(2,'0') + ' · ' + d.name;
+  $('ctTitle').textContent = '你被抓住了';
+  $('ctStat').innerHTML = '被按住的时刻　<b>' + at + '</b><br>' +
+    '时序局的清道员在 <b>' + at + '</b> 这一层等到了你。';
+  $('ctNote').innerHTML = '证据没有带走。这一关的档案、看清的过去，全部作废。<br>' +
+    '<span style="color:#8ff3e6">「踩到的门只会把你甩到别的时候——被抓是另一回事。」</span>';
+
+  /* 演一小段，再弹结算 */
+  $('hud').classList.add('show');
+  flashA = 1.0;
+  toast('他碰到你了。');
+
+  setTimeout(function(){
+    if(mode !== 'caught') return;
+    $('caughtL').classList.add('show');
+  }, 900);
 }
 
 /* ---------------- 时间轴选择器 ---------------- */
@@ -5418,6 +5434,16 @@ bind('mHelp', function(){ $('menuL').classList.remove('show'); $('helpL').classL
 bind('mRewind', function(){ $('menuL').classList.remove('show'); mode='playing'; rewind(); });
 bind('mTitle', function(){ closeAll(); G=null; mode='title'; $('titleL').classList.add('show'); });
 bind('btnRetry', function(){ closeAll(); startLevel(G?G.li:0); });
+bind('btnRetryCaught', function(){
+  var li = G ? G.li : 0;
+  closeAll(); G=null; mode='playing';
+  startLevel(li);
+});
+bind('btnCaughtLevels', function(){
+  closeAll(); G=null; mode='title';
+  $('hud').classList.remove('show');
+  openLevels();
+});
 bind('btnNext', function(){
   closeAll();
   if(!G) return;
@@ -5443,6 +5469,8 @@ API.momentAt = momentAt;
 API.activeMoments = activeMoments;
 API.readMoment = readMoment;
 API.curTickIdx = curTickIdx;
+API.onCaught = onCaught;          // 被抓（直接结束）
+API.enterOther = enterOther;      // 踩门（随机跳时刻）
 window.__ECHO=API;
 return API;
 })();
