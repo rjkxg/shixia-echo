@@ -476,6 +476,193 @@ html.rot body{
 /* 旋转后宽高已是互换过的，直接用 100%，别再用 vw/vh */
 html.rot #cv3d, html.rot #cv{width:100% !important; height:100% !important}
 html.rot #vig, html.rot #scan{width:100% !important; height:100% !important}
+/* ══════════ 主菜单 ══════════ */
+#titleL{
+  padding:0 !important;
+  align-items:stretch !important;
+  background:#03080a;
+  overflow:hidden;
+}
+#titleL .box{
+  display:none;              /* 旧标题盒作废，用下面的新结构 */
+}
+
+/* 背景层 */
+#mmBg{ position:absolute; inset:-6%; z-index:0; pointer-events:none; overflow:hidden }
+#mmBg .mmGrid{
+  position:absolute; inset:0;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 96px, rgba(110,215,200,.05) 96px 98px),
+    repeating-linear-gradient(180deg, transparent 0 150px, rgba(110,215,200,.035) 150px 152px);
+  animation:mmDrift 46s linear infinite alternate;
+}
+#mmBg .mmGlow{
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 52% 48% at 32% 46%, rgba(60,190,180,.13), transparent 70%),
+             radial-gradient(ellipse 40% 36% at 78% 24%, rgba(40,120,190,.09), transparent 72%);
+  animation:mmPulse 7s ease-in-out infinite;
+}
+#mmBg .mmScan{
+  position:absolute; left:0; right:0; height:170px;
+  background:linear-gradient(180deg, transparent, rgba(120,240,225,.055), transparent);
+  animation:mmScan 9s linear infinite;
+}
+#mmBg .mmVig{
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at center, transparent 34%, rgba(2,6,8,.82) 100%);
+}
+@keyframes mmDrift { from{ transform:translate3d(-1.6%,0,0) } to{ transform:translate3d(1.6%,0,0) } }
+@keyframes mmPulse { 0%,100%{ opacity:.72 } 50%{ opacity:1 } }
+@keyframes mmScan  { 0%{ transform:translateY(-200px); opacity:0 }
+                     12%{ opacity:1 } 88%{ opacity:1 }
+                     100%{ transform:translateY(100vh); opacity:0 } }
+
+/* 主布局 */
+#mmWrap{
+  position:relative; z-index:2;
+  display:flex; align-items:center; justify-content:space-between;
+  width:100%; height:100%;
+  padding:clamp(24px,5vh,64px) clamp(28px,6vw,96px);
+  gap:40px; box-sizing:border-box;
+}
+#mmLeft{ flex:1 1 52%; min-width:0; max-width:640px }
+#mmRight{ flex:0 0 auto; display:flex; flex-direction:column; gap:clamp(6px,1.1vh,12px);
+  width:clamp(210px,26vw,300px) }
+
+/* 左侧标识 */
+#mmLeft .mmsub{
+  font-size:10.5px; letter-spacing:.46em; color:#3f8b85;
+  margin-bottom:clamp(12px,2.4vh,26px); opacity:.9;
+}
+#mmLeft h1{
+  font-size:clamp(52px,10.5vw,126px); line-height:.92; margin:0;
+  letter-spacing:.14em; font-weight:400;
+  color:#eafcfa;
+  text-shadow:0 0 60px rgba(90,235,220,.42), 0 0 14px rgba(120,245,228,.3);
+  animation:mmTitleIn 1.5s cubic-bezier(.2,.8,.3,1) both;
+}
+#mmLeft h1 .sm{
+  display:block; margin-top:.34em;
+  font-size:clamp(11px,1.35vw,15px); letter-spacing:.52em; color:#6fd6c8;
+  text-shadow:none;
+}
+#mmLeft .mmrule{
+  width:0; height:1px; margin:clamp(16px,3vh,32px) 0;
+  background:linear-gradient(90deg,#7ef0e2,rgba(126,240,226,0));
+  animation:mmRule 1.4s .55s cubic-bezier(.2,.8,.3,1) forwards;
+}
+@keyframes mmRule { to{ width:min(340px,70%) } }
+#mmLeft .mmtag{
+  font-size:clamp(12.5px,1.35vw,15px); line-height:2; color:#9dc9c4;
+  letter-spacing:.06em; max-width:26em;
+  animation:mmFade 1.3s .8s both;
+}
+#mmLeft .mmtag em{ color:#7ef0e2; font-style:normal }
+#mmLeft .mmstat{
+  margin-top:clamp(14px,2.6vh,26px);
+  display:flex; gap:clamp(14px,2.2vw,30px); flex-wrap:wrap;
+  animation:mmFade 1.3s 1s both;
+}
+#mmLeft .mmstat div{ font-size:11px; letter-spacing:.22em; color:#4d8b86 }
+#mmLeft .mmstat b{ display:block; margin-top:5px; font-size:clamp(16px,1.9vw,21px);
+  letter-spacing:.06em; color:#a9ece4; font-weight:400 }
+@keyframes mmTitleIn { from{ opacity:0; transform:translateY(22px); letter-spacing:.3em }
+                       to{ opacity:1; transform:translateY(0); letter-spacing:.14em } }
+@keyframes mmFade { from{ opacity:0; transform:translateY(10px) } to{ opacity:1; transform:translateY(0) } }
+
+/* 右侧菜单项 */
+.mmItem{
+  position:relative; display:flex; align-items:center; gap:14px;
+  padding:clamp(9px,1.5vh,15px) clamp(14px,1.6vw,20px);
+  border:1px solid rgba(110,215,205,.16);
+  background:linear-gradient(90deg, rgba(14,42,44,.5), rgba(8,22,24,.28));
+  color:#bfe9e3; cursor:pointer; overflow:hidden;
+  transition:all .26s cubic-bezier(.2,.8,.3,1);
+  animation:mmItemIn .6s both;
+  backdrop-filter:blur(4px);
+}
+.mmItem:nth-child(1){ animation-delay:.42s }
+.mmItem:nth-child(2){ animation-delay:.50s }
+.mmItem:nth-child(3){ animation-delay:.58s }
+.mmItem:nth-child(4){ animation-delay:.66s }
+.mmItem:nth-child(5){ animation-delay:.74s }
+.mmItem:nth-child(6){ animation-delay:.82s }
+.mmItem:nth-child(7){ animation-delay:.90s }
+@keyframes mmItemIn { from{ opacity:0; transform:translateX(26px) } to{ opacity:1; transform:translateX(0) } }
+
+.mmItem .no{ font-size:10px; letter-spacing:.16em; color:#3d7d78; min-width:1.9em }
+.mmItem .lbl{ flex:1; font-size:clamp(13px,1.35vw,15.5px); letter-spacing:.2em }
+.mmItem .sub{ font-size:10px; letter-spacing:.1em; color:#4e8d88; opacity:.85 }
+.mmItem .arw{ font-size:11px; color:#2e6662; transition:transform .26s, color .26s }
+
+.mmItem::before{
+  content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+  background:#7ef0e2; transform:scaleY(0); transform-origin:50% 50%;
+  transition:transform .26s;
+}
+.mmItem:hover, .mmItem:focus-visible{
+  border-color:rgba(126,240,226,.62);
+  background:linear-gradient(90deg, rgba(26,86,86,.72), rgba(12,34,36,.42));
+  color:#f0fffd; transform:translateX(-5px); outline:none;
+}
+.mmItem:hover::before, .mmItem:focus-visible::before{ transform:scaleY(1) }
+.mmItem:hover .arw{ transform:translateX(4px); color:#7ef0e2 }
+.mmItem:hover .no{ color:#7ef0e2 }
+
+.mmItem.primary{
+  border-color:rgba(126,240,226,.42);
+  background:linear-gradient(90deg, rgba(24,84,82,.78), rgba(10,30,32,.46));
+  color:#eafcfa;
+}
+.mmItem.primary .no{ color:#7ef0e2 }
+.mmItem.locked{
+  opacity:.36; cursor:not-allowed; pointer-events:none;
+  border-color:rgba(110,215,205,.08);
+}
+.mmItem.locked:hover{ transform:none }
+
+/* 继续调查：带存档摘要 */
+.mmItem .save{
+  display:block; margin-top:3px; font-size:10px; letter-spacing:.08em; color:#5fa8a2;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:20em;
+}
+
+/* 底部 */
+#mmFoot{
+  position:absolute; z-index:2; left:clamp(28px,6vw,96px); right:clamp(28px,6vw,96px);
+  bottom:calc(clamp(14px,2.4vh,26px) + env(safe-area-inset-bottom,0px));
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:10px; letter-spacing:.22em; color:#2f6864;
+  animation:mmFade 1.4s 1.1s both;
+}
+#mmFoot .mmver{ opacity:.75 }
+
+/* 手机：改为上下排布 */
+@media (max-width:820px), (orientation:portrait) and (max-width:1100px){
+  #mmWrap{ flex-direction:column; justify-content:center; gap:clamp(14px,3vh,26px);
+    padding:clamp(18px,4vh,40px) clamp(18px,5vw,40px) }
+  #mmLeft{ flex:0 0 auto; max-width:none; text-align:center }
+  #mmLeft h1{ font-size:clamp(40px,13vw,70px) }
+  #mmLeft .mmrule{ margin-left:auto; margin-right:auto;
+    background:linear-gradient(90deg,rgba(126,240,226,0),#7ef0e2,rgba(126,240,226,0)) }
+  #mmLeft .mmtag{ font-size:12px; line-height:1.85; margin:0 auto }
+  #mmLeft .mmstat{ justify-content:center; margin-top:10px; gap:18px }
+  #mmRight{ width:min(340px,100%); margin:0 auto }
+  .mmItem{ padding:11px 15px }
+  .mmItem:hover{ transform:none }
+  #mmFoot{ left:14px; right:14px; bottom:8px; font-size:9px; letter-spacing:.12em }
+}
+/* 横屏但很矮（手机转横后） */
+@media (orientation:landscape) and (max-height:460px){
+  #mmLeft h1{ font-size:clamp(34px,6.5vw,58px) }
+  #mmLeft .mmtag{ display:none }
+  #mmLeft .mmstat{ margin-top:8px }
+  #mmWrap{ padding:14px clamp(20px,4vw,52px) }
+  .mmItem{ padding:7px 13px }
+  #mmRight{ gap:5px; width:clamp(190px,24vw,260px) }
+  #mmFoot{ display:none }
+}
+
 /* ══════════ 序章 · 独立电影场景 ══════════ */
 #proL{
   position:fixed; inset:0; z-index:60; display:none;
@@ -985,20 +1172,75 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   <div id="proProg"></div>
 </div>
 
-<div class="layer center" id="titleL"><div class="box">
-  <div class="sub">ECHO · A CASE IN FOUR DIMENSIONS</div>
-  <h1>时隙</h1>
-  <div class="tag">同一个房间，七十个不同的此刻。<br>有人在这里被按住脉搏，等一个人来。</div>
-  <div>
-    <span class="btn" id="btnNew">开始调查</span>
-    <span class="btn dim" id="btnTut">新手教程</span>
-    <span class="btn dim" id="btnCont">继续上次</span>
-    <span class="btn dim" id="btnCases">案件列表</span>
-    <span class="btn dim" id="btnHelp">操作说明</span>
-    <span class="btn dim" id="btnPrologue">重看序章</span>
+<div class="layer center" id="titleL">
+  <div id="mmBg">
+    <div class="mmGrid"></div>
+    <div class="mmGlow"></div>
+    <div class="mmScan"></div>
+    <div class="mmVig"></div>
   </div>
-  <div class="foot">建议戴耳机 · 没玩过就先点「新手教程」，两分钟学会怎么走、怎么看、怎么穿层</div>
-</div></div>
+
+  <div id="mmWrap">
+    <div id="mmLeft">
+      <div class="mmsub">ECHO · A CASE IN FOUR DIMENSIONS</div>
+      <h1>时隙<span class="sm">E C H O</span></h1>
+      <div class="mmrule"></div>
+      <div class="mmtag">
+        同一个房间，七十个不同的此刻。<br>
+        有人在这里被按住脉搏，等一个人来。<br>
+        <em>你要做的，是回到那一分钟，看清是谁动的手。</em>
+      </div>
+      <div class="mmstat">
+        <div>已解锁<b id="mmStatCase">—</b></div>
+        <div>已结案<b id="mmStatDone">—</b></div>
+        <div>进度<b id="mmStatPct">—</b></div>
+      </div>
+    </div>
+
+    <div id="mmRight">
+      <div class="mmItem" id="btnCont" tabindex="0">
+        <span class="no">01</span>
+        <span class="lbl">继续调查<span class="save" id="mmSaveInfo">读取存档中…</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem primary" id="btnNew" tabindex="0">
+        <span class="no">02</span>
+        <span class="lbl">开始调查<span class="save">从头讲一遍那七十个此刻</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem" id="btnTut" tabindex="0">
+        <span class="no">03</span>
+        <span class="lbl">新手教程<span class="save">两分钟学会走、看、穿层</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem" id="btnCases" tabindex="0">
+        <span class="no">04</span>
+        <span class="lbl">案件列表<span class="save">十桩现场，随时回来</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem" id="btnPrologue" tabindex="0">
+        <span class="no">05</span>
+        <span class="lbl">重看序章<span class="save">一九九七年，夏</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem" id="btnHelp" tabindex="0">
+        <span class="no">06</span>
+        <span class="lbl">操作说明<span class="save">键盘 · 触屏</span></span>
+        <span class="arw">▶</span>
+      </div>
+      <div class="mmItem" id="btnClearSave" tabindex="0">
+        <span class="no">07</span>
+        <span class="lbl">清除存档<span class="save">删掉进度，从零开始</span></span>
+        <span class="arw">▶</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="mmFoot">
+    <span>建议戴耳机 · 先玩「新手教程」入门</span>
+    <span class="mmver">v1.0 · ECHO ENGINE</span>
+  </div>
+</div>
 
 <div class="layer" id="dialogL"><div id="dialogBox">
   <div id="dialogWho"><span class="n"></span><span class="t" id="dialogTime"></span></div>
@@ -3295,6 +3537,12 @@ var $=function(id){ return document.getElementById(id); };
 var SAVE_KEY='echo_save_v1';
 var save={ unlocked:1, done:{}, evidence:{}, chapter:{} };
 try{ var raw=localStorage.getItem(SAVE_KEY); if(raw) save=JSON.parse(raw); }catch(e){}
+/* 老存档可能缺字段，补齐，不然主菜单统计会炸 */
+if(!save || typeof save!=='object') save={};
+if(!save.done || typeof save.done!=='object') save.done={};
+if(!save.evidence || typeof save.evidence!=='object') save.evidence={};
+if(typeof save.unlocked!=='number' || save.unlocked<1) save.unlocked=1;
+if(typeof save.chapter!=='object' || !save.chapter) save.chapter={};
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
 
 /* 每关的"固定证据"（通关后自动入库） */
@@ -4938,6 +5186,56 @@ function proStart(cb){
   });
 })();
 
+/* ------------------ 主菜单刷新 ------------------ */
+function refreshMenu(){
+  var LV = (window.ECHO && window.ECHO.LEVELS) || (window.__ECHO && window.__ECHO.LEVELS) || E.LEVELS;
+  if(!LV || !LV.length){ setTimeout(refreshMenu, 60); return; }
+  var total = LV.length;
+  var unlocked = Math.max(1, Math.min(save.unlocked||1, total));
+  var doneN = Object.keys(save.done||{}).length;
+
+  var a=$('mmStatCase'), b=$('mmStatDone'), c=$('mmStatPct');
+  if(a) a.textContent = unlocked + ' / ' + total;
+  if(b) b.textContent = doneN + ' / ' + total;
+  if(c) c.textContent = Math.round(doneN/total*100) + '%';
+
+  /* 「继续调查」：有进度才点亮 */
+  var cont = $('btnCont');
+  var info = $('mmSaveInfo');
+  var li = Math.min(unlocked-1, total-1);
+  var d = LV[li];
+  var hasProgress = !!(save.unlocked>1 || doneN>0 || save.tutDone);
+
+  if(cont){
+    if(hasProgress){
+      cont.classList.remove('locked');
+      if(info) info.textContent = 'CASE ' + String(d.id).padStart(2,'0') + ' · ' + d.name;
+    } else {
+      cont.classList.add('locked');
+      if(info) info.textContent = '还没有存档 —— 先开始调查';
+    }
+  }
+
+  var cases = $('btnCases');
+  if(cases) cases.classList.toggle('locked', !hasProgress);
+
+  var clr = $('btnClearSave');
+  if(clr){
+    var anySave = !!(save.unlocked>1 || doneN>0 || save.tutDone || save.prologueSeen);
+    clr.classList.toggle('locked', !anySave);
+  }
+}
+
+function showMenu(){
+  closeAll();
+  G = null;
+  mode = 'title';
+  $('hud').classList.remove('show');
+  refreshMenu();
+  var t = $('titleL');
+  if(t){ t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+}
+
 /* ---------------- 序章（入口） ---------------- */
 function playPrologue(cb){
   mode = 'prologue';
@@ -5878,6 +6176,34 @@ bind('watch', function(){
 bind('tlClose', function(){ closeTimeline(); });
 bind('tutSkip', function(){ tutEnd(false); });
 bind('btnCont', function(){ closeAll(); startLevel(Math.min(save.unlocked-1, E.LEVELS.length-1)); });
+
+/* 清除存档：二段确认，防手滑 */
+var _clearArm = 0;
+bind('btnClearSave', function(){
+  var el = $('btnClearSave');
+  var sub = el ? el.querySelector('.save') : null;
+  var now = Date.now();
+  if(now - _clearArm < 3200){
+    _clearArm = 0;
+    try{ localStorage.removeItem('echo_save_v1'); localStorage.removeItem('echo_pro_skip'); }catch(e){}
+    /* 重置内存里的 save 对象 */
+    Object.keys(save).forEach(function(k){ delete save[k]; });
+    save.unlocked = 1; save.done = {}; save.evidence = {};
+    save.tutDone = false; save.prologueSeen = false;
+    persist();
+    if(sub) sub.textContent = '已清除';
+    if(el) el.classList.add('locked');
+    setTimeout(function(){ refreshMenu(); }, 900);
+    toast('存档已清除。');
+    return;
+  }
+  _clearArm = now;
+  if(sub) sub.textContent = '再点一次确认清除';
+  if(el) el.classList.add('primary');
+  setTimeout(function(){
+    if(_clearArm===now){ _clearArm = 0; if(el) el.classList.remove('primary'); refreshMenu(); }
+  }, 3200);
+});
 bind('btnCases', openLevels);
 bind('btnHelp', function(){ $('helpL').classList.add('show'); });
 bind('btnHelpClose', function(){ $('helpL').classList.remove('show'); if(!G) mode='title'; else mode='playing'; });
@@ -5885,7 +6211,7 @@ bind('mResume', function(){ $('menuL').classList.remove('show'); mode='playing';
 bind('mCodex', function(){ $('menuL').classList.remove('show'); openCodex(false); });
 bind('mHelp', function(){ $('menuL').classList.remove('show'); $('helpL').classList.add('show'); });
 bind('mRewind', function(){ $('menuL').classList.remove('show'); mode='playing'; rewind(); });
-bind('mTitle', function(){ closeAll(); G=null; mode='title'; $('titleL').classList.add('show'); });
+bind('mTitle', function(){ showMenu(); });
 bind('btnRetry', function(){ closeAll(); startLevel(G?G.li:0); });
 bind('btnPrologue', function(){
   closeAll(); G=null; mode='prologue';
@@ -5917,7 +6243,48 @@ resize();
 requestAnimationFrame(draw);
 setInterval(function(){ if(mode==='playing' && G) hud(); }, 120);
 $('titleL').classList.add('show');
-if(!Object.keys(save.done).length){ /* 首次 */ }
+refreshMenu();
+/* 兜底：等引擎就绪后再刷一遍（脚本顺序可能比 save 初始化慢） */
+setTimeout(refreshMenu, 120);
+setTimeout(refreshMenu, 600);
+
+/* ---------------- 主菜单键盘导航 ---------------- */
+document.addEventListener('keydown', function(e){
+  if(mode !== 'title' || !G) {
+    if(mode !== 'title') return;
+  }
+  var t = $('titleL');
+  if(!t || !t.classList.contains('show')) return;
+  /* 有别的层开着（案件列表/帮助）就不抢键盘 */
+  var open = ['levelsL','helpL','codexL','menuL','proL','endingL','caughtL'].some(function(id){
+    var el=$(id); return el && el.classList.contains('show');
+  });
+  if(open) return;
+
+  var items = Array.prototype.filter.call(
+    t.querySelectorAll('.mmItem'),
+    function(el){ return !el.classList.contains('locked'); }
+  );
+  if(!items.length) return;
+  var idx = items.indexOf(document.activeElement);
+
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    idx = (e.key==='ArrowDown') ? (idx+1) % items.length : (idx-1+items.length) % items.length;
+    items[idx].focus();
+  } else if((e.key === 'Enter' || e.key === ' ') && idx >= 0){
+    e.preventDefault();
+    items[idx].click();
+  } else if(e.key === 'Escape'){
+    if(idx>=0) document.activeElement.blur();
+  }
+});
+/* 鼠标移入也顺便聚焦，键盘/鼠标无缝切换 */
+document.addEventListener('mouseover', function(e){
+  if(mode !== 'title') return;
+  var it = e.target && e.target.closest ? e.target.closest('.mmItem') : null;
+  if(it && !it.classList.contains('locked')) it.focus();
+});
 
 /* 供浏览器控制台/自动化测试使用 */
 var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move,
@@ -5931,6 +6298,8 @@ API.readMoment = readMoment;
 API.curTickIdx = curTickIdx;
 API.onCaught = onCaught;          // 被抓（直接结束）
 API.enterOther = enterOther;      // 踩门（随机跳时刻）
+API.refreshMenu = refreshMenu;    // 主菜单刷新
+API.showMenu = showMenu;          // 回主菜单
 window.__ECHO=API;
 return API;
 })();
