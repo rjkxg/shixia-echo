@@ -4401,6 +4401,14 @@ function askDialog(lines, cb){
   $('dialogL').classList.add('show');
   nextDialog();
 }
+var _dlgLastAdv = 0;
+/* 对话框推进去重：键盘与点击若是同一次操作，只推进一格 */
+function dlgAdvance(src){
+  var now = Date.now();
+  if(now - _dlgLastAdv < 320) return;
+  _dlgLastAdv = now;
+  if(DQ.length) nextDialog(); else closeDialog();
+}
 function nextDialog(){
   if(!DQ.length){ closeDialog(); return; }
   var l=DQ.shift();
@@ -4474,7 +4482,7 @@ $('dialogL').addEventListener('click', function(ev){
     }
     return;
   }
-  if(DQ.length) nextDialog(); else closeDialog();
+  dlgAdvance('nav');
 });
 
 /* ------------------ 提示 & 弹字 ------------------ */
@@ -4928,7 +4936,7 @@ function touchMove(dir){
 function doKey(k){
   // 对话中：任何动作键都是「继续」
   if(mode==='dialog'){
-    if(k==='interact'){ if(DQ.length) nextDialog(); else closeDialog(); }
+    if(k==='interact'){ dlgAdvance('key'); }
     return;
   }
   if(k==='codex'){ if(G && (mode==='playing'||mode==='paused'||mode==='clear')) openCodex(mode==='clear'); return; }
@@ -4948,8 +4956,20 @@ function doKey(k){
 var PRO = {
   on:false, i:0, lines:[], bgs:[], curBg:'',
   typing:false, tId:0, done:false, cb:null,
+  lastAdv:0,
   skip:(function(){ try { return localStorage.getItem('echo_pro_skip')==='1'; }catch(e){ return false; } })()
 };
+
+/* 统一推进口：去重 + 节流。
+   同一次操作可能同时来 click / touchend / keydown，
+   340ms 内的后续触发一律吞掉。 */
+function proAdvance(src){
+  if(!PRO.on) return;
+  var now = Date.now();
+  if(now - PRO.lastAdv < 340) return;   // ← 一次点击只推进一格
+  PRO.lastAdv = now;
+  proNext();
+}
 
 var PRO_SPEED = 26;          // 每字毫秒
 var PRO_HOLD  = 1250;        // 自动推进的停顿
@@ -5161,27 +5181,33 @@ function proStart(cb){
     if(!L) return;
     var next = document.getElementById('proNext');
     var skip = document.getElementById('proSkip');
-    if(next) next.addEventListener('click', function(e){ e.stopPropagation(); proNext(); });
+    if(next) next.addEventListener('click', function(e){ e.stopPropagation(); proAdvance('btn'); });
     if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); proEnd(); });
 
+    /* 桌面：点击整层推进 */
     L.addEventListener('click', function(e){
       if(!PRO.on) return;
       if(e.target && e.target.closest && e.target.closest('#proCtl')) return;
-      proNext();
+      proAdvance('click');
     });
 
+    /* 键盘：空格/回车/→ 推进，ESC 跳过。
+       preventDefault 阻止浏览器给聚焦按钮补发 click。 */
     document.addEventListener('keydown', function(e){
       if(!PRO.on) return;
       if(e.key === 'Escape'){ e.preventDefault(); proEnd(); return; }
-      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); proNext(); }
+      if(e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight'){
+        e.preventDefault();
+        proAdvance('key');
+      }
     });
 
-    /* 触屏：点屏幕任意处推进 */
+    /* 触屏：只认 touchend，并 preventDefault 掐掉随后补发的 click */
     L.addEventListener('touchend', function(e){
       if(!PRO.on) return;
       if(e.target && e.target.closest && e.target.closest('#proCtl')) return;
       e.preventDefault();
-      proNext();
+      proAdvance('touch');
     }, {passive:false});
   });
 })();
@@ -5715,7 +5741,7 @@ document.addEventListener('pointerdown', function(e){
   if(t && (t.closest('#acts') || t.closest('#lookPad') ||
            t.closest('#camReset') || t.closest('.btn'))) return;
   e.preventDefault();
-  if(DQ.length) nextDialog(); else closeDialog();
+  dlgAdvance('nav');
 }, {passive:false});
 
 /* ------------------ 新手教程 ------------------ */
@@ -6115,7 +6141,7 @@ window.addEventListener('keydown', function(e){
     else if(mode==='paused'){ mode='playing'; $('menuL').classList.remove('show'); }
     return;
   }
-  if(mode==='dialog'){ if(e.key===' '||e.key==='z'||e.key==='Z'||e.key==='Enter'){ e.preventDefault(); if(DQ.length) nextDialog(); else closeDialog(); } return; }
+  if(mode==='dialog'){ if(e.key===' '||e.key==='z'||e.key==='Z'||e.key==='Enter'){ e.preventDefault(); dlgAdvance('key'); } return; }
   if(e.key==='j'||e.key==='J'){ if(G && (mode==='playing'||mode==='paused'||mode==='clear')){ e.preventDefault(); openCodex(mode==='clear'); } return; }
   if(e.key==='m'||e.key==='M'){ e.preventDefault(); toggleMinimap(); return; }
   if(e.key==='h'||e.key==='H'){ e.preventDefault(); if(mode==='playing') mode='paused'; $('helpL').classList.add('show'); return; }
