@@ -203,6 +203,22 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 /* 怀表面板开着的时候，按键提示要压在上面并能看清 */
 #tlPanel.show ~ #keysHint{color:#9fd8da;text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,1)}
 #keysHint b{color:#79bfc0;font-weight:600}
+/* 通关条件清单：左下角常驻，不挡 3D 也不挡小地图 */
+#goalBox{position:fixed;left:14px;bottom:96px;z-index:9;min-width:196px;max-width:290px;
+  background:rgba(10,20,22,.82);border:1px solid #23545a;border-left:3px solid #4fd0d8;
+  padding:8px 11px 9px;border-radius:3px;pointer-events:none;
+  font-size:12px;line-height:1.62;color:#bfe9ea;letter-spacing:.5px;
+  backdrop-filter:blur(3px)}
+#goalBox .gbTitle{font-size:11px;color:#4fd0d8;letter-spacing:3px;margin-bottom:5px;opacity:.9}
+#goalList{list-style:none;margin:0;padding:0}
+#goalList li{position:relative;padding-left:17px;margin:2px 0;transition:.3s}
+#goalList li::before{content:'○';position:absolute;left:0;top:0;color:#4a6d70;font-size:12px}
+#goalList li.ok{color:#9fe8b0;text-decoration:line-through;text-decoration-color:rgba(159,232,176,.45)}
+#goalList li.ok::before{content:'●';color:#54e08a}
+#goalList li.ok .gbNum{opacity:.5}
+#goalList .gbNum{color:#6fa8ad;margin-right:3px}
+#goalList .gbSub{display:block;font-size:10.5px;color:#6d9498;padding-left:0;margin-top:-1px}
+body.tut-on #goalBox,body.hastouch #goalBox{display:none}
 #hint{position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:72vw;text-align:center;color:#ffe7a8;
   background:rgba(30,24,6,.92);border:1px solid #6b5320;padding:7px 16px;border-radius:3px;font-size:14px;
   z-index:11;opacity:0;transition:.35s;pointer-events:none;letter-spacing:1px}
@@ -621,6 +637,10 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   <b>WASD</b> 移动 · <b>Z/空格</b> 调查<br>
   <b>V</b> 拨怀表换时刻（随时可用）· <b>X</b> 等待一分钟 · <b>T</b> 回溯到开场<br>
   <b>J</b> 档案 · <b>H</b> 帮助 · <b>Esc</b> 菜单
+</div>
+<div id="goalBox">
+  <div class="gbTitle">通关条件</div>
+  <ul id="goalList"></ul>
 </div>
 <div id="hint"></div>
 <div id="toast"></div>
@@ -1913,6 +1933,7 @@ function newRun(li){
   G.seenBlood=G.seenBlood||{present:false,past:false};
   G.seenCrates={present:false,past:false};
   G.log=[];
+  GOAL_CACHE='';
 
   // —— 时间轴初始化 ——
   G.ticks = TL.ticksOf(G.def);
@@ -2340,6 +2361,7 @@ function hud(){
     cl.textContent=TL.hm(_t);
     $('clockSub').textContent = '时序局 · '+STORY.heatLabel((G.heat&&G.heat.v)||0);
     $('mind').textContent = (curTickIdx()<G.baseIdx) ? '回溯中 · 这一刻你不在场' : '';
+  renderGoals();
   }
   syncWatch();
   // 背包
@@ -2454,15 +2476,47 @@ function jumpTo(idx, via){
 }
 
 /* 旧接口保留：门 / 遗迹等仍可调用 */
+/* 门 = 陷阱。踩上去会被甩到一个随机的时刻，暴露度猛涨。
+   它不是出口，是时序局布下的饵——门口那圈亮着的东西，就是诱饵。 */
 function enterOther(byForce, via){
   if(!G) return;
   var T=ticks();
-  // 门不再自动把你送走：时间是你自己拨的。
-  // 站在门前只给一句提示，换时刻请按 V / 点怀表。
-  var i=curTickIdx();
+  if(!T || T.length<2) return;
+  var from=curTickIdx();
+  var hi=T.length-1;
+  var idx=from, guard=0;
+  while(idx===from && guard<60){ idx=Math.floor(Math.random()*(hi+1)); guard++; }
+  if(idx===from) idx=(from+1<=hi)? from+1 : from-1;
+
+  var gap=Math.abs(T[idx]-T[from]);
+  // 被门甩走：暴露度按距离算，另加一笔「陷阱税」
+  if(G.heat){
+    G.heat.v=Math.min(99.5, G.heat.v + STORY.HUNT.jumpCost(gap) + 14);
+    G.heat.jumpy=6.0;
+  }
+  G.jumps=(G.jumps||0)+1;
+  G.rewinds=(G.rewinds||0)+1;
+
+  transit={from:T[from],to:T[idx],start:now()};
+  flashA=0.85;
+  G.ti=idx;
+  G.t=T[idx];
   var base=(typeof G.baseIdx==='number')? G.baseIdx : 0;
-  var where=(i<base)? '过去' : '现在';
-  toast('门是两层之间的缝。要换时刻，按 V 拨怀表。');
+  G.cur=(idx<base)? 'past' : 'present';
+  var p=G.pos[G.cur];
+  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); }
+
+  E.spawnGate(G);
+  hud(); syncWatch(); tutTick();
+
+  toast('门把你甩到了 '+TL.hm(T[idx])+'。这不是出口——是饵。');
+  if(G.heat && G.heat.v>=STORY.HUNT.heat.alert){
+    setTimeout(function(){ toast(STORY.pickLine(STORY.heatStage(G.heat.v), T[idx])); }, 900);
+  }
+  // 被甩得太狠，直接暴露
+  if(G.heat && G.heat.v>=99){
+    setTimeout(function(){ if(mode==='playing') onCaught(); }, 1100);
+  }
 }
 
 /* 怀表：拨到任意一刻（打开时间轴选择器） */
@@ -2700,6 +2754,47 @@ function clearCond(){
   if(!G.cabinetDone) return false;
   return true;
 }
+/* 把通关条件画到屏幕上。每一项实时勾选，玩家不用猜。 */
+var GOAL_CACHE='';
+function renderGoals(){
+  var box=document.getElementById('goalBox'), ul=document.getElementById('goalList');
+  if(!box||!ul) return;
+  if(!G || !G.layers || !G.seenBlood || G.isTut || (typeof tutOn!=='undefined' && tutOn)){
+    box.style.display='none'; return;
+  }
+  box.style.display='';
+
+  var clockOk = G.layers.present.clock>=1;
+  var nowOk   = !!G.seenBlood.present;
+  var pastOk  = !!G.seenBlood.past;
+  var cabOk   = !!G.cabinetDone;
+
+  var items=[
+    {ok:clockOk, t:'让信号钟停住',
+      s: clockOk ? '指针已经停了' : '去钟前按 Z（只在「现在」拨得动）'},
+    {ok:nowOk,   t:'在「现在」看清血字',
+      s: nowOk ? '记住了那道笔顺' : '走到血印上按 Z 蹲下去看'},
+    {ok:pastOk,  t:'在「过去」找到同一道血印',
+      s: pastOk ? '同一道印子，同一个位置'
+                : (nowOk ? '按 V 拨到过去，回同一个坐标'
+                         : '先在「现在」看过，过去才有')},
+    {ok:cabOk,   t:'打开档案柜',
+      s: cabOk ? '拿到了 E01' : (clockOk ? '柜子解锁了，去开它' : '柜子锁着：得先让钟停住')}
+  ];
+
+  var sig=items.map(function(x){return x.ok?1:0}).join('')+'|'+items.map(function(x){return x.s}).join('|');
+  if(sig===GOAL_CACHE) return;
+  GOAL_CACHE=sig;
+
+  var html='';
+  for(var i=0;i<items.length;i++){
+    html+='<li class="'+(items[i].ok?'ok':'')+'">'+
+          '<span class="gbNum">'+(i+1)+'.</span>'+items[i].t+
+          '<span class="gbSub">'+items[i].s+'</span></li>';
+  }
+  ul.innerHTML=html;
+}
+
 function tryClear(){
   if(mode!=='playing' && mode!=='dialog') return;
   if(!G || G.cleared || !clearCond()) return;
@@ -3599,6 +3694,7 @@ function rewind(){
   G.rewinds=rw+1;
   G.t0=t0;
   G.log=[];
+  GOAL_CACHE='';
   mode='playing';
   $('hud').classList.add('show');
   toast('回溯到 '+hm(G.t)+'。档案里记下的东西没有丢。');
@@ -61679,6 +61775,15 @@ class Scene3D {
 
     this.modelClock = inst;
     inst.visible = true;
+    // 关键：把 GLB 摆到钟座的位置上。
+    // 原来漏了这句，模型脱在地图原点，同时占位几何体又被藏掉，
+    // 结果两种钟都看不见。
+    if (this.clockPos) {
+      inst.position.set(this.clockPos.x, 0, this.clockPos.z);
+    } else if (this.clockFallback) {
+      // 兜底：直接沿用占位体的位置
+      inst.position.copy(this.clockFallback.position);
+    }
     this.clockGroup.add(inst);
 
     // 用 GLB 时，几何体占位全部藏掉
@@ -61875,6 +61980,7 @@ class Scene3D {
     this.clockGroup.add(g);
     this.hourHand = hour; this.minHand = min;
     this.clockFallback = g;          // GLB 到了就把它藏起来
+    this.clockPos = { x: px, z: pz };   // 记下钟座位置：GLB 要摆在同一个地方
   }
 
   setClock(h, m) {
