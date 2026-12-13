@@ -642,11 +642,11 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     <div id="stickKnob"></div>
   </div>
   <div id="acts">
-    <div class="tb tbMain" id="actInteract" data-k="interact"><b>Z</b>调查</div>
-    <div class="tb" data-k="wait"><b>X</b>等待</div>
-    <div class="tb" data-k="codex"><b>J</b>档案</div>
-    <div class="tb tbWatch" data-k="watch"><b>V</b>换时刻</div>
-    <div class="tb" data-k="rewind"><b>T</b>回溯</div>
+    <div class="tb tbMain" id="actInteract" data-k="interact"><b>◇</b>调查</div>
+    <div class="tb" data-k="wait"><b>⋯</b>等待</div>
+    <div class="tb" data-k="codex"><b>▤</b>档案</div>
+    <div class="tb tbWatch" data-k="watch"><b>◷</b>换时刻</div>
+    <div class="tb" data-k="rewind"><b>↺</b>回溯</div>
   </div>
   <div id="camReset" title="视角归位">⟲</div>
 </div>
@@ -4246,6 +4246,7 @@ function touchMove(dir){
     S.cam.yaw -= dx*0.006;
     S.cam.pitch = Math.max(0.08, Math.min(1.45, S.cam.pitch + dy*0.005));
     S.cam.recenter = false;      // 拖过就停在这儿，不自动归位
+    if(G && (Math.abs(dx)+Math.abs(dy) > 6)) G.tutLooked = true;
   }
   function end(e){
     if(e && pid!==null && e.pointerId!==pid) return;
@@ -4265,6 +4266,7 @@ function touchMove(dir){
       var S=scene();
       if(S && S.recenterCamera) S.recenterCamera();
       else if(S){ S.cam.recenter = true; }
+      if(G) G.tutLooked = true;
     }, {passive:false});
   }
 })();
@@ -4818,11 +4820,12 @@ var TUT = {
   ]
 };
 
-var TUT_STEPS = [
+/* ---------------- 教程步骤：电脑端 ---------------- */
+var TUT_STEPS_PC = [
   {
     title: '走 · 移动',
-    body: '用 <b>WASD</b>（手机拖<b>左下摇杆</b>）走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。',
-    hint: '往上走一格，踩到那块深色印子上。',
+    body: '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。',
+    hint: '按 <b>W</b> 往上走一格，踩到那块深色印子上。',
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
   {
@@ -4830,6 +4833,12 @@ var TUT_STEPS = [
     body: '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。',
     hint: '按 <b>Z</b>，看清它。',
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
+  },
+  {
+    title: '转 · 视角',
+    body: '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
+    hint: '按住左键在屏幕上拖一下。',
+    need: function(){ return G && (G.tutLooked || window.__tutLooked); }
   },
   {
     title: '拨 · 时隙怀表',
@@ -4845,13 +4854,75 @@ var TUT_STEPS = [
   },
   {
     title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会穿、会拨——你已经会了。正式案子里，这四件事拼起来，就是一条人命。',
-    hint: '走到下面的柜子前按 <b>Z</b>，教程结束。',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
+    hint: '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。',
     need: function(){ return G && G.cabinetDone; }
   }
 ];
 
+/* ---------------- 教程步骤：手机端 ---------------- */
+/* 手机没有键盘，所以一步都不提按键；只说「哪个位置、怎么动手」。 */
+var TUT_STEPS_TOUCH = [
+  {
+    title: '走 · 左下摇杆',
+    body: '按住<b>左下角那个圆盘</b>，往想走的方向拖。<br>松手就停。方向跟着视角走——镜头朝哪儿，你拖哪边就往哪边。',
+    hint: '把摇杆往上拖一格，走到那块深色印子上。',
+    need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
+  },
+  {
+    title: '看 · 调查键',
+    body: '右边的圆按钮里，<b>金色那个「◇ 调查」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。',
+    hint: '点右下角的 <b>◇ 调查</b>。',
+    need: function(){ return G && G.seenBlood && G.seenBlood.present; }
+  },
+  {
+    title: '转 · 拖动屏幕',
+    body: '在画面上<b>直接滑动</b>就能转视角（除了摇杆和按钮那几块）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
+    hint: '在屏幕中间划一下，把镜头转开。',
+    need: function(){ return G && (G.tutLooked || window.__tutLooked); }
+  },
+  {
+    title: '拨 · 右下怀表',
+    body: '右下角那只<b>怀表</b>点一下，就<b>就地跳进过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。',
+    hint: '点右下角那只<b>怀表</b>。',
+    need: function(){ return G && G.cur === 'past'; }
+  },
+  {
+    title: '拨 · 信号钟',
+    body: '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
+    hint: '再点一次怀表回「现在」，走到左下角那座钟前点 <b>◇ 调查</b>。',
+    need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
+  },
+  {
+    title: '开 · 收尾',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
+    hint: '用摇杆走到下面的柜子前，点 <b>◇ 调查</b>。教程结束。',
+    need: function(){ return G && G.cabinetDone; }
+  }
+];
+
+/* 运行时按设备挑一套 */
+function tutStepsOf(isTouch){ return isTouch ? TUT_STEPS_TOUCH : TUT_STEPS_PC; }
+
+/* 调试 / 以后做「重看教程」用 */
+try{
+  window.__TUTDEBUG = {
+    steps: function(){ return tutStepsOf(tutIsTouch()); },
+    pc: TUT_STEPS_PC,
+    touch: TUT_STEPS_TOUCH,
+    isTouch: function(){ return tutIsTouch(); },
+    forceTouch: function(v){
+      document.body.classList.toggle('hastouch', !!v);
+    }
+  };
+}catch(_){}
+
 var tutOn = false, tutStep = 0, tutShown = -1;
+
+/* 设备判定：以 body.hastouch 为准，和 CSS 用同一个开关，避免两边打架 */
+function tutIsTouch(){
+  return document.body.classList.contains('hastouch');
+}
 
 /* 教程状态：把 TUT 临时挂进 LEVELS 借 createState 建，建完立刻摘掉 */
 function createTutState(){
@@ -4864,6 +4935,8 @@ function createTutState(){
   S.seenBlood={present:false,past:false};
   S.seenCrates={present:false,past:false};
   S.cabinetDone=false;
+  S.tutLooked=false;
+  try{ window.__tutLooked = false; }catch(_){}
   S.log=[];
 
   // —— 教程也要有时间轴，否则怀表打不开 ——
@@ -4902,10 +4975,10 @@ function tutStart(cb){
 function tutRender(){
   var bar=$('tutBar');
   if(!tutOn){ bar.classList.remove('show'); return; }
-  var st=TUT_STEPS[tutStep];
+  var st=tutStepsOf(tutIsTouch())[tutStep];
   if(!st){ tutEnd(true); return; }
   bar.classList.add('show');
-  $('tutStep').textContent='STEP '+(tutStep+1)+'/'+TUT_STEPS.length;
+  $('tutStep').textContent='STEP '+(tutStep+1)+'/'+tutStepsOf(tutIsTouch()).length;
   $('tutTitle').textContent=st.title;
   $('tutBody').innerHTML=st.body;
   $('tutHint').innerHTML='▸ '+st.hint;
@@ -4932,7 +5005,7 @@ function tutTick(){
   if(mode!=='playing') return;
   var guard=0;
   while(guard++<6){
-    var st=TUT_STEPS[tutStep];
+    var st=tutStepsOf(tutIsTouch())[tutStep];
     if(!st) break;
     if(!st.need()) break;
     tutStep++;
@@ -63590,6 +63663,10 @@ class Scene3D {
       if (drag.btn === 0) {
         c.yaw -= dx * 0.006;
         c.pitch = Math.max(0.08, Math.min(1.45, c.pitch + dy * 0.005));
+        // 教程用：拖动过视角就算学会了
+        if ((Math.abs(dx) + Math.abs(dy)) > 4 && typeof window !== 'undefined') {
+          window.__tutLooked = true;
+        }
       } else if (drag.btn === 2 || drag.btn === 1) {
         // 平移：沿相机的右/前方向移动视点
         const s = c.dist * 0.0016;
