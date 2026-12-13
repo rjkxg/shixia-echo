@@ -476,6 +476,176 @@ html.rot body{
 /* 旋转后宽高已是互换过的，直接用 100%，别再用 vw/vh */
 html.rot #cv3d, html.rot #cv{width:100% !important; height:100% !important}
 html.rot #vig, html.rot #scan{width:100% !important; height:100% !important}
+/* ══════════ 序章 · 独立电影场景 ══════════ */
+#proL{
+  position:fixed; inset:0; z-index:60; display:none;
+  background:#03070a; overflow:hidden;
+  font-family:inherit; color:#d9f4f0;
+}
+#proL.show{ display:block }
+
+/* 三层视差背景，各自缓慢漂移 */
+.proBg{ position:absolute; inset:-8%; opacity:0; transition:opacity 1.4s ease; will-change:transform,opacity }
+.proBg.on{ opacity:1 }
+.proBg .lyr{ position:absolute; inset:0; background-repeat:repeat; }
+
+/* ── 档案馆：档案架子 + 雨光 + 扫描灯管 ── */
+.bg-archive{ background:linear-gradient(180deg,#040d10 0%,#0a1a1c 45%,#050d0e 100%) }
+.bg-archive .shelf{
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 74px, rgba(120,220,205,.075) 74px 78px),
+    repeating-linear-gradient(180deg, transparent 0 128px, rgba(120,220,205,.05) 128px 132px);
+  animation: proShift 26s linear infinite alternate;
+}
+.bg-archive .rain{
+  background-image:
+    repeating-linear-gradient(103deg, transparent 0 26px, rgba(150,235,225,.10) 26px 27px),
+    repeating-linear-gradient(103deg, transparent 0 52px, rgba(150,235,225,.05) 52px 53px);
+  animation: proRain 1.1s linear infinite;
+  opacity:.75;
+}
+.bg-archive .glow{
+  background:radial-gradient(ellipse 46% 40% at 50% 44%, rgba(90,225,210,.16), transparent 72%);
+  animation: proPulse 5.5s ease-in-out infinite;
+}
+/* 灯管一闪一闪 */
+.bar{
+  position:absolute; height:3px; width:34%;
+  background:linear-gradient(90deg,transparent,rgba(190,250,244,.9),transparent);
+  box-shadow:0 0 22px rgba(140,240,230,.85), 0 0 60px rgba(90,220,210,.45);
+  animation: proFlicker 3.7s steps(1,end) infinite;
+}
+
+/* ── 老人小屋：暖黄台灯 + 一点浮尘 ── */
+.bg-room{ background:radial-gradient(ellipse 60% 55% at 50% 52%, #2b1c0d 0%, #120c06 62%, #050403 100%) }
+.bg-room .glow{
+  background:radial-gradient(circle 26% at 50% 46%, rgba(255,196,110,.30), transparent 74%);
+  animation: proPulse 4.4s ease-in-out infinite;
+}
+.bg-room .dust{
+  background-image:
+    radial-gradient(1.6px 1.6px at 30% 40%, rgba(255,225,170,.55), transparent),
+    radial-gradient(1.4px 1.4px at 66% 58%, rgba(255,225,170,.40), transparent),
+    radial-gradient(1.8px 1.8px at 48% 26%, rgba(255,225,170,.45), transparent),
+    radial-gradient(1.3px 1.3px at 78% 34%, rgba(255,225,170,.35), transparent);
+  background-size: 100% 100%;
+  animation: proDust 17s linear infinite;
+  opacity:.8;
+}
+.bg-room .glow2{
+  background:radial-gradient(ellipse 90% 70% at 50% 120%, rgba(0,0,0,.85), transparent 62%);
+}
+
+/* ── 观澜大厦：冷蓝夜窗 + 城市灯 + 警灯扫过 ── */
+.bg-scene{ background:linear-gradient(180deg,#04070f 0%,#0a1426 48%,#05080f 100%) }
+.bg-scene .city{
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 38px, rgba(90,140,255,.055) 38px 40px),
+    repeating-linear-gradient(180deg, transparent 0 54px, rgba(90,140,255,.045) 54px 56px);
+  animation: proShift 34s linear infinite alternate;
+}
+.bg-scene .glow{
+  background:radial-gradient(ellipse 55% 46% at 50% 52%, rgba(70,130,255,.18), transparent 74%);
+  animation: proPulse 6.5s ease-in-out infinite;
+}
+.bg-scene .sweep{
+  background:linear-gradient(115deg, transparent 38%, rgba(120,200,255,.14) 50%, transparent 62%);
+  animation: proSweep 7.5s ease-in-out infinite;
+}
+
+@keyframes proShift   { from{ transform:translate3d(-1.2%,0,0) } to{ transform:translate3d(1.2%,0,0) } }
+@keyframes proRain    { from{ background-position:0 0 } to{ background-position:-26px 78px } }
+@keyframes proPulse   { 0%,100%{ opacity:.72 } 50%{ opacity:1 } }
+@keyframes proFlicker {
+  0%,41%,45%,100%{ opacity:.92 }
+  43%{ opacity:.12 }
+  72%{ opacity:.5 }
+  74%{ opacity:.95 }
+  77%{ opacity:.2 }
+}
+@keyframes proDust    { from{ transform:translate3d(0,0,0) } to{ transform:translate3d(-2%,-6%,0) } }
+@keyframes proSweep   { 0%,100%{ transform:translate3d(-16%,0,0) } 50%{ transform:translate3d(16%,0,0) } }
+
+/* 电影黑边 */
+.proLetter{ position:absolute; left:0; right:0; height:8.5vh; background:#000; z-index:3;
+  transition:height .9s cubic-bezier(.2,.8,.3,1) }
+.proLetter.top{ top:0 }
+.proLetter.bot{ bottom:0 }
+#proL.wide .proLetter{ height:3.2vh }
+
+/* 场景标题卡 */
+#proScene{
+  position:absolute; z-index:4; left:0; right:0; top:22%;
+  text-align:center; pointer-events:none;
+}
+#proScene .zh{
+  font-size:clamp(19px,3.4vw,32px); letter-spacing:.16em; color:#eafcfa;
+  text-shadow:0 0 26px rgba(110,240,225,.65), 0 2px 12px rgba(0,0,0,.9);
+  opacity:0; transform:translateY(12px); transition:opacity .9s,transform .9s;
+}
+#proScene .en{
+  margin-top:10px; font-size:11px; letter-spacing:.42em; color:#5fb6ae; opacity:0;
+  transition:opacity 1.2s .25s;
+}
+#proScene.on .zh{ opacity:1; transform:translateY(0) }
+#proScene.on .en{ opacity:.85 }
+#proScene .rule{
+  width:0; height:1px; margin:14px auto 0;
+  background:linear-gradient(90deg,transparent,#7ef0e2,transparent);
+  transition:width 1.4s .15s;
+}
+#proScene.on .rule{ width:min(320px,44vw) }
+
+/* 字幕区 */
+#proSub{
+  position:absolute; z-index:5; left:0; right:0; bottom:11.5vh;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:0 6vw; pointer-events:none;
+}
+.proLine{
+  max-width:min(880px,86vw); text-align:center;
+  font-size:clamp(14.5px,1.85vw,20px); line-height:1.85; letter-spacing:.035em;
+  color:#d6f2ee; text-shadow:0 2px 10px rgba(0,0,0,.95), 0 0 30px rgba(0,0,0,.7);
+  opacity:0; transform:translateY(9px);
+  transition:opacity .55s ease, transform .55s ease;
+}
+.proLine.on{ opacity:1; transform:translateY(0) }
+.proLine.dim{ opacity:.42 }
+.proLine .who{
+  display:inline-block; margin-right:10px; padding:1px 8px;
+  border:1px solid rgba(126,240,226,.42); border-radius:3px;
+  font-size:.76em; letter-spacing:.14em; color:#8ff3e6; vertical-align:2px;
+}
+.proLine.think{ color:#9fc9c6; font-style:italic }
+.proLine.think .who{ border-color:rgba(160,200,196,.35); color:#9fc9c6; font-style:normal }
+.proLine.sys{ color:#ff9b9b; letter-spacing:.1em }
+.proLine.big{ font-size:clamp(17px,2.5vw,26px); letter-spacing:.1em; color:#eafcfa }
+
+/* 打字机光标 */
+.caret{ display:inline-block; width:.5em; height:1em; margin-left:2px; vertical-align:-2px;
+  background:#8ff3e6; opacity:.85; animation:proCaret .9s steps(1,end) infinite }
+@keyframes proCaret{ 0%,50%{opacity:.85} 51%,100%{opacity:0} }
+
+/* 底部控制 */
+#proCtl{
+  position:absolute; z-index:6; left:0; right:0; bottom:3.2vh;
+  display:flex; justify-content:center; gap:14px; align-items:center;
+}
+#proCtl .pbtn{
+  padding:7px 18px; border:1px solid rgba(126,240,226,.34); border-radius:2px;
+  background:rgba(10,30,32,.62); color:#a9e8e1; font-size:12.5px; letter-spacing:.18em;
+  cursor:pointer; transition:all .22s; backdrop-filter:blur(6px);
+}
+#proCtl .pbtn:hover{ background:rgba(30,80,80,.8); color:#eafcfa; border-color:rgba(126,240,226,.8) }
+#proCtl .pbtn.dim{ opacity:.55; font-size:11.5px }
+#proProg{ position:absolute; z-index:6; left:0; bottom:0; height:2px;
+  background:linear-gradient(90deg,#2f8f88,#7ef0e2); width:0; transition:width .5s ease }
+
+#proHint{
+  position:absolute; z-index:6; right:4vw; top:calc(8.5vh + 14px);
+  font-size:11px; letter-spacing:.3em; color:#4f8a86; opacity:.5;
+}
+
 /* 竖屏提示层彻底废掉：不管手机怎么拿都不提示 */
 html.rot #rotateTip{display:none !important}
 body.hastouch.needrotate #rotateTip{display:none !important}
@@ -780,6 +950,41 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 </div></div>
 <div id="flash"></div>
 
+<!-- ═══════ 序章 · 独立电影场景 ═══════ -->
+<div id="proL">
+  <div class="proBg bg-archive" data-bg="archive">
+    <div class="lyr glow"></div>
+    <div class="lyr shelf"></div>
+    <div class="lyr rain"></div>
+    <div class="bar" style="left:12%;top:16%;animation-delay:.2s"></div>
+    <div class="bar" style="left:54%;top:29%;width:26%;animation-delay:1.6s"></div>
+    <div class="bar" style="left:26%;top:74%;width:30%;animation-delay:2.9s"></div>
+  </div>
+  <div class="proBg bg-room" data-bg="room">
+    <div class="lyr glow"></div>
+    <div class="lyr dust"></div>
+    <div class="lyr glow2"></div>
+  </div>
+  <div class="proBg bg-scene" data-bg="scene">
+    <div class="lyr glow"></div>
+    <div class="lyr city"></div>
+    <div class="lyr sweep"></div>
+  </div>
+
+  <div class="proLetter top"></div>
+  <div class="proLetter bot"></div>
+
+  <div id="proScene"><div class="zh"></div><div class="rule"></div><div class="en"></div></div>
+  <div id="proSub"></div>
+  <div id="proHint">点击推进 · 空格快进 · ESC 跳过</div>
+
+  <div id="proCtl">
+    <span class="pbtn" id="proNext">继续</span>
+    <span class="pbtn dim" id="proSkip">跳过序章</span>
+  </div>
+  <div id="proProg"></div>
+</div>
+
 <div class="layer center" id="titleL"><div class="box">
   <div class="sub">ECHO · A CASE IN FOUR DIMENSIONS</div>
   <h1>时隙</h1>
@@ -790,6 +995,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     <span class="btn dim" id="btnCont">继续上次</span>
     <span class="btn dim" id="btnCases">案件列表</span>
     <span class="btn dim" id="btnHelp">操作说明</span>
+    <span class="btn dim" id="btnPrologue">重看序章</span>
   </div>
   <div class="foot">建议戴耳机 · 没玩过就先点「新手教程」，两分钟学会怎么走、怎么看、怎么穿层</div>
 </div></div>
@@ -4485,15 +4691,262 @@ function doKey(k){
   else if(k==='rewind') rewind();
 }
 
-/* ---------------- 序章 ---------------- */
+/* ══════════════════════════════════════════════════════════════
+   序章 · 独立电影场景引擎
+   ── 一条时间线，三段：档案馆（1997）→ 小屋 → 观澜大厦（今晚）
+   ── 打字机逐字放出；点一下立刻放完当前行；再点推进下一行
+   ── ESC / 跳过按钮 = 直接进第一关
+   ══════════════════════════════════════════════════════════════ */
+var PRO = {
+  on:false, i:0, lines:[], bgs:[], curBg:'',
+  typing:false, tId:0, done:false, cb:null,
+  skip:(function(){ try { return localStorage.getItem('echo_pro_skip')==='1'; }catch(e){ return false; } })()
+};
+
+var PRO_SPEED = 26;          // 每字毫秒
+var PRO_HOLD  = 1250;        // 自动推进的停顿
+
+var PRO_EN = {
+  archive: 'THE ARCHIVE · 1997',
+  room:    'THE ROOM THAT GROWS BACKWARD',
+  scene:   'GUANLAN TOWER · TONIGHT 20:00'
+};
+
+/* 把 PROLOGUE 拆成「行 + 背景时间线」 */
+function proBuild(){
+  var list = (window.STORY && STORY.PROLOGUE) ? STORY.PROLOGUE : [];
+  var lines = [], bgs = [], cur = 'archive';
+  list.forEach(function(it){
+    if(!it) return;
+    if(typeof it.bg === 'string' && it.bg && it.bg !== cur){
+      cur = it.bg;
+      bgs.push(cur);
+    }
+    if(it.scene){
+      lines.push({ kind:'scene', text:it.scene, bg:cur });
+    }
+    if(it.text != null){
+      var t = it.text, kind = 'narr';
+      var who = it.who || '';
+      if(/时序局|广播/.test(who))      kind = 'sys';           // 系统广播
+      else if(/^[（(]/.test(t))        kind = 'think';         // 内心独白
+      else if(who)                     kind = 'say';           // 有名有姓的台词
+      lines.push({ kind:kind, text:t, who:who, bg:cur });
+    }
+  });
+  if(!bgs.length) bgs = ['archive'];
+  PRO.lines = lines; PRO.bgs = bgs;
+  return lines;
+}
+
+function proSetBg(name){
+  if(PRO.curBg === name) return;
+  PRO.curBg = name;
+  Array.prototype.forEach.call(document.querySelectorAll('#proL .proBg'), function(el){
+    el.classList.toggle('on', el.getAttribute('data-bg') === name);
+  });
+}
+
+/* —— 打字机 —— */
+function proType(el, text, cb){
+  el.textContent = '';
+  var caret = document.createElement('span');
+  caret.className = 'caret';
+  el.appendChild(caret);
+  var n = 0, raw = text;
+  PRO.typing = true;
+  clearInterval(PRO.tId);
+  PRO.tId = setInterval(function(){
+    n += 1;
+    if(n >= raw.length){
+      clearInterval(PRO.tId); PRO.tId = 0;
+      el.textContent = raw;
+      PRO.typing = false;
+      if(cb) cb();
+      return;
+    }
+    caret.remove();
+    el.textContent = raw.slice(0, n);
+    el.appendChild(caret);
+  }, PRO_SPEED);
+}
+function proFinishTyping(){
+  if(!PRO.typing) return false;
+  clearInterval(PRO.tId); PRO.tId = 0;
+  var sub = document.getElementById('proSub');
+  var el = sub ? sub.lastElementChild : null;
+  if(el && el.classList.contains('proLine')){
+    var raw = el.getAttribute('data-raw') || '';
+    /* 只替换正文 span，别把名字标签一起吃掉了 */
+    el.textContent = '';
+    if(el.getAttribute('data-who')){
+      var w = document.createElement('span');
+      w.className = 'who'; w.textContent = el.getAttribute('data-who');
+      el.appendChild(w);
+    }
+    var tx = document.createElement('span');
+    tx.textContent = raw;
+    el.appendChild(tx);
+  }
+  PRO.typing = false;
+  return true;
+}
+
+/* —— 渲染一行 —— */
+function proRender(){
+  var sub = document.getElementById('proSub');
+  var sc  = document.getElementById('proScene');
+  if(!sub) return;
+  var it = PRO.lines[PRO.i];
+  if(!it){ proEnd(); return; }
+
+  /* 进度 */
+  var bar = document.getElementById('proProg');
+  if(bar) bar.style.width = Math.round((PRO.i+1)/PRO.lines.length*100) + '%';
+
+  /* 背景 */
+  proSetBg(it.bg || 'archive');
+
+  if(it.kind === 'scene'){
+    /* 标题卡：清空字幕，显示居中标题 */
+    sub.innerHTML = '';
+    sc.querySelector('.zh').textContent = it.text;
+    sc.querySelector('.en').textContent = PRO_EN[it.bg] || '';
+    sc.classList.remove('on');
+    void sc.offsetWidth;
+    sc.classList.add('on');
+    PRO.holdT = setTimeout(function(){
+      if(PRO.on && PRO.lines[PRO.i] === it) proNext(true);
+    }, 1700);
+    return;
+  }
+
+  sc.classList.remove('on');
+  /* 上一行变暗 */
+  Array.prototype.forEach.call(sub.querySelectorAll('.proLine'), function(e){
+    e.classList.remove('on'); e.classList.add('dim');
+  });
+  var old = sub.querySelector('.proLine');
+  var el = document.createElement('div');
+  el.className = 'proLine ' + (it.kind === 'think' ? 'think' : (it.kind === 'sys' ? 'sys' : ''));
+  if(it.kind === 'say' && it.who){
+    var w = document.createElement('span'); w.className = 'who'; w.textContent = it.who;
+    el.appendChild(w);
+  }
+  var txt = document.createElement('span');
+  el.appendChild(txt);
+  el.setAttribute('data-raw', it.text);
+  if(it.kind === 'say' && it.who) el.setAttribute('data-who', it.who);
+  sub.appendChild(el);
+  /* 只保留最新两行 */
+  while(sub.children.length > 2) sub.removeChild(sub.firstChild);
+
+  requestAnimationFrame(function(){ el.classList.add('on'); });
+
+  clearTimeout(PRO.holdT);
+  proType(txt, it.text, function(){
+    if(PRO.skip) return;
+    PRO.holdT = setTimeout(function(){
+      if(PRO.on && PRO.lines[PRO.i] === it) proNext(true);
+    }, PRO_HOLD);
+  });
+}
+
+/* —— 推进一步 —— */
+function proNext(auto){
+  if(!PRO.on) return;
+  clearTimeout(PRO.holdT);
+  if(proFinishTyping()) return;         // 手动点击时：先放完这一行
+  if(PRO.i >= PRO.lines.length - 1){ proEnd(); return; }
+  PRO.i++;
+  proRender();
+}
+
+/* —— 结束 —— */
+function proEnd(){
+  if(!PRO.on && !PRO.cb) return;
+  PRO.on = false;
+  clearInterval(PRO.tId); PRO.tId = 0;
+  clearTimeout(PRO.holdT);
+  var L = document.getElementById('proL');
+  if(L) L.classList.remove('show');
+  var sc = document.getElementById('proScene');
+  if(sc) sc.classList.remove('on');
+  var cb = PRO.cb; PRO.cb = null;
+  setTimeout(function(){ if(cb) cb(); }, 240);
+}
+
+/* —— 开始 —— */
+function proStart(cb){
+  proBuild();
+  if(!PRO.lines.length){ if(cb) cb(); return; }
+  PRO.on = true; PRO.i = 0; PRO.cb = cb || null; PRO.curBg = '';
+  var L = document.getElementById('proL');
+  if(!L){ if(cb) cb(); return; }
+  L.classList.add('show');
+  document.getElementById('proSub').innerHTML = '';
+  /* 从第一行开始就铺上背景，避免黑一帧 */
+  var firstBg = PRO.lines[0] && PRO.lines[0].bg ? PRO.lines[0].bg : 'archive';
+  PRO.curBg = '';
+  proSetBg(firstBg);
+  /* 每行到达新背景时，把该背景补进背景栈（提前渲染） */
+  PRO.bgs.forEach(function(b){
+    var el = document.querySelector('#proL .proBg[data-bg="'+b+'"]');
+    if(el) el.classList.remove('on');
+  });
+  proSetBg(firstBg);
+
+  /* 黑边先收窄，营造"从黑里浮出来" */
+  setTimeout(function(){ if(L) L.classList.add('wide'); }, 60);
+  setTimeout(function(){ L.classList.remove('wide'); }, 1500);
+  setTimeout(function(){ if(PRO.on) proRender(); }, 380);
+}
+
+/* —— 事件绑定（只绑一次）—— */
+(function initPrologue(){
+  function ready(fn){
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+  ready(function(){
+    var L = document.getElementById('proL');
+    if(!L) return;
+    var next = document.getElementById('proNext');
+    var skip = document.getElementById('proSkip');
+    if(next) next.addEventListener('click', function(e){ e.stopPropagation(); proNext(); });
+    if(skip) skip.addEventListener('click', function(e){ e.stopPropagation(); proEnd(); });
+
+    L.addEventListener('click', function(e){
+      if(!PRO.on) return;
+      if(e.target && e.target.closest && e.target.closest('#proCtl')) return;
+      proNext();
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(!PRO.on) return;
+      if(e.key === 'Escape'){ e.preventDefault(); proEnd(); return; }
+      if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); proNext(); }
+    });
+
+    /* 触屏：点屏幕任意处推进 */
+    L.addEventListener('touchend', function(e){
+      if(!PRO.on) return;
+      if(e.target && e.target.closest && e.target.closest('#proCtl')) return;
+      e.preventDefault();
+      proNext();
+    }, {passive:false});
+  });
+})();
+
+/* ---------------- 序章（入口） ---------------- */
 function playPrologue(cb){
-  var lines=STORY.PROLOGUE.slice();
-  mode='dialog';
+  mode = 'prologue';
   $('hud').classList.remove('show');
-  askDialog(lines, function(){
-    $('dialogL').classList.remove('show');
-    $('titleL').classList.remove('show');
+  $('titleL').classList.remove('show');
+  proStart(function(){
+    $('proL').classList.remove('show');
     closeAll();
+    mode = 'playing';
     if(cb) cb();
   });
 }
@@ -5434,6 +5887,13 @@ bind('mHelp', function(){ $('menuL').classList.remove('show'); $('helpL').classL
 bind('mRewind', function(){ $('menuL').classList.remove('show'); mode='playing'; rewind(); });
 bind('mTitle', function(){ closeAll(); G=null; mode='title'; $('titleL').classList.add('show'); });
 bind('btnRetry', function(){ closeAll(); startLevel(G?G.li:0); });
+bind('btnPrologue', function(){
+  closeAll(); G=null; mode='prologue';
+  playPrologue(function(){
+    var b=document.getElementById('proSkip');
+    /* 看完/跳过都回标题，不直接开局 */
+  });
+});
 bind('btnRetryCaught', function(){
   var li = G ? G.li : 0;
   closeAll(); G=null; mode='playing';
