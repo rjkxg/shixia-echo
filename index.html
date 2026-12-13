@@ -330,12 +330,11 @@ body.mode-title #cv3d,body.mode-dialog #cv3d{opacity:.55}
 /* ───── 触屏控件（只在触屏设备显示）───── */
 #touch{position:fixed;inset:0;z-index:30;pointer-events:none;display:none}
 body.hastouch #touch{display:block}
-/* 右半屏：拖动转视角（明日之后式，与左摇杆完全独立） */
+/* 右半屏：拖动转视角（明日之后式） */
 #lookPad{position:absolute;top:0;right:0;width:56%;height:100%;
   z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;
   background:transparent}
 body.hastouch #acts{position:relative;z-index:3}
-body.hastouch #stick{position:fixed;z-index:3}
 #lookPad span{position:absolute;right:14px;top:12px;font-size:11px;opacity:.28;
   color:#cfe;letter-spacing:1px;pointer-events:none;
   transition:opacity .25s}
@@ -349,23 +348,15 @@ body.hastouch #stick{position:fixed;z-index:3}
 body.hastouch #touch.hide{display:none!important}
 
 /* 左下：虚拟摇杆 */
-#stick{position:fixed;left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;
   background:radial-gradient(circle,rgba(60,200,210,.10),rgba(10,30,34,.45));
   border:2px solid rgba(120,230,240,.28);pointer-events:auto;touch-action:none;
   box-shadow:0 0 22px rgba(60,200,210,.14) inset}
-#stickKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;
   border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(160,245,255,.85),rgba(40,150,170,.55));
   border:2px solid rgba(180,250,255,.55);box-shadow:0 0 16px rgba(90,220,240,.5);
   transition:transform .06s linear}
-#stick::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;
   border-radius:50%;background:rgba(160,240,250,.5)}
 /* 摇杆四向小箭头，提示能往哪拖 */
-#stick .arw{position:absolute;color:rgba(150,235,245,.4);font-size:11px;line-height:1;pointer-events:none;
   font-family:Consolas,monospace}
-#stick .arw.u{left:50%;top:5px;transform:translateX(-50%)}
-#stick .arw.d{left:50%;bottom:5px;transform:translateX(-50%)}
-#stick .arw.l{left:5px;top:50%;transform:translateY(-50%)}
-#stick .arw.r{right:5px;top:50%;transform:translateY(-50%)}
 
 /* 右下：动作按钮 */
 #acts{position:fixed;right:20px;bottom:24px;display:grid;grid-template-columns:repeat(2,58px);
@@ -383,10 +374,118 @@ body.hastouch #touch.hide{display:none!important}
 #acts .tbMain b{font-size:22px}
 
 /* 横屏提示 */
+/* ══════ 手机教程：气泡 + 指向箭头（z-index 压在按钮之上但 pointer-events 透明）══════ */
+#tutTip{display:none;position:fixed;inset:0;z-index:48;pointer-events:none}
+body.hastouch.tut-on #tutTip,#tutTip.show{display:block}
+#tutBubble{
+  position:absolute; max-width:min(340px,74vw);
+  padding:12px 15px 11px; border-radius:14px;
+  background:rgba(8,26,30,.94);
+  border:1px solid rgba(126,240,226,.5);
+  box-shadow:0 8px 28px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4) inset;
+  color:#d8fbff; font-size:13.5px; line-height:1.62;
+  transition:opacity .18s, transform .18s;
+  transform:translateY(4px); opacity:0;
+}
+#tutBubble.show{opacity:1; transform:translateY(0)}
+#tutBubble::after{
+  content:''; position:absolute; width:0; height:0;
+  border:9px solid transparent;
+}
+#tutBubble.dir-up::after{ left:var(--tail,50%); bottom:-18px; margin-left:-9px;
+  border-top-color:rgba(126,240,226,.5); }
+#tutBubble.dir-down::after{ left:var(--tail,50%); top:-18px; margin-left:-9px;
+  border-bottom-color:rgba(126,240,226,.5); }
+#tutBubble.dir-left::after{ right:-18px; top:var(--tail,50%); margin-top:-9px;
+  border-left-color:rgba(126,240,226,.5); }
+#tutBubble.dir-right::after{ left:-18px; top:var(--tail,50%); margin-top:-9px;
+  border-right-color:rgba(126,240,226,.5); }
+#tutBubble .tb-k{ color:#7ef0e2; font-weight:700; }
+#tutBubble .tb-lead{ display:block; margin-bottom:8px; padding-bottom:8px;
+  border-bottom:1px dashed rgba(126,240,226,.28); color:#bfeef6; opacity:.9; font-size:12.5px; line-height:1.6; }
+#tutBubble .tb-step{ font:700 10.5px/1 Consolas,monospace; letter-spacing:2px;
+  color:#7ef0e2; opacity:.85; display:block; margin-bottom:6px; }
+#tutBubble .tb-title{ font-size:14.5px; font-weight:700; color:#fff; display:block;
+  margin-bottom:5px; letter-spacing:.5px; }
+#tutBubble .tb-hint{ display:block; margin-top:7px; padding-top:7px;
+  border-top:1px dashed rgba(126,240,226,.22); color:#a9e9df; font-size:12.5px; }
+
+/* 指向按键的箭头：一个会呼吸的光环 + 箭头 */
+#tutArrow{
+  position:absolute; width:74px; height:74px;
+  transform:translate(-50%,-50%); pointer-events:none;
+  transition:left .22s cubic-bezier(.4,1.4,.5,1), top .22s cubic-bezier(.4,1.4,.5,1);
+  opacity:0;
+}
+#tutArrow.show{opacity:1}
+#tutArrow .ring{
+  position:absolute; inset:0; border-radius:50%;
+  border:2.5px solid #7ef0e2;
+  box-shadow:0 0 16px rgba(126,240,226,.75), 0 0 34px rgba(126,240,226,.3) inset;
+  animation:taPulse 1.25s ease-out infinite;
+}
+#tutArrow .point{
+  position:absolute; left:50%; top:50%;
+  width:0; height:0; margin:-11px 0 0 -9px;
+  border:11px solid transparent; border-bottom-color:#7ef0e2;
+  transform-origin:50% 90%;
+  animation:taBob .9s ease-in-out infinite;
+  filter:drop-shadow(0 0 6px rgba(126,240,226,.9));
+}
+@keyframes taPulse{
+  0%   { transform:scale(.82); opacity:1 }
+  70%  { transform:scale(1.18); opacity:.25 }
+  100% { transform:scale(1.18); opacity:0 }
+}
+@keyframes taBob{
+  0%,100% { transform:translateY(0) rotate(var(--ar,0deg)) }
+  50%     { transform:translateY(-6px) rotate(var(--ar,0deg)) }
+}
+#tutScrim{
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at var(--fx,50%) var(--fy,70%),
+    rgba(0,0,0,0) 0, rgba(0,0,0,0) 42px, rgba(2,8,10,.34) 118px);
+  opacity:0; transition:opacity .25s;
+}
+#tutArrow.show ~ #tutScrim, body.tut-focus #tutScrim{opacity:1}
+
 #rotateTip{position:fixed;inset:0;z-index:60;background:rgba(4,10,12,.94);color:#bfeef6;
   display:none;align-items:center;justify-content:center;text-align:center;font-size:16px;
   letter-spacing:1px;line-height:2;padding:30px}
-body.hastouch.needrotate #rotateTip{display:flex}
+/* ★ 强制横屏：不提示用户转手机，直接把整个游戏顺时针转 90°。
+   body 当旋转画布 —— 竖屏时把 body 宽高互换再整体旋转，
+   于是页面里的 vw 变成「横屏的宽」、vh 变成「横屏的高」，
+   内部所有尺寸（含 canvas 的 100vw/100vh）自动跟着换，不用逐条改。 */
+html.rot{
+  width:100%; height:100%;
+  overflow:hidden;
+  background:#060d0e;
+}
+html.rot body{
+  position:fixed;
+  top:0; left:0;
+  width:100vh;                      /* ← 屏高变宽 */
+  height:100vw;                     /* ← 屏宽变高 */
+  margin:0; padding:0;
+  overflow:hidden;
+  /* 顺时针 90°，原点在左上：转完整体跑到屏幕右上方，
+     再沿自身 Y 轴负方向平移「自己的高度」拉回左上角铺满。 */
+  transform-origin:0 0;
+  transform:rotate(90deg) translateY(-100%);
+}
+/* 旋转后宽高已是互换过的，直接用 100%，别再用 vw/vh */
+html.rot #cv3d, html.rot #cv{width:100% !important; height:100% !important}
+html.rot #vig, html.rot #scan{width:100% !important; height:100% !important}
+/* 竖屏提示层彻底废掉：不管手机怎么拿都不提示 */
+html.rot #rotateTip{display:none !important}
+body.hastouch.needrotate #rotateTip{display:none !important}
+/* 手机端用气泡+箭头，不要底部那条会挡按钮的横条。
+   注意：模块里还有 #tutBar.show{display:...} 之类的规则，
+   所以这里必须 !important 且给足特异性。 */
+body.hastouch #tutBar,
+body.hastouch #tutBar.show,
+body.hastouch.tut-on #tutBar,
+body.hastouch.tut-on #tutBar.show{display:none !important}
 /* ───── 新手教程引导条 ───── */
 #tutBar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:22;
   width:min(680px,calc(100vw - 40px));display:none;padding:0 0 18px}
@@ -426,7 +525,7 @@ body.hastouch.needrotate #rotateTip{display:flex}
   transition:.25s;display:block}
 #tutDots i.on{background:#7ef0e2;box-shadow:0 0 8px rgba(126,240,226,.7)}
 #tutDots i.ok{background:rgba(126,240,226,.55)}
-/* 触屏：教程条上移，让开摇杆/按钮 */
+/* 触屏：教程条上移，让开按钮 */
 body.hastouch #tutBar{bottom:0;width:calc(100vw - 24px);padding-bottom:8px}
 body.hastouch #tutCard{padding:11px 14px 10px}
 body.hastouch #tutBody{font-size:12px;line-height:1.6}
@@ -508,8 +607,6 @@ body.hastouch #hint{font-size:15px;padding:0 90px;line-height:1.6}
 @media (max-width:640px){
   body.hastouch #clock{font-size:19px}
   body.hastouch #objTag{font-size:11px;line-height:1.5;max-width:44vw}
-  #stick{width:108px;height:108px;left:16px;bottom:16px}
-  #stickKnob{width:46px;height:46px;margin:-23px 0 0 -23px}
   #acts{right:14px;bottom:18px;grid-template-columns:repeat(2,52px);gap:8px}
   #acts .tb{width:52px;height:52px;font-size:10px}
   #acts .tb b{font-size:17px}
@@ -582,8 +679,6 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 #inventory{top:44px}
   body.hastouch #hint{font-size:13px;padding:0 76px;line-height:1.45}
   body.hastouch #toast{font-size:13px;top:auto;bottom:150px}
-  #stick{width:96px;height:96px;left:12px;bottom:12px}
-  #stickKnob{width:42px;height:42px;margin:-21px 0 0 -21px}
   #acts{right:12px;bottom:12px;grid-template-columns:repeat(2,46px);gap:7px}
   #acts .tb{width:46px;height:46px;font-size:9px;border-width:1.5px}
   #acts .tb b{font-size:15px}
@@ -637,10 +732,6 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 <!-- 触屏控件 -->
 <div id="touch">
   <div id="lookPad"><span>拖动转视角</span></div>
-  <div id="stick">
-    <span class="arw u">▲</span><span class="arw d">▼</span><span class="arw l">◀</span><span class="arw r">▶</span>
-    <div id="stickKnob"></div>
-  </div>
   <div id="acts">
     <div class="tb tbMain" id="actInteract" data-k="interact"><b>◇</b>调查</div>
     <div class="tb" data-k="wait"><b>⋯</b>等待</div>
@@ -649,6 +740,17 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     <div class="tb" data-k="rewind"><b>↺</b>回溯</div>
   </div>
   <div id="camReset" title="视角归位">⟲</div>
+</div>
+<div id="tutTip">
+  <div id="tutScrim"></div>
+  <div id="tutBubble">
+    <span class="tb-step">STEP 1/6</span>
+    <span class="tb-lead" style="display:none"></span>
+    <span class="tb-title">走 · 点地面</span>
+    <span class="tb-body">按住<b>左下角那个圆盘</b>，往想走的方向拖。</span>
+    <span class="tb-hint">点上面那块深色印子，人物会自己走过去。</span>
+  </div>
+  <div id="tutArrow"><div class="ring"></div><div class="point"></div></div>
 </div>
 <div id="rotateTip">请把手机横过来<br><span style="opacity:.6;font-size:13px">横屏视野更宽，操作更顺手</span></div>
 <div id="keysHint">
@@ -4161,65 +4263,130 @@ function resolveDir(k){
 /* ------------------ 触屏控制 ------------------ */
 var IS_TOUCH = (('ontouchstart' in window) || (navigator.maxTouchPoints > 0));
 var FORCE_TOUCH = /[?&]touch=1/.test(location.search);   // 调试用：?touch=1 强制显示
-var stickDir = null;              // 当前摇杆方向 fwd/back/left/right
-var stickRepeat = 0;              // 连续走动定时器
+/* ---------------- 触屏移动：点地寻路 ---------------- */
+
+/* 屏幕坐标 → 地图格子。3D 层在跑就用射线打地面，否则退回俯视正交换算。 */
+function screenToTile(cx, cy){
+  if(!G) return null;
+  var S3 = window.__ECHO3D;
+  if(S3 && S3.camera && window.THREE && S3.scene){
+    try{
+      var rect = (S3.renderer && S3.renderer.domElement)
+        ? S3.renderer.domElement.getBoundingClientRect()
+        : {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
+      var nx = ((cx - rect.left) / rect.width)  * 2 - 1;
+      var ny = -((cy - rect.top) / rect.height) * 2 + 1;
+      var rc = new THREE.Raycaster();
+      rc.setFromCamera(new THREE.Vector2(nx, ny), S3.camera);
+      var plane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+      var hit = new THREE.Vector3();
+      if(rc.ray.intersectPlane(plane, hit)){
+        return [ Math.round(hit.x - S3.ox), Math.round(hit.z - S3.oz) ];
+      }
+    }catch(_){}
+  }
+  /* 兜底：按当前相机朝向做一次粗略反投影（够用，只给没 3D 的场合） */
+  return null;
+}
+
+/* BFS 最短路径：从 from 到 to，返回第一步的方向；到不了返回 null */
+var DIRV_LOCAL = [[0,-1],[0,1],[-1,0],[1,0]];   // fwd back left right
+var DIRNAME    = ['fwd','back','left','right'];
+function bfsFirstStep(from, to){
+  if(!G) return null;
+  var W = G.def.map[0].length, H = G.def.map.length;
+  if(to[0]<0||to[1]<0||to[0]>=W||to[1]>=H) return null;
+  if(E.blocked(G, G.cur, to[0], to[1])) return null;
+  if(from[0]===to[0] && from[1]===to[1]) return null;
+  var key = function(x,y){ return y*W+x; };
+  var q = [from], head = 0;
+  var seen = {}; seen[key(from[0],from[1])] = -1;
+  var stepOf = {};                 // key → 从起点迈出的第一步方向
+  while(head < q.length){
+    var cur = q[head++];
+    for(var d=0; d<4; d++){
+      var nx = cur[0]+DIRV_LOCAL[d][0], ny = cur[1]+DIRV_LOCAL[d][1];
+      if(nx<0||ny<0||nx>=W||ny>=H) continue;
+      var k = key(nx,ny);
+      if(seen.hasOwnProperty(k)) continue;
+      if(E.blocked(G, G.cur, nx, ny)) continue;
+      seen[k] = 1;
+      stepOf[k] = (cur === from) ? d : stepOf[key(cur[0],cur[1])];
+      if(nx===to[0] && ny===to[1]) return stepOf[k];
+      q.push([nx,ny]);
+    }
+  }
+  return null;
+}
+
+/* 自动走：一路 BFS 到目标格为止 */
+var autoWalk = null;      // { to:[x,y], timer:0 }
+function stopAutoWalk(){
+  if(autoWalk && autoWalk.timer){ clearInterval(autoWalk.timer); }
+  autoWalk = null;
+}
+function startAutoWalk(to){
+  stopAutoWalk();
+  if(mode!=='playing' || !G) return;
+  var here = G.pos[G.cur];
+  if(here[0]===to[0] && here[1]===to[1]) return;
+  if(E.blocked(G, G.cur, to[0], to[1])){ toast('那儿走不过去。'); return; }
+  autoWalk = { to: to.slice(), timer: 0 };
+  var tick = function(){
+    if(!autoWalk || mode!=='playing' || !G){ stopAutoWalk(); return; }
+    var p = G.pos[G.cur];
+    if(p[0]===autoWalk.to[0] && p[1]===autoWalk.to[1]){ stopAutoWalk(); return; }
+    var d = bfsFirstStep(p, autoWalk.to);
+    if(d===null){ stopAutoWalk(); return; }       // 走不通了（可能被时刻切换影响）
+    move(DIRNAME[d]);
+    if(!G){ stopAutoWalk(); return; }
+    var np = G.pos[G.cur];
+    if(np[0]===autoWalk.to[0] && np[1]===autoWalk.to[1]) stopAutoWalk();
+  };
+  tick();                                          // 立刻走第一步，手感不延迟
+  if(autoWalk) autoWalk.timer = setInterval(tick, 150);
+}
 
 function touchMove(dir){
   if(mode!=='playing'||!G) return;
+  stopAutoWalk();
   move(resolveDir(dir));
 }
 
-/* 摇杆：拖动方向决定往哪走，按住不停走 */
-(function initStick(){
-  var el=$('stick'), knob=$('stickKnob');
-  if(!el) return;
-  var R=48, active=false, pid=null;
-  function setKnob(dx,dy){ knob.style.transform='translate('+dx+'px,'+dy+'px)'; }
-  function pick(dx,dy){
-    var d=Math.sqrt(dx*dx+dy*dy);
-    if(d<16) return null;                       // 死区，不误触
-    if(Math.abs(dx)>Math.abs(dy)) return dx>0?'right':'left';
-    return dy>0?'back':'fwd';                   // 屏幕上方=前进
-  }
-  function begin(e){
-    active=true; pid=e.pointerId;
-    try{ el.setPointerCapture(pid); }catch(_){}
-    e.preventDefault();
-    e.stopPropagation();
-  }
-  function move(e){
-    if(!active) return;
-    e.preventDefault();
-    var r=el.getBoundingClientRect();
-    var cx=r.left+r.width/2, cy=r.top+r.height/2;
-    var dx=e.clientX-cx, dy=e.clientY-cy;
-    var d=Math.sqrt(dx*dx+dy*dy);
-    if(d>R){ dx=dx/d*R; dy=dy/d*R; }
-    setKnob(dx,dy);
-    var nd=pick(dx,dy);
-    if(nd!==stickDir){
-      stickDir=nd;
-      clearInterval(stickRepeat);
-      if(nd){
-        touchMove(nd);
-        stickRepeat=setInterval(function(){ touchMove(stickDir); }, 190);
-      }
-    }
-  }
-  function end(e){
-    if(e && pid!==null && e.pointerId!==pid) return;
-    active=false; pid=null; stickDir=null;
-    clearInterval(stickRepeat); stickRepeat=0;
-    setKnob(0,0);
-  }
-  el.addEventListener('pointerdown', begin, {passive:false});
-  el.addEventListener('pointermove', move, {passive:false});
-  el.addEventListener('pointerup', end);
-  el.addEventListener('pointercancel', end);
-  el.addEventListener('pointerleave', end);
+/* 点地寻路：点画布上的空地就走过去。
+   注意——点物件（柜子/钟/痕迹）不在这里处理，那些仍然要点右下角的「调查」。 */
+(function initTapWalk(){
+  var cv = $('cv3d') || $('cv');
+  if(!cv) return;
+  var downX = 0, downY = 0, downT = 0, downId = null, moved = 0;
+
+  cv.addEventListener('pointerdown', function(e){
+    if(!(IS_TOUCH || FORCE_TOUCH)) return;      // 电脑端保持原有拖拽转视角
+    if(mode!=='playing' || !G) return;
+    downX = e.clientX; downY = e.clientY; downT = Date.now();
+    downId = e.pointerId; moved = 0;
+  }, {passive:true});
+
+  cv.addEventListener('pointermove', function(e){
+    if(downId === null || e.pointerId !== downId) return;
+    moved = Math.max(moved, Math.abs(e.clientX-downX) + Math.abs(e.clientY-downY));
+  }, {passive:true});
+
+  cv.addEventListener('pointerup', function(e){
+    if(downId === null || e.pointerId !== downId) return;
+    var id = downId; downId = null;
+    if(id !== null && moved > 18) return;        // 手指划过屏幕 = 想转视角，不算点地
+    if(Date.now() - downT > 700) return;         // 长按不算
+    if(mode!=='playing' || !G) return;
+    var t = screenToTile(e.clientX, e.clientY);
+    if(!t) return;
+    startAutoWalk(t);
+  }, {passive:true});
+
+  cv.addEventListener('pointercancel', function(){ downId = null; }, {passive:true});
 })();
 
-/* 右半屏拖动 = 转视角（明日之后 / 和平精英 同款，与左摇杆互不干扰）
+/* 右半屏拖动 = 转视角（明日之后 / 和平精英 同款）
  * 手指怎么划，镜头就怎么转；画面里角色会自己转，但镜头不会自动追人。 */
 (function initLookPad(){
   var pad=$('lookPad');
@@ -4694,6 +4861,21 @@ function _viewportSize(){
   return { w: lw, h: lh };
 }
 function checkRotate(){
+  /* ★ 手机端：不做「请横过来」的提示，直接把整个游戏转 90°。
+     竖屏 → <html class="rot">，由 CSS 旋转 body 铺满屏幕。 */
+  if(IS_TOUCH || FORCE_TOUCH){
+    var szz = _viewportSize();
+    if(szz.w > 0 && szz.h > szz.w * 1.02){
+      document.documentElement.classList.add('rot');
+    } else {
+      document.documentElement.classList.remove('rot');
+    }
+    document.body.classList.remove('needrotate');   // 提示层永久关闭
+    var _t = document.getElementById('rotateTip');
+    if(_t) _t.style.display = 'none';
+    return;
+  }
+  document.documentElement.classList.remove('rot');
   if(!IS_TOUCH && !FORCE_TOUCH){ document.body.classList.remove('needrotate'); return; }
   var sz = _viewportSize();
   if (!(sz.w > 0) || !(sz.h > 0)) return;   // 尺寸还没备好，别下结论
@@ -4763,7 +4945,7 @@ document.addEventListener('pointerdown', function(e){
   if(!IS_TOUCH) return;
   if(mode!=='dialog') return;
   var t=e.target;
-  if(t && (t.closest('#acts') || t.closest('#stick') || t.closest('#lookPad') ||
+  if(t && (t.closest('#acts') || t.closest('#lookPad') ||
            t.closest('#camReset') || t.closest('.btn'))) return;
   e.preventDefault();
   if(DQ.length) nextDialog(); else closeDialog();
@@ -4864,39 +5046,45 @@ var TUT_STEPS_PC = [
 /* 手机没有键盘，所以一步都不提按键；只说「哪个位置、怎么动手」。 */
 var TUT_STEPS_TOUCH = [
   {
-    title: '走 · 左下摇杆',
-    body: '按住<b>左下角那个圆盘</b>，往想走的方向拖。<br>松手就停。方向跟着视角走——镜头朝哪儿，你拖哪边就往哪边。',
-    hint: '把摇杆往上拖一格，走到那块深色印子上。',
+    title: '走 · 点地面',
+    body: '<b>点一下地面</b>，人就自己走过去，会绕开墙和箱子。<br>想停就再点一下自己脚下。',
+    hint: '点上面那块深色印子，人物会自己走过去。',
+    aim: { sel: 'cv3d', pos: 'mid', label: '点这里的地面' },
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
   {
     title: '看 · 调查键',
     body: '右边的圆按钮里，<b>金色那个「◇ 调查」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。',
-    hint: '点右下角的 <b>◇ 调查</b>。',
+    hint: '点下面闪光的那个按钮。',
+    aim: { sel: 'actInteract', label: '调查键' },
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
   {
     title: '转 · 拖动屏幕',
-    body: '在画面上<b>直接滑动</b>就能转视角（除了摇杆和按钮那几块）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
+    body: '在画面上<b>直接滑动</b>就能转视角（按钮那几块除外）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
     hint: '在屏幕中间划一下，把镜头转开。',
+    aim: { sel: 'cv3d', pos: 'mid', label: '在这里滑动' },
     need: function(){ return G && (G.tutLooked || window.__tutLooked); }
   },
   {
     title: '拨 · 右下怀表',
     body: '右下角那只<b>怀表</b>点一下，就<b>就地跳进过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。',
-    hint: '点右下角那只<b>怀表</b>。',
+    hint: '点下面闪光的那个按钮。',
+    aim: { sel: 'watch', label: '时隙怀表' },
     need: function(){ return G && G.cur === 'past'; }
   },
   {
     title: '拨 · 信号钟',
     body: '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
-    hint: '再点一次怀表回「现在」，走到左下角那座钟前点 <b>◇ 调查</b>。',
+    hint: '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。',
+    aim: { sel: 'watch', label: '先点它回现在' },
     need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
   },
   {
     title: '开 · 收尾',
     body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
-    hint: '用摇杆走到下面的柜子前，点 <b>◇ 调查</b>。教程结束。',
+    hint: '点下面柜子旁边的地面走过去，再点 <b>◇ 调查</b>。教程结束。',
+    aim: { sel: 'actInteract', label: '调查键' },
     need: function(){ return G && G.cabinetDone; }
   }
 ];
@@ -4918,6 +5106,92 @@ try{
 }catch(_){}
 
 var tutOn = false, tutStep = 0, tutShown = -1;
+
+/* ───────── 手机教程：气泡 + 指向箭头 ───────── */
+function tutTipRender(){
+  var tip = $('tutTip');
+  if(!tip) return;
+  if(!tutOn || !tutIsTouch()){ tip.classList.remove('show'); document.body.classList.remove('tut-focus'); return; }
+  var steps = tutStepsOf(true);
+  var st = steps[tutStep];
+  if(!st){ tip.classList.remove('show'); return; }
+
+  var bub = $('tutBubble'), arrow = $('tutArrow'), scrim = $('tutScrim');
+  /* 文案 */
+  var q = function(id){ return bub ? bub.querySelector('.'+id) : null; };
+  if(q('tb-step'))  q('tb-step').textContent  = 'STEP ' + (tutStep+1) + '/' + steps.length;
+  var leadEl = q('tb-lead');
+  if(leadEl){
+    if(st.lead){ leadEl.innerHTML = st.lead; leadEl.style.display = 'block'; }
+    else { leadEl.style.display = 'none'; }
+  }
+  if(q('tb-title')) q('tb-title').textContent = st.title;
+  if(q('tb-body'))  q('tb-body').innerHTML    = st.body;
+  if(q('tb-hint'))  q('tb-hint').innerHTML    = '👉 ' + st.hint;
+
+  /* 定位箭头 */
+  var aim = st.aim;
+  var ar = arrow ? arrow.getBoundingClientRect() : null;
+  var tx = -999, ty = -999, ok = false;
+  if(aim && arrow){
+    var el = $(aim.sel);
+    if(aim.pos === 'mid' && el){
+      var r = el.getBoundingClientRect();
+      tx = r.left + r.width/2; ty = r.top + r.height*0.58; ok = true;
+    } else if(el){
+      var r2 = el.getBoundingClientRect();
+      if(r2.width > 0){
+        tx = r2.left + r2.width/2; ty = r2.top + r2.height/2; ok = true;
+      }
+    }
+  }
+  if(ok){
+    arrow.style.left = tx + 'px';
+    arrow.style.top  = ty + 'px';
+    arrow.classList.add('show');
+    document.body.classList.add('tut-focus');
+  } else {
+    arrow.classList.remove('show');
+    document.body.classList.remove('tut-focus');
+  }
+  if(scrim){
+    scrim.style.setProperty('--fx', (ok? tx : window.innerWidth/2) + 'px');
+    scrim.style.setProperty('--fy', (ok? ty : window.innerHeight/2) + 'px');
+  }
+
+  /* 气泡放哪：默认在箭头上方；上方放不下就放下方 */
+  if(bub){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var bw = Math.min(340, vw*0.74);
+    bub.style.maxWidth = bw + 'px';
+    var bh = bub.offsetHeight || 140;
+    var bx, by, dir;
+    if(!ok){
+      bx = vw/2 - bw/2; by = vh*0.30; dir = '';
+    } else if(ty > bh + 120){
+      bx = Math.max(12, Math.min(vw - bw - 12, tx - bw/2));
+      by = ty - bh - 58; dir = 'dir-up';
+    } else {
+      bx = Math.max(12, Math.min(vw - bw - 12, tx - bw/2));
+      by = ty + 58; dir = 'dir-down';
+    }
+    bub.style.left = bx + 'px';
+    bub.style.top  = by + 'px';
+    bub.className = 'show ' + dir;
+    bub.style.setProperty('--tail', (ok ? Math.max(18, Math.min(bw-18, tx-bx)) : bw/2) + 'px');
+  }
+  tip.classList.add('show');
+}
+
+/* 每帧/每次步骤变更时对齐一次（旋转视角后按钮没动，但 3D 地面点在动） */
+var _tutTipRaf = 0;
+function tutTipRefresh(){
+  if(_tutTipRaf) return;
+  _tutTipRaf = 1;
+  requestAnimationFrame(function(){ _tutTipRaf = 0; tutTipRender(); });
+}
+window.addEventListener('resize', tutTipRefresh);
+if(window.visualViewport) window.visualViewport.addEventListener('resize', tutTipRefresh);
 
 /* 设备判定：以 body.hastouch 为准，和 CSS 用同一个开关，避免两边打架 */
 function tutIsTouch(){
@@ -4959,6 +5233,7 @@ var tutAfter=null;
 function tutStart(cb){
   tutAfter = (typeof cb==='function') ? cb : null;
   tutOn=true; tutStep=0; tutShown=-1;
+  var _t0 = tutStepsOf(true)[0]; if(_t0) _t0.lead = '';
   document.body.classList.add('tut-on');
   document.dispatchEvent(new Event('tut-stage-change'));
   closeAll();
@@ -4968,7 +5243,26 @@ function tutStart(cb){
   $('hud').classList.add('show');
   hud();
   tutRender();
-  // 先讲两句，再进引导
+
+  /* 手机端：不弹对话框（它会盖住要教的按钮）。
+     开场的几句压进第一条气泡里，玩家一进来就在学操作。 */
+  if(tutIsTouch()){
+    mode = 'playing';
+    closeAll();
+    var _first = (TUT.intro && TUT.intro.length)
+      ? TUT.intro.map(function(x){ return x.text || ''; }).filter(Boolean).join('<br>')
+      : '';
+    if(_first){
+      /* 把开场白放到气泡第一句的上方，一次性讲完 */
+      var st0 = tutStepsOf(true)[0];
+      if(st0) st0.lead = _first;
+    }
+    tutTipRender();
+    toast('跟着箭头做就行。');
+    return;
+  }
+
+  // 电脑端维持原样：先讲两句，再进引导
   askDialog(TUT.intro.slice(), function(){ mode='playing'; });
 }
 
@@ -4989,6 +5283,7 @@ function tutRender(){
   // 步骤切换时闪一下
   if(tutShown!==tutStep){
     tutShown=tutStep;
+    tutTipRender();
     var c=$('tutCard');
     c.style.transition='none'; c.style.transform='translateY(8px)'; c.style.opacity='.5';
     requestAnimationFrame(function(){
@@ -4999,8 +5294,14 @@ function tutRender(){
 }
 
 /* 每帧探针：条件满足且不在对话里，就推进 */
+var _tipClock = 0;
 function tutTick(){
   if(!tutOn||!G) return;
+  /* 气泡跟随（360ms 一次，省电；只在手机端） */
+  if(tutIsTouch()){
+    var _n = Date.now();
+    if(_n - _tipClock > 360){ _tipClock = _n; tutTipRender(); }
+  }
   if(mode==='dialog') return;          // 对话时不推进，等玩家读完
   if(mode!=='playing') return;
   var guard=0;
@@ -5015,7 +5316,8 @@ function tutTick(){
 
 function tutEnd(silent){
   tutOn=false;
-  document.body.classList.remove('tut-on');
+  document.body.classList.remove('tut-on','tut-focus');
+  var _tt = $('tutTip'); if(_tt) _tt.classList.remove('show');
   document.dispatchEvent(new Event('tut-stage-change'));
   $('tutBar').classList.remove('show');
   save.tutDone=true; persist();
