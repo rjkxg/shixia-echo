@@ -55,6 +55,86 @@ h1,h2,h3{font-weight:600;margin:0}
 #clockSub{font-size:12px;color:#5d9ea0;letter-spacing:2px;text-align:right}
 #mind{font-size:11px;color:#c9a06a;margin-top:3px;letter-spacing:2px;min-height:14px}
 
+/* ---------- 时间轴选择器 ---------- */
+#tlPanel{
+  position:fixed; inset:0; z-index:80; display:none;
+  background:rgba(4,10,14,.82); backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  align-items:center; justify-content:center;
+}
+#tlPanel.show{ display:flex; }
+#tlCard{
+  width:min(720px,94vw); max-height:88vh; overflow:auto;
+  background:linear-gradient(160deg,#0d1a22,#101c22 60%,#0a1418);
+  border:1px solid rgba(120,240,230,.28); border-radius:14px;
+  box-shadow:0 20px 60px rgba(0,0,0,.7), inset 0 0 40px rgba(60,180,180,.05);
+  padding:22px 24px 18px;
+}
+#tlCard h3{
+  margin:0 0 4px; font-size:17px; color:#bff8f2; letter-spacing:2px; font-weight:600;
+}
+#tlCard .sub{ color:#5f8f92; font-size:12px; margin-bottom:16px; letter-spacing:1px; }
+#tlRail{
+  position:relative; margin:26px 8px 20px; height:66px;
+}
+#tlLine{
+  position:absolute; left:0; right:0; top:30px; height:2px;
+  background:linear-gradient(90deg,rgba(120,240,230,.15),rgba(120,240,230,.5),rgba(120,240,230,.15));
+}
+#tlRail .tk{
+  position:absolute; top:0; transform:translateX(-50%);
+  cursor:pointer; text-align:center; width:52px;
+  -webkit-tap-highlight-color:transparent;
+}
+#tlRail .tk .dot{
+  width:12px; height:12px; border-radius:50%; margin:24px auto 0;
+  background:#0d1a22; border:2px solid rgba(120,240,230,.5);
+  transition:all .18s ease;
+}
+#tlRail .tk .lb{
+  margin-top:7px; font-size:11px; color:#5f8f92; letter-spacing:.5px;
+  font-variant-numeric:tabular-nums;
+}
+#tlRail .tk:hover .dot{ border-color:rgba(150,250,240,.95); transform:scale(1.22); }
+#tlRail .tk.now .dot{
+  background:#7ff0e6; border-color:#7ff0e6;
+  box-shadow:0 0 14px rgba(127,240,230,.85), 0 0 30px rgba(127,240,230,.35);
+}
+#tlRail .tk.now .lb{ color:#bff8f2; font-weight:600; }
+#tlRail .tk.cover .dot{ border-color:rgba(255,205,120,.75); }
+#tlRail .tk.cover .lb{ color:rgba(255,205,120,.85); }
+#tlRail .tk.lock{ opacity:.35; cursor:not-allowed; }
+#tlRail .tk.lock .lb{ text-decoration:line-through; }
+#tlInfo{
+  display:flex; gap:16px; flex-wrap:wrap; font-size:12px;
+  color:#7fb7b8; border-top:1px solid rgba(120,240,230,.12); padding-top:14px;
+}
+#tlInfo b{ color:#bff8f2; font-weight:600; }
+#tlHeat{
+  flex:1 1 180px; min-width:150px;
+}
+#tlHeatBar{
+  height:7px; border-radius:4px; margin-top:6px;
+  background:rgba(255,255,255,.07); overflow:hidden; position:relative;
+}
+#tlHeatBar i{
+  position:absolute; left:0; top:0; bottom:0; width:0%;
+  background:linear-gradient(90deg,#43d9c8,#ffd166 55%,#ff5b5b);
+  transition:width .35s ease;
+}
+#tlClose{
+  margin-top:16px; width:100%; padding:11px; border-radius:9px; cursor:pointer;
+  background:rgba(120,240,230,.10); border:1px solid rgba(120,240,230,.3);
+  color:#bff8f2; font-size:13px; letter-spacing:2px; font-family:inherit;
+}
+#tlClose:hover{ background:rgba(120,240,230,.18); }
+@media (max-width:820px){
+  #tlCard{ padding:16px 14px 14px; }
+  #tlRail{ margin:20px 4px 14px; height:60px; }
+  #tlRail .tk{ width:40px; }
+  #tlRail .tk .lb{ font-size:10px; }
+}
+
 /* ---------- 时隙怀表 ---------- */
 #watch{
   position:fixed; right:26px; bottom:96px; z-index:60;
@@ -467,6 +547,21 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 </div>
 <div id="inventory"></div>
 
+<!-- 时间轴选择器：挑任意一分钟 -->
+<div id="tlPanel">
+  <div id="tlCard">
+    <h3 id="tlTitle">时隙 · 时间轴</h3>
+    <div class="sub" id="tlSub">挑任意一刻跳过去。跳得越远，时序局越快找到你。</div>
+    <div id="tlRail"><div id="tlLine"></div></div>
+    <div id="tlInfo">
+      <div>当前 <b id="tlNow">--:--</b></div>
+      <div>掩护 <b id="tlCoverN">0</b> 处</div>
+      <div id="tlHeat">时序局 · <b id="tlHeatLb">安全</b><div id="tlHeatBar"><i></i></div></div>
+    </div>
+    <button id="tlClose">收起怀表（Esc）</button>
+  </div>
+</div>
+
 <!-- 时隙怀表：点一下就换时刻 -->
 <div id="watch" title="时隙怀表（V）">
   <svg viewBox="0 0 88 88">
@@ -619,11 +714,19 @@ function litCol(S, ln, x){
 }
 
 /* ---------------- 关卡 ---------------- */
+/* 把 [a,b] 切成整分钟刻度，每 step 分钟一个，末尾补上 b 本身 */
+function TIMELINE(a,b,step){
+  step=step||3;
+  var out=[a];
+  for(var m=a+step;m<b;m+=step) out.push(m);
+  if(out[out.length-1]!==b) out.push(b);
+  return out;
+}
 var LEVELS = [
 /* ===== 1 ===== */
 {
   id:1, name:'七十三分钟', place:'观澜大厦 · 17 层档案室',
-  start:20*MIN+20, end:21*MIN+30, lay:1, spawn:[5,1],
+  tl:TIMELINE(20*MIN+20,21*MIN+30,3), start:20*MIN+20, end:21*MIN+30, lay:1, spawn:[5,1],
   map:[
     '########M##########',
     '#..............d..#',
@@ -679,7 +782,7 @@ var LEVELS = [
 /* ===== 2 ===== */
 {
   id:2, name:'水位', place:'观澜大厦 · 地下二层泵房',
-  start:20*MIN+33, end:21*MIN+30, lay:0, spawn:[6,1],
+  tl:TIMELINE(20*MIN+33,21*MIN+30,3), start:20*MIN+33, end:21*MIN+30, lay:0, spawn:[6,1],
   map:[
     '##M####M###########',
     '#..................',
@@ -730,7 +833,7 @@ var LEVELS = [
 /* ===== 3 ===== */
 {
   id:3, name:'门禁', place:'观澜大厦 · 17 层走廊',
-  start:20*MIN+48, end:21*MIN+24, lay:1, spawn:[8,1],
+  tl:TIMELINE(20*MIN+48,21*MIN+24,3), start:20*MIN+48, end:21*MIN+24, lay:1, spawn:[8,1],
   map:[
     '#####M#############',
     '#..................',
@@ -774,7 +877,7 @@ var LEVELS = [
 /* ===== 4 ===== */
 {
   id:4, name:'错位', place:'观澜大厦 · 17 层配电间',
-  start:20*MIN+56, end:21*MIN+12, lay:0, spawn:[8,1],
+  tl:TIMELINE(20*MIN+56,21*MIN+12,3), start:20*MIN+56, end:21*MIN+12, lay:0, spawn:[8,1],
   map:[
     '######M############',
     '#..................',
@@ -819,7 +922,7 @@ var LEVELS = [
 /* ===== 5 ===== */
 {
   id:5, name:'她说', place:'观澜大厦 · 17 层档案室（第二次）',
-  start:21*MIN+3, end:21*MIN+18, lay:1, spawn:[10,1],
+  tl:TIMELINE(21*MIN+3,21*MIN+18,3), start:21*MIN+3, end:21*MIN+18, lay:1, spawn:[10,1],
   map:[
     '########M##########',
     '#..............d..#',
@@ -871,7 +974,7 @@ var LEVELS = [
 /* ===== 6 ===== */
 {
   id:6, name:'终局', place:'观澜大厦 · 17 层档案室（第 N 次）',
-  start:21*MIN+20, end:21*MIN+30, lay:0, spawn:[9,1],
+  tl:TIMELINE(21*MIN+20,21*MIN+30,3), start:21*MIN+20, end:21*MIN+30, lay:0, spawn:[9,1],
   map:[
     '########M##########',
     '#..............d..#',
@@ -986,7 +1089,7 @@ function derivePast(S){
 function tick(S,dt){
   S.t+=dt;
   S.gates=S.gates.filter(function(g){ return (S.t-g.t0)<=g.dur; });
-  if(S.t>=S.def.end){ S.t=S.def.end; S.mode='over'; }
+  if(S.t>S.def.end){ S.t=S.def.end; S.mode='over'; }   /* 越过才算超时，等于不算 */
 }
 
 var api={
@@ -1000,12 +1103,215 @@ return api;
 if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 </script>
 <script>
+/* ==== inlined: src_timeline.js ==== */
+/* =========================================================================
+   timeline.js —— 多时刻时间轴核心
+   把「present/past 两层」升级为「一条由若干整分钟刻度组成的时间轴」。
+   每个关卡定义 tl: [20:20, 20:26, 20:33, ...]（分钟刻度，升序）
+   任意一刻都可以直接跳过去；不是相邻的两层，而是同一条河上的任意一处。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  var MIN = 60;
+
+  /* 由关卡定义推出它的时间轴刻度（分钟数组，绝对分钟） */
+  function ticksOf(def) {
+    if (def.tl && def.tl.length) return def.tl.slice();
+    // 兼容旧关卡：只有 start/end，退化成两刻
+    var out = [];
+    if (typeof def.start === 'number') out.push(def.start);
+    if (typeof def.end === 'number' && def.end !== def.start) out.push(def.end);
+    return out.length ? out : [0];
+  }
+
+  function hm(m) {
+    var h = Math.floor(m / MIN), mm = Math.round(m % MIN);
+    return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+
+  /* 距离某个刻度的位置：返回索引与是否正好落在刻度上 */
+  function locate(ticks, t) {
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < ticks.length; i++) {
+      var d = Math.abs(ticks[i] - t);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return { i: best, exact: bd < 0.5, dist: bd };
+  }
+
+  /* 刻度之间的「时间流速」：越晚的刻度流得越快还是越慢，用差值决定 */
+  function gapBefore(ticks, i) {
+    if (i <= 0) return 0;
+    return ticks[i] - ticks[i - 1];
+  }
+
+  /* 时序局的追捕：每关给一个 baseHeat，随时间推进和被察觉而上升 */
+  function heatTick(S, dt) {
+    if (!S.heat) return;
+    var h = S.heat;
+    if (h.frozen) return;
+    // 玩家停在同一刻：热度缓慢涨；一直在跳：涨得更快（暴露行踪）
+    h.v += dt * h.rate * (h.jumpy > 0 ? 1.9 : 1.0);
+    if (h.jumpy > 0) h.jumpy -= dt;
+    if (h.v > 100) h.v = 100;
+  }
+
+  /* 起跳能不能成：某些刻度之间被「封死」了 */
+  function canJump(S, toIdx) {
+    var d = S.def;
+    var blocked = d.jumpBlock || [];
+    for (var i = 0; i < blocked.length; i++) {
+      var b = blocked[i];
+      if (b[0] === S.ti && b[1] === toIdx) return { ok: false, why: b[2] || '这一跳被锁住了。' };
+    }
+    if (S.heat && S.heat.v >= 100) return { ok: false, why: '你已经被锁定了，跳不动。' };
+    return { ok: true };
+  }
+
+  root.TL = {
+    MIN: MIN,
+    hm: hm,
+    ticksOf: ticksOf,
+    locate: locate,
+    gapBefore: gapBefore,
+    heatTick: heatTick,
+    canJump: canJump
+  };
+})(window);
+
+</script>
+<script>
+/* ==== inlined: src_story.js ==== */
+/* =========================================================================
+   story.js —— 前置剧情 / 反派组织「时序局」/ 追捕系统
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  /* ------------------ 序章剧本 ------------------ */
+  /* 玩家从「怎么拿到怀表」开始，一路被卷入。 */
+  var PROLOGUE = [
+    { scene: '一九九七年，夏。市立档案馆地下三层。', bg: 'archive' },
+    { who: '', text: '灯管在头顶一闪一闪。你十七岁，替父亲来还一摞没还完的借阅卡。' },
+    { who: '你', text: '（爸说过，地下三层别去。可电梯自己停在了这一层。）' },
+    { who: '', text: '走廊尽头有一扇没编号的门。门缝里漏出光，不是电灯的那种光。' },
+    { who: '??', text: '……又来一个。' },
+    { who: '', text: '门后是间很小的屋子。一个老人坐在转椅上，膝盖上摊着一只铜壳怀表。' },
+    { who: '老人', text: '你来得比我想的早三年。不过没关系，早来也是来。' },
+    { who: '你', text: '你是谁？这表……在走反的。' },
+    { who: '老人', text: '它不走反。是这间屋子在倒着长。' },
+    { who: '老人', text: '有人管我们叫「回溯派」。我们只想看看事情本来是什么样。' },
+    { who: '老人', text: '也有人不这么想。他们叫「时序局」——专门负责把看回去的人删掉。' },
+    { who: '你', text: '删掉？' },
+    { who: '老人', text: '从每一条时间线里删干净。像从没出生。' },
+    { who: '', text: '走廊那头传来金属摩擦声。老人的手抖了一下。' },
+    { who: '老人', text: '他们来了。' },
+    { who: '老人', text: '表给你。记住三件事：' },
+    { who: '老人', text: '一，表能拨到这条时间线上的任何一分钟，但不是无代价的。' },
+    { who: '老人', text: '二，你每跳一次，他们就知道你在附近。跳得越勤，锁得越快。' },
+    { who: '老人', text: '三，别在一刻里站太久。站着不动的人最好找。' },
+    { who: '你', text: '等等——你怎么办？' },
+    { who: '老人', text: '我早就是旧账了。走你的。' },
+    { who: '', text: '他把表按进你手心。铜是温的，像刚被人攥了很久。' },
+    { who: '', text: '门被撞开的一瞬，你听见表盖「咔」地合上——' },
+    { who: '', text: '世界在你眼前翻了一页。' },
+    { scene: '二十三年后。观澜大厦，案发现场。', bg: 'scene' },
+    { who: '', text: '你已经四十岁，怀表还在口袋最里面。这些年你学会了：只在没人看的时候用它。' },
+    { who: '', text: '可今天不一样。今晚这个死者，当年也在那间地下室里。' },
+    { who: '你', text: '（老人没说全。他没说这表会记住用过它的人。）' },
+    { who: '时序局 · 广播', text: '编号 R-07，档案调阅许可已撤销。听见请停在原地等待回收。' },
+    { who: '你', text: '（听见了。所以我更得快点。）' }
+  ];
+
+  /* ------------------ 反派组织 ------------------ */
+  var ORGANIZATION = {
+    name: '时序局',
+    full: '历史连续性管理局',
+    motto: '一段历史，只能有一种写法。',
+    desc: '官方名目是「历史连续性管理局」，挂在内务系统的某个不起眼的部门下面。' +
+          '他们的工作是确保过去只发生过一次——凡是回头看过的人，都要从所有时间线上被删干净。',
+    ranks: [
+      { k: 'agent', name: '清道员', desc: '基层执行者。带着一只能嗅到时间扰动的怀表。' },
+      { k: 'lead', name: '组长', desc: '负责一个片区。会封锁整条街区的时刻。' },
+      { k: 'chief', name: '裁缝', desc: '只在传说里。据说他能把一条时间线整个剪掉。' }
+    ],
+    /* 追捕台词：按热度分档随机播 */
+    lines: {
+      low: [
+        '时序局 · 广播：检测到轻微时间扰动。附近人员请注意避让。',
+        '时序局 · 广播：有人在看旧账。请回到自己的时刻。',
+        '时序局 · 广播：例行巡查中。请保持原位。'
+      ],
+      mid: [
+        '时序局 · 清道员：找到你了。别动。',
+        '时序局 · 广播：扰动源已锁定在一个街区内。正在收拢。',
+        '时序局 · 清道员：你这只表跑得挺勤的。'
+      ],
+      high: [
+        '时序局 · 清道员：最后通牒。停下来，我们可以让你少痛一点。',
+        '时序局 · 广播：全时段封锁启动。任何跳转都将被记录。',
+        '时序局 · 裁缝：我看见你了。'
+      ]
+    }
+  };
+
+  /* ------------------ 追捕机制 ------------------ */
+  var HUNT = {
+    /* 热度：0-100。满 100 就被抓。 */
+    heat: {
+      calm: 33,     // < 33 安全
+      alert: 66,    // 33-66 警戒
+      danger: 100   // >= 66 危险
+    },
+    /* 每次跳转涨多少（越远跳得越多） */
+    jumpCost: function (gapMin) {
+      return 9 + Math.min(16, Math.abs(gapMin) * 0.6);
+    },
+    /* 站着不动每分钟涨多少 */
+    idleRate: 0.55,
+    /* 跳到一个「有掩护」的刻度，热度会掉 */
+    coverRelief: 34,
+    /* 被抓后怎么处理 */
+    caughtText: '时序局 · 清道员：收工了。'
+  };
+
+  function heatStage(v) {
+    if (v >= HUNT.heat.alert) return 'danger';
+    if (v >= HUNT.heat.calm) return 'alert';
+    return 'calm';
+  }
+
+  function heatLabel(v) {
+    var s = heatStage(v);
+    return s === 'danger' ? '锁定中' : (s === 'alert' ? '被察觉' : '安全');
+  }
+
+  function pickLine(stage, seed) {
+    var arr = ORGANIZATION.lines[stage] || ORGANIZATION.lines.low;
+    var i = Math.abs(Math.floor(seed * 1000)) % arr.length;
+    return arr[i];
+  }
+
+  root.STORY = {
+    PROLOGUE: PROLOGUE,
+    ORG: ORGANIZATION,
+    HUNT: HUNT,
+    heatStage: heatStage,
+    heatLabel: heatLabel,
+    pickLine: pickLine
+  };
+})(window);
+
+</script>
+<script>
 /* =====================================================================
    第二段：剧情 & 游戏流程（依赖 DOM）
    ===================================================================== */
 var GAME = (function(){
 'use strict';
 var E=ECHO, W=E.W, H=E.H, hm=E.hm, DIRV=E.DIRV;
+var TL=window.TL, STORY=window.STORY;
 var $=function(id){ return document.getElementById(id); };
 
 /* ------------------ 存档 ------------------ */
@@ -1074,10 +1380,52 @@ function newRun(li){
   G.seenBlood=G.seenBlood||{present:false,past:false};
   G.seenCrates={present:false,past:false};
   G.log=[];
+
+  // —— 时间轴初始化 ——
+  G.ticks = TL.ticksOf(G.def);
+  var loc = TL.locate(G.ticks, G.def.start);
+  G.ti = loc.i;
+  G.t = G.ticks[G.ti];
+  // 基准刻：这一关「现在」对应的时刻。
+  // 关键：要让时间轴两端都可用（过去/现在），所以基准刻放在中间偏前，
+  // 而不是第 0 刻，否则整条轴全是「现在」，过去层永远进不去。
+  var midIdx = Math.max(1, Math.floor((G.ticks.length - 1) * 0.55));
+  G.baseIdx = Math.min(G.ticks.length - 1, midIdx);
+  // 起始时刻也挪到基准刻，玩家从「现在」开始
+  G.ti = G.baseIdx;
+  G.t = G.ticks[G.ti];
+
+  // 掩护刻：没手写就自动挑几个——基准刻 + 均匀分布的中间刻度。
+  // 站在/跳到这些时刻，时序局的读数会被杂波糊住，热度回落。
+  if(!G.def.cover){
+    var cv=[];
+    var N=G.ticks.length;
+    // 整条轴均匀撒 3 个掩护点（刻度少于 6 个就撒 2 个），
+    // 避开第 0 刻和基准刻本身，免得一开局就能洗白。
+    var want = N>=8 ? 3 : (N>=4 ? 2 : 0);
+    for(var k=1;k<=want;k++){
+      var idx = Math.round(N * k / (want+1));
+      if(idx>0 && idx<N-1 && idx!==G.baseIdx) cv.push(idx);
+    }
+    G.def.cover=cv;
+  }
+
+  // —— 时序局追捕 ——
+  var hd = G.def.hunt || {};
+  G.heat = {
+    v: (typeof hd.base==='number'? hd.base : 8),
+    rate: (typeof hd.rate==='number'? hd.rate : (STORY.HUNT.idleRate/60)),
+    jumpy: 0,
+    frozen: false,
+    caught: false,
+    grace: (typeof hd.grace==='number'? hd.grace : 20)
+  };
+
   mode='playing';
   closeAll();
   $('hud').classList.add('show');
-  showHint('先看清楚：按 Z 调查。你的门只亮在'+(G.def.lay===1?'双数':'单数')+'格上。',4200);
+  syncWatch();
+  showHint('按 <b>V</b> 拨怀表，挑任意一刻跳过去。别在同一下待太久。',4600);
 }
 
 /* ------------------ 绘制 ------------------ */
@@ -1106,6 +1454,7 @@ function draw(){
   tutTick();
   syncTouch();
   syncWatch();
+  huntTick();
   requestAnimationFrame(draw);
 }
 
@@ -1349,7 +1698,12 @@ function hud(){
   cl.className='mono'+(G.cur==='past'?' night':'')+((def.end-G.t)<5?' urgent':'');
   var left=def.end-G.t;
   $('clockSub').textContent = left>0 ? '距离证据湮灭 '+Math.ceil(left)+' 分' : '证据已湮灭';
-  $('mind').textContent = G.cur==='past' ? '记忆层 · 你不在场' : '';
+  if(G.ticks){
+    var _t=G.ticks[curTickIdx()]||G.t;
+    cl.textContent=TL.hm(_t);
+    $('clockSub').textContent = '时序局 · '+STORY.heatLabel((G.heat&&G.heat.v)||0);
+    $('mind').textContent = (curTickIdx()<G.baseIdx) ? '回溯中 · 这一刻你不在场' : '';
+  }
   syncWatch();
   // 背包
   var inv='';
@@ -1362,7 +1716,16 @@ function hud(){
 }
 
 /* ------------------ 交互 ------------------ */
-function stepTime(m){ G.steps++; anim+=0; E.tick(G,m); if(G.mode==='over'){ timeUp(); } }
+function stepTime(m){
+  G.steps++; anim+=0;
+  // 时间轴模式：不让推进把当前时刻顶过 end，否则拨到末尾会立刻判超时
+  if(G.ticks){
+    var lim=G.def.end-0.05;
+    if(G.t+m>lim){ m=Math.max(0, lim-G.t); }
+  }
+  E.tick(G,m);
+  if(G.mode==='over'){ timeUp(); }
+}
 
 function move(dir){
   if(mode!=='playing'||!G) return;
@@ -1382,41 +1745,86 @@ function move(dir){
   hud();
   tutTick();
 }
-function enterOther(byForce, via){
+/* =========================================================
+   时间轴：跳到任意一分钟刻度
+   G.ti   当前刻度索引
+   G.ticks 本关的全部刻度（分钟）
+   ========================================================= */
+function ticks(){ return (G && G.ticks) || []; }
+
+/* 当前处在哪一刻（索引） */
+function curTickIdx(){
+  if(!G) return 0;
+  if(typeof G.ti === 'number') return G.ti;
+  var r=TL.locate(ticks(), G.t);
+  return r.i;
+}
+
+/* 跳到第 idx 刻。via: 'watch' | 'door' | 'force' */
+function jumpTo(idx, via){
   if(mode!=='playing'||!G) return;
-  var from=G.cur, to=E.OTHER(from);
-  transit={from:from,to:to,start:now()};
-  flashA=0.6;
-  G.cur=to;
-  // 换层时站在原地——怀表是「就地跳时刻」，不该把人挪走
-  if(!G.pos[to]) G.pos[to]=G.pos[from].slice();
-  if(E.blocked(G,to,G.pos[to][0],G.pos[to][1])){
-    // 同一格在这一层是墙，才退到出生点
-    G.pos[to]=G.def.spawn.slice();
-    showHint('这一格在那边是实心的，你被挤回了入口。',2400);
+  var T=ticks();
+  if(idx<0||idx>=T.length) return;
+  if(idx===curTickIdx() && via!=='door'){
+    toast('你已经在 '+TL.hm(T[idx])+' 了。');
+    return;
   }
-  if(via==='door') E.spawnGate(G);
-  stepTime(0.5);
-  var msg=to==='past'
-    ? '过去。这里的东西，全凭你在「现在」看清楚过什么。'
-    : '现在。你能亲手改变这一层。';
-  showHint(msg,2600);
+  // 能不能跳
+  G.ti=curTickIdx();
+  var chk=TL.canJump(G, idx);
+  if(!chk.ok){ toast(chk.why); return; }
+
+  var fromT = T[curTickIdx()], toT = T[idx];
+  var gap = toT - fromT;
+
+  // 追捕：跳得越远，暴露越多
+  if(G.heat && via!=='force'){
+    G.heat.v = Math.min(100, G.heat.v + STORY.HUNT.jumpCost(gap));
+    G.heat.jumpy = 5.0;
+    // 跳到「有掩护」的刻度会降热度
+    var cover = (G.def.cover||[]);
+    for(var i=0;i<cover.length;i++){
+      if(cover[i]===idx){ G.heat.v = Math.max(0, G.heat.v - STORY.HUNT.coverRelief); }
+    }
+  }
+
+  transit={from:fromT,to:toT,start:now()};
+  flashA=0.6;
+  G.ti=idx;
+  // 不让当前时刻顶到 end，避免刚拨过去就判超时（留 0.05 的余量）
+  G.t = Math.min(toT, G.def.end - 0.05);
+  G.mode = 'run';
+  // 层映射：基准刻（本关 present 对应的那一刻）及之后算「现在」，之前算「过去」
+  var base = (typeof G.baseIdx==='number')? G.baseIdx : 0;
+  G.cur = (idx < base) ? 'past' : 'present';
+  // 就地跳：位置保留（同一张地图，不会卡墙）
+  var p=G.pos[G.cur];
+  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); }
+
+  E.spawnGate(G);
+  stepTime(0.4);
+  showHint('拨到 '+TL.hm(toT)+'。',2200);
+  if(G.heat && G.heat.v>=STORY.HUNT.heat.alert){
+    setTimeout(function(){ toast(STORY.pickLine(STORY.heatStage(G.heat.v), toT)); }, 900);
+  }
   enterOtherDone();
   hud();
   syncWatch();
   tutTick();
 }
 
-/* 怀表：随便站在哪，按一下就在两个时刻之间跳 */
+/* 旧接口保留：门 / 遗迹等仍可调用 */
+function enterOther(byForce, via){
+  if(!G) return;
+  var T=ticks();
+  jumpTo(curTickIdx()===0 ? 1 : 0, via||'force');
+}
+
+/* 怀表：拨到任意一刻（打开时间轴选择器） */
 function pocketSwitch(){
   if(mode!=='playing'||!G){ return; }
   if(G.watchBroken){ toast('表还在走，可它的针拨不动。'); return; }
-  enterOther(true,'watch');
-  if(G.cur==='past'){
-    toast('滴答——你踩进了'+ (G.def.end? '另一段时间' : '过去') +'。');
-  } else {
-    toast('滴答——回来了，回到「现在」。');
-  }
+  openTimeline();
 }
 
 function interact(){
@@ -1531,6 +1939,16 @@ function askDialog(lines, cb){
 function nextDialog(){
   if(!DQ.length){ closeDialog(); return; }
   var l=DQ.shift();
+  // 幕标题：单独一种样式，居中大字
+  if(l.scene){
+    $('dialogWho').querySelector('.n').textContent='';
+    $('dialogTime').textContent='';
+    $('dialogText').innerHTML='<span style="display:block;text-align:center;font-size:19px;'+
+      'letter-spacing:5px;color:#7ff0e6;padding:26px 0;font-style:normal">'+l.scene+'</span>';
+    $('dialogL').className='layer show';
+    $('dialogNext').style.visibility='visible';
+    return;
+  }
   $('dialogWho').querySelector('.n').textContent=l.who||'';
   $('dialogTime').textContent=l.who?'':'';
   $('dialogText').innerHTML=l.text;
@@ -1848,6 +2266,118 @@ function doKey(k){
   else if(k==='rewind') rewind();
 }
 
+/* ---------------- 序章 ---------------- */
+function playPrologue(cb){
+  var lines=STORY.PROLOGUE.slice();
+  mode='dialog';
+  $('hud').classList.remove('show');
+  askDialog(lines, function(){
+    mode='title';
+    $('titleL').classList.add('show');
+    closeAll();
+    if(cb) cb();
+  });
+}
+
+/* ---------------- 追捕：时序局 ---------------- */
+var _heatToastAt = 0;
+function huntTick(){
+  if(!G || !G.heat) return;
+  if(mode!=='playing') return;
+  var h=G.heat;
+  // 热度随真实时间缓慢上涨
+  h.v = Math.min(100, h.v + h.rate * 0.016 * (h.jumpy>0?1.7:1));
+  if(h.jumpy>0) h.jumpy -= 0.016;
+
+  // 到警戒线报一次
+  var stage=STORY.heatStage(h.v);
+  var tn=now();
+  if(stage!=='calm' && tn-_heatToastAt>9000){
+    _heatToastAt=tn;
+    toast(STORY.pickLine(stage, h.v/100));
+  }
+
+  // 满格：被抓
+  if(h.v>=99.5 && !h.caught){
+    h.caught=true;
+    onCaught();
+  }
+}
+
+function onCaught(){
+  if(!G) return;
+  mode='dialog';
+  askDialog([
+    {who:'时序局 · 清道员', text:STORY.HUNT.caughtText},
+    {who:'', text:'你被从这一刻里拎了出来。怀表停了三秒，然后重新开始走。'},
+    {who:'你', text:'（还有机会。热度已经清零了。）'}
+  ], function(){
+    if(G && G.heat){
+      G.heat.v = 12; G.heat.caught=false; G.heat.jumpy=0;
+    }
+    mode='playing';
+  });
+}
+
+/* ---------------- 时间轴选择器 ---------------- */
+var tlOpen=false;
+
+function openTimeline(){
+  if(!G) return;
+  tlOpen=true;
+  mode='timeline';
+  renderTimeline();
+  $('tlPanel').classList.add('show');
+}
+function closeTimeline(){
+  tlOpen=false;
+  $('tlPanel').classList.remove('show');
+  if(mode==='timeline') mode='playing';
+}
+function renderTimeline(){
+  if(!G) return;
+  var T=ticks(), cur=curTickIdx(), def=G.def;
+  var cover=def.cover||[];
+  $('tlTitle').textContent='时隙 · '+def.name;
+  $('tlSub').textContent='挑任意一刻跳过去。跳得越远，时序局越快找到你。';
+  $('tlNow').textContent=TL.hm(T[cur]);
+  $('tlCoverN').textContent=cover.filter(function(c){return c!==cur;}).length;
+
+  var hv=(G.heat&&G.heat.v)||0;
+  var stage=STORY.heatStage(hv);
+  $('tlHeatLb').textContent=STORY.heatLabel(hv);
+  $('tlHeatLb').style.color = stage==='danger'?'#ff7a7a':(stage==='alert'?'#ffd166':'#7ff0e6');
+  $('tlHeatBar').firstElementChild.style.width=hv+'%';
+
+  // 画刻度
+  var rail=$('tlRail');
+  var old=rail.querySelectorAll('.tk');
+  for(var i=0;i<old.length;i++) old[i].parentNode.removeChild(old[i]);
+
+  var n=T.length;
+  for(var i=0;i<n;i++){
+    var tk=document.createElement('div');
+    tk.className='tk';
+    if(i===cur) tk.classList.add('now');
+    if(cover.indexOf(i)>=0) tk.classList.add('cover');
+    var chk=TL.canJump(G,i);
+    if(!chk.ok && i!==cur) tk.classList.add('lock');
+    tk.style.left = (n===1?50:(i/(n-1)*100))+'%';
+    tk.innerHTML='<div class="dot"></div><div class="lb">'+TL.hm(T[i])+'</div>';
+    tk.title = (cover.indexOf(i)>=0?'有掩护 · ':'') + TL.hm(T[i]);
+    (function(idx){
+      tk.addEventListener('click', function(){
+        var c=TL.canJump(G,idx);
+        if(!c.ok){ toast(c.why); return; }
+        if(idx===curTickIdx()){ toast('你已经在这一刻了。'); return; }
+        closeTimeline();
+        jumpTo(idx,'watch');
+      });
+    })(i);
+    rail.appendChild(tk);
+  }
+}
+
 /* ---------------- 时隙怀表 ---------------- */
 var _watchIn = false;
 function syncWatch(){
@@ -1920,7 +2450,9 @@ var TUT = {
   name: '学会看',
   place: '观澜大厦 · 未启用的会议室',
   lay: 1,
+  tl: [1220, 1290],
   start: 1220, end: 1290,
+  baseIdxOverride: 1,
   spawn: [9, 6],
   map: [
     '###################',
@@ -2004,6 +2536,20 @@ function createTutState(){
   S.seenCrates={present:false,past:false};
   S.cabinetDone=false;
   S.log=[];
+
+  // —— 教程也要有时间轴，否则怀表打不开 ——
+  S.ticks = TL.ticksOf(TUT);
+  S.baseIdx = (typeof TUT.baseIdxOverride === 'number') ? TUT.baseIdxOverride
+             : TL.locate(S.ticks, TUT.start).i;
+  // 教程从「现在」（基准刻）开始
+  S.ti = S.baseIdx;
+  S.t = S.ticks[S.ti];
+  // 教程不判超时：end 拉到很远，专心学操作
+  S.def = Object.create(TUT);
+  S.def.end = 1e9;
+
+  // —— 教程不追捕：热度封死，专心学操作 ——
+  S.heat = { v:0, rate:0, jumpy:0, frozen:true, caught:false, grace:99 };
   return S;
 }
 
@@ -2082,6 +2628,7 @@ function tutEnd(silent){
 
 window.addEventListener('keydown', function(e){
   if(e.key==='Escape'){
+    if(mode==='timeline'){ closeTimeline(); return; }
     if(mode==='playing'){ mode='paused'; $('menuL').classList.add('show'); }
     else if(mode==='paused'){ mode='playing'; $('menuL').classList.remove('show'); }
     return;
@@ -2125,9 +2672,19 @@ function timeUp(){
 
 /* ------------------ 按钮绑定 ------------------ */
 function bind(id, fn){ var el=$(id); if(el) el.onclick=fn; }
-bind('btnNew', function(){ closeAll(); save.unlocked=Math.max(1,save.unlocked); startLevel(0); });
+bind('btnNew', function(){
+  closeAll();
+  save.unlocked=Math.max(1,save.unlocked);
+  if(save.prologueSeen){ startLevel(0); return; }
+  save.prologueSeen=true; persist();
+  playPrologue(function(){ startLevel(0); });
+});
 bind('btnTut', function(){ tutStart(); });
-bind('watch', function(){ if(mode==='playing'){ watchPulse(); pocketSwitch(); } });
+bind('watch', function(){
+  if(mode==='timeline'){ closeTimeline(); return; }
+  if(mode==='playing'){ watchPulse(); pocketSwitch(); }
+});
+bind('tlClose', function(){ closeTimeline(); });
 bind('tutSkip', function(){ tutEnd(false); });
 bind('btnCont', function(){ closeAll(); startLevel(Math.min(save.unlocked-1, E.LEVELS.length-1)); });
 bind('btnCases', openLevels);
