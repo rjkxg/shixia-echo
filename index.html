@@ -1160,10 +1160,19 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   /* 起跳能不能成：某些刻度之间被「封死」了 */
   function canJump(S, toIdx) {
     var d = S.def;
-    var blocked = d.jumpBlock || [];
-    for (var i = 0; i < blocked.length; i++) {
-      var b = blocked[i];
-      if (b[0] === S.ti && b[1] === toIdx) return { ok: false, why: b[2] || '这一跳被锁住了。' };
+    var blk = d.jumpBlock;
+    if (blk) {
+      // 新格式：{ at:[被封的目标时刻...], why:'…' } —— 从哪里都跳不进去
+      if (blk.at && blk.at.indexOf(toIdx) >= 0) {
+        return { ok: false, why: blk.why || '那一段被收走了，你拨不回去。' };
+      }
+      // 旧格式兼容：[from,to,why]
+      if (Array.isArray(blk)) {
+        for (var i = 0; i < blk.length; i++) {
+          var b = blk[i];
+          if (b[0] === S.ti && b[1] === toIdx) return { ok: false, why: b[2] || '这一跳被锁住了。' };
+        }
+      }
     }
     if (S.heat && S.heat.v >= 100) return { ok: false, why: '你已经被锁定了，跳不动。' };
     return { ok: true };
@@ -1523,6 +1532,108 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
 </script>
 <script>
+/* ==== inlined: src_deduction.js ==== */
+/* =========================================================================
+   deduction.js —— 线索拼图：集齐才解锁「真相」
+   一条线索不值得什么；三条对上了，案子才松口。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  /* 每条「拼图」需要哪几件线索，凑齐后解锁一段真相 */
+  var PUZZLES = {
+    /* 第 1 关：那扇门到底给谁开 */
+    0: [
+      { id: 'D1', need: ['M1-a', 'M1-b', 'M1-c'], name: '第一次进屋子的人',
+        title: '案卷 · 破题',
+        body: '拖痕、反字、烟灰。三个时刻拼起来是一条完整的线：<br>' +
+              '有人在你之前进来，蹲了很久，然后在墙上写了字，' +
+              '又亲手把字刷掉——<b>他要的不是藏，是留一个只有回头的人才看得见的记号</b>。' }
+    ],
+    /* 第 2 关 */
+    1: [
+      { id: 'D2', need: ['M2-a', 'M2-b'], name: '走出去的人',
+        title: '案卷 · 离开的方向',
+        body: '湿脚印是往外走的，镜子上的手印比你的小一圈。<br>' +
+              '两个人，两个方向。<b>一个走了，一个留下了。</b>' }
+    ],
+    /* 第 3 关 */
+    2: [
+      { id: 'D3', need: ['M3-a', 'M3-b'], name: '被撬开的地板',
+        title: '案卷 · 地板下面',
+        body: '地板被换过，鞋印只有半个。<br>' +
+              '撬的人很紧张——<b>他不是在藏东西，是在确认东西还在。</b>' }
+    ],
+    /* 第 4 关 */
+    3: [
+      { id: 'D4', need: ['M4-a', 'M4-b'], name: '少掉的那一件',
+        title: '案卷 · 早于一切',
+        body: '桌上本该有三样，钟停在 20:58 而没人提过。<br>' +
+              '<b>有人在那个时刻做了决定，而所有人都选择了不记得。</b>' }
+    ],
+    /* 第 5 关 */
+    4: [
+      { id: 'D5', need: ['M5-a', 'M5-b'], name: '她最后的样子',
+        title: '案卷 · 还没发生',
+        body: '你看见她时，她还活着。档案柜还虚掩着。<br>' +
+              '<b>也就是说：你没有看见凶手——你看见的是案发前。</b>' }
+    ],
+    /* 第 6 关 */
+    5: [
+      { id: 'D6', need: ['M6-a'], name: '最初的一刻',
+        title: '案卷 · 起点',
+        body: '屋子里是空的。第一个进来的人是你。<br>' +
+              '<b>案子从你推开门的那一秒才开始。也就是说，那扇门本来就不该开。</b>' }
+    ]
+  };
+
+  /* 总真相：跨关大拼图，需要每一关的拼图都解开 */
+  var FINALE = {
+    id: 'DF',
+    need: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6'],
+    name: '全部案卷',
+    title: '—— 这就是全部了 ——',
+    body: '有人比你先到，有人比你先走，有人把钟停在 20:58，有人在墙上写了又刷掉。<br>' +
+          '你看过的每一个时刻，都只是同一个人在不同时间点上留下的手指。<br>' +
+          '<b>而那只手指，是你的。</b>'
+  };
+
+  /* 检查并解锁 */
+  function check(levelId, haveIds) {
+    var list = PUZZLES[levelId] || [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var p = list[i];
+      var ok = p.need.every(function (n) { return haveIds.indexOf(n) >= 0; });
+      out.push({ def: p, done: ok, got: ok ? p.need.length : p.need.filter(function(n){return haveIds.indexOf(n)>=0;}).length });
+    }
+    return out;
+  }
+
+  /* 进度文字：2/3 */
+  function progress(levelId, haveIds) {
+    var list = PUZZLES[levelId] || [];
+    if (!list.length) return '';
+    var p = list[0];
+    var got = p.need.filter(function (n) { return haveIds.indexOf(n) >= 0; }).length;
+    return got + '/' + p.need.length;
+  }
+
+  function finaleReady(haveSolved) {
+    return FINALE.need.every(function (n) { return haveSolved.indexOf(n) >= 0; });
+  }
+
+  root.PUZZLES = PUZZLES;
+  root.FINALE = FINALE;
+  root.DEDUCE = {
+    check: check,
+    progress: progress,
+    finaleReady: finaleReady
+  };
+})(window);
+
+</script>
+<script>
 /* =====================================================================
    第二段：剧情 & 游戏流程（依赖 DOM）
    ===================================================================== */
@@ -1531,6 +1642,7 @@ var GAME = (function(){
 var E=ECHO, W=E.W, H=E.H, hm=E.hm, DIRV=E.DIRV;
 var TL=window.TL, STORY=window.STORY;
 var MOMENTS=window.MOMENTS, BRIEF=window.BRIEF, CHASER=window.CHASER;
+var DEDUCE=window.DEDUCE, PUZZLES=window.PUZZLES, FINALE=window.FINALE;
 var $=function(id){ return document.getElementById(id); };
 
 /* ------------------ 存档 ------------------ */
@@ -1694,6 +1806,7 @@ function draw(){
   syncWatch();
   huntTick();
   chaserHunt();
+  unblockTick();
   requestAnimationFrame(draw);
 }
 
@@ -1797,6 +1910,34 @@ function drawMarks(){
 
 function drawObjects(){
   var past=G.cur==='past';
+
+  // —— 清道员：他在别的时刻，你能看见一个模糊的影子 ——
+  try{
+    if(G.chaser && G.chaser.on){
+      var cAt=G.chaser.at, cur=curTickIdx();
+      var off=cAt-cur;
+      if(off!==0){
+        // 影子贴在画面边缘，越近越实
+        var near=Math.abs(off);
+        var alpha=Math.max(0.10, 0.62-near*0.09);
+        var cx=W*CS/2 + (off>0? 1:-1)*CS*(1.6+Math.min(4,near)*0.7);
+        var cy=H*CS/2 + Math.sin(anim*1.1)*CS*0.35;
+        ctx.save();
+        var gg=ctx.createRadialGradient(cx,cy,2,cx,cy,CS*1.5);
+        gg.addColorStop(0,'rgba(30,10,20,'+alpha+')');
+        gg.addColorStop(0.55,'rgba(70,20,40,'+(alpha*0.42)+')');
+        gg.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle=gg;
+        ctx.beginPath(); ctx.ellipse(cx,cy,CS*0.62,CS*1.15,0,0,7); ctx.fill();
+        // 两点眼睛
+        ctx.fillStyle='rgba(255,120,120,'+(alpha*1.15)+')';
+        var ey=cy-CS*0.42;
+        ctx.beginPath(); ctx.arc(cx-CS*0.15,ey,CS*0.055,0,7); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx+CS*0.15,ey,CS*0.055,0,7); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }catch(e){}
 
   // —— 专属分钟物：只在它存在的那几分钟里发着微光 ——
   try{
@@ -2042,6 +2183,7 @@ function jumpTo(idx, via){
   var gap = toT - fromT;
 
   if(G.chaser) G.chaser.jumps++;
+  G.jumps = (G.jumps||0)+1;
 
   // 追捕：跳得越远，暴露越多
   if(G.heat && via!=='force'){
@@ -2547,6 +2689,34 @@ function playPrologue(cb){
   });
 }
 
+/* ---------------- 线索拼图 ---------------- */
+function deduceTick(){
+  if(!G || G.isTut) return;
+  var key='L'+G.def.id;
+  var ev=(save.evidence[key]||[]);
+  var have=ev.map(function(e){ return e.id; });
+  // 拼图数据按关卡序号 li 索引（0 起），证据本按 def.id 索引（1 起）
+  var res=DEDUCE.check(G.li, have);
+  save.puzzle=save.puzzle||{};
+  for(var i=0;i<res.length;i++){
+    var r=res[i];
+    if(!r.done) continue;
+    if(save.puzzle[r.def.id]) continue;      // 已解锁过
+    save.puzzle[r.def.id]=true; persist();
+    // 解锁演出
+    flashA=0.5;
+    setTimeout(function(def){
+      return function(){
+        askDialog([
+          {who:'', text:'<span style="letter-spacing:4px;color:#7ff0e6">'+def.title+'</span>'},
+          {who:'', text:def.body},
+          {who:'她（它）', text:'……对上了。'}
+        ]);
+      };
+    }(r.def), 320);
+  }
+}
+
 /* ---------------- 专属分钟：只在特定几分钟存在的东西 ---------------- */
 function momentsOf(){
   if(!G) return [];
@@ -2592,7 +2762,10 @@ function readMoment(m){
   flashA=0.35;
   askDialog([{who:'', text:m.text}].concat(
     m.clue ? [{who:'', text:'记下了：<b>'+m.clue.name+'</b>。'}] : []
-  ));
+  ), function(){
+    if(mode==='dialog') mode='playing';
+    deduceTick();
+  });
 }
 
 /* 这一刻是不是有专属的「额外可见」——给绘制用 */
@@ -2602,6 +2775,18 @@ function momentVisible(x,y){
 
 /* ---------------- 追捕：时序局 ---------------- */
 var _heatToastAt = 0;
+/* 封锁自动解除：再跳 6 次之后，那段路重新开放 */
+function unblockTick(){
+  if(!G || !G.def) return;
+  if(!G.def.jumpBlock) return;
+  if(typeof G.unlockAtJump!=='number') return;
+  if((G.jumps||0) >= G.unlockAtJump){
+    G.def.jumpBlock = null;
+    G.unlockAtJump = null;
+    toast('那片被封的时刻重新松开了。');
+  }
+}
+
 function chaserHunt(){
   if(!G || !G.chaser) return;
   var c=G.chaser;
@@ -2658,15 +2843,40 @@ function huntTick(){
 function onCaught(){
   if(!G) return;
   mode='dialog';
+  var T=G.ticks, n=T.length;
+  var cur=curTickIdx();
+  // 被甩到一个远处的时刻（至少隔 2 刻），不是你原本待的那一段
+  var pool=[];
+  for(var i=0;i<n;i++){ if(Math.abs(i-cur)>=2) pool.push(i); }
+  var dest = pool.length ? pool[Math.floor(Math.random()*pool.length)] : Math.floor(n/2);
+
+  // 封死「你被抓的地方」周围两刻，一时半会儿回不去
+  // 封锁只记「被封的目标时刻」：从任何地方都跳不进去，比枚举配对省得多
+  G.def.jumpBlock = {
+    at: [Math.max(0,cur-1), cur, Math.min(n-1,cur+1)],
+    why: '那一段被收走了，你拨不回去。'
+  };
+  G.unlockAtJump = (G.jumps||0) + 6;
+  G.caughtCount=(G.caughtCount||0)+1;
+
   askDialog([
     {who:'时序局 · 清道员', text:STORY.HUNT.caughtText},
-    {who:'', text:'你被从这一刻里拎了出来。怀表停了三秒，然后重新开始走。'},
-    {who:'你', text:'（还有机会。热度已经清零了。）'}
+    {who:'', text:'他抓住你手腕的那一刻，怀表自己挣了一下。'},
+    {who:'', text:'你被甩了出去——落点不是你自己选的。'},
+    {who:'', text:'怀表上显示 '+TL.hm(T[dest])+'。<b>刚才待过的那一段，你暂时回不去了。</b>'},
+    {who:'你', text:'（第 '+G.caughtCount+' 次了。他越来越准。）'}
   ], function(){
-    if(G && G.heat){
-      G.heat.v = 12; G.heat.caught=false; G.heat.jumpy=0;
-    }
     mode='playing';
+    jumpTo(dest,'force');
+    if(G && G.heat){
+      G.heat.v = 18; G.heat.caught=false; G.heat.jumpy=0;
+    }
+    if(G && G.chaser){
+      G.chaser.on = false;
+      G.chaser.jumps = 0;
+      G.chaser.t = 0;
+    }
+    hud();
   });
 }
 
