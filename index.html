@@ -1672,7 +1672,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   <h2 id="ctTitle" style="color:#ff6f6f">你被抓住了</h2>
   <div class="stat" id="ctStat"></div>
   <div class="note" id="ctNote"></div>
-  <div><span class="btn" id="btnRetryCaught">重新来这一关</span><span class="btn dim" id="btnCaughtLevels">回到关卡选择</span></div>
+  <div><span class="btn" id="btnRetryCaught">重新来这一关</span><span class="btn dim" id="btnCaughtLevels">回到关卡选择</span><span class="btn dim" id="btnCaughtMenu">回到主菜单</span></div>
 </div></div>
 
 <div class="layer center" id="levelsL"><div class="box" id="levelsBox"></div></div>
@@ -5098,7 +5098,13 @@ function openLevels(){
       startLevel(+el.dataset.i);
     };
   });
-  $('lvClose').onclick=function(){ $('levelsL').classList.remove('show'); if(!G) mode='title'; else mode='playing'; };
+  $('lvClose').onclick=function(){
+    $('levelsL').classList.remove('show');
+    if(G){ mode='playing'; return; }
+    /* 没有进行中的关卡 → 必须把主菜单真正显示出来，不能只改 mode */
+    if(typeof showMenu === 'function') showMenu();
+    else { $('titleL').classList.add('show'); mode='title'; }
+  };
 }
 function startLevel(i){
   closeAll();
@@ -6666,6 +6672,9 @@ bind('btnCaughtLevels', function(){
   closeAll(); G=null; mode='title';
   $('hud').classList.remove('show');
   openLevels();
+});
+bind('btnCaughtMenu', function(){
+  showMenu();
 });
 bind('btnNext', function(){
   closeAll();
