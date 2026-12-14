@@ -219,9 +219,14 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 #goalList .gbNum{color:#6fa8ad;margin-right:3px}
 #goalList .gbSub{display:block;font-size:10.5px;color:#6d9498;padding-left:0;margin-top:-1px}
 body.tut-on #goalBox,body.hastouch #goalBox{display:none}
-#hint{position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:72vw;text-align:center;color:#ffe7a8;
-  background:rgba(30,24,6,.92);border:1px solid #6b5320;padding:7px 16px;border-radius:3px;font-size:14px;
-  z-index:11;opacity:0;transition:.35s;pointer-events:none;letter-spacing:1px}
+/* 游戏内提示（非新手教程）：只有新手教程才用平面层。
+   这里改成半透明的纯文字浮条，不再是一块不透明的横条压在 3D 画面上。 */
+#hint{position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:72vw;text-align:center;
+  color:#ffe7a8;font-size:13.5px;
+  background:rgba(30,24,6,.42);border-left:2px solid rgba(255,231,168,.55);
+  padding:5px 14px;border-radius:2px;letter-spacing:1px;
+  z-index:11;opacity:0;transition:.35s;pointer-events:none;
+  text-shadow:0 1px 6px rgba(0,0,0,.85)}
 #hint.show{opacity:1}
 #toast{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);color:#a9f0e6;font-size:13px;z-index:12;
   opacity:0;transition:.4s;letter-spacing:2px;pointer-events:none;text-shadow:0 0 10px #000;
@@ -712,6 +717,21 @@ body.hastouch #touch.hide{display:none!important}
 /* ══════ 手机教程：气泡 + 指向箭头（z-index 压在按钮之上但 pointer-events 透明）══════ */
 #tutTip{display:none;position:fixed;inset:0;z-index:48;pointer-events:none}
 body.hastouch.tut-on #tutTip,#tutTip.show{display:block}
+/* 旋转态（html.rot）下 body 整体转了 90°，fixed 的 inset 坐标系跟着旋转，
+   直接用 inset:0 会算出一个「横过来」的矩形，把气泡和遮罩拉变形。
+   这里改成显式的宽高 + 左上角锚点，让 #tutTip 铺满旋转后的可视区。 */
+/* 旋转态（html.rot）下 body 被设成 width:100vh / height:100vw 再整体 rotate(90deg)。
+   此刻 CSS 里的 100vw 仍然是「屏幕的宽」（竖屏时的窄边），不是旋转后的可视宽。
+   → 直接用 100vh / 100vw 互换，跟 body 保持一致，铺满旋转后的画面。 */
+html.rot #tutTip{inset:auto;left:0;top:0;width:100vh;height:100vw}
+/* 气泡在旋转态下同样按可视区定位，留出内侧安全边距 */
+html.rot #tutBubble{max-width:min(340px,72vw);font-size:12px;line-height:1.55;
+  padding:10px 12px 9px}
+html.rot #tutBubble .tb-title{font-size:13px}
+html.rot #tutBubble .tb-lead{font-size:11.5px;margin-bottom:6px;padding-bottom:6px}
+html.rot #tutBubble .tb-hint{font-size:11.5px;margin-top:5px;padding-top:5px}
+html.rot #tutBubble .tb-step{font-size:9.5px;margin-bottom:4px}
+html.rot #tutArrow{width:62px;height:62px}
 #tutBubble{
   position:absolute; max-width:min(340px,74vw);
   padding:12px 15px 11px; border-radius:14px;
@@ -1255,44 +1275,55 @@ body.hastouch #tutBar.show,
 body.hastouch.tut-on #tutBar,
 body.hastouch.tut-on #tutBar.show{display:none !important}
 /* ───── 新手教程引导条 ───── */
-#tutBar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:22;
-  width:min(680px,calc(100vw - 40px));display:none;padding:0 0 18px}
+/* 桌面端：右下角悬浮的紧凑卡片，不贴底、不撑满宽度，把视野中心让给 3D 场景。
+   原先贴底宽 680px 会把画面下方整条压住，看起来像「一块平面盖在游戏上」。 */
+#tutBar{position:fixed;right:22px;bottom:22px;left:auto;transform:none;z-index:22;
+  width:min(390px,calc(100vw - 44px));display:none;padding:0}
 #tutBar.show{display:block}
-#tutCard{background:linear-gradient(180deg,rgba(8,26,30,.97),rgba(5,18,22,.98));
-  border:1px solid rgba(110,225,235,.34);border-radius:12px;
-  box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 0 1px rgba(110,225,235,.08) inset;
-  padding:16px 20px 15px;position:relative;overflow:hidden}
+#tutCard{background:linear-gradient(180deg,rgba(8,26,30,.90),rgba(5,18,22,.93));
+  border:1px solid rgba(110,225,235,.30);border-radius:12px;
+  box-shadow:0 12px 34px rgba(0,0,0,.5), 0 0 0 1px rgba(110,225,235,.06) inset;
+  padding:13px 16px 12px;position:relative;overflow:hidden;
+  backdrop-filter:blur(7px)}
 #tutCard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
   background:linear-gradient(180deg,#7ef0e2,#2f8f9e)}
-#tutHead{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-#tutStep{font:700 11px/1 Consolas,monospace;letter-spacing:2px;color:#7ef0e2;
-  border:1px solid rgba(126,240,226,.4);border-radius:3px;padding:3px 7px}
-#tutTitle{font-size:15px;letter-spacing:2px;color:#d6fbf6;font-weight:700}
-#tutBody{font-size:13.5px;line-height:1.85;color:#a9cbc7}
+#tutHead{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+#tutStep{font:700 10.5px/1 Consolas,monospace;letter-spacing:2px;color:#7ef0e2;
+  border:1px solid rgba(126,240,226,.4);border-radius:3px;padding:3px 6px}
+#tutTitle{font-size:14px;letter-spacing:1.6px;color:#d6fbf6;font-weight:700}
+#tutBody{font-size:12.5px;line-height:1.74;color:#a9cbc7}
 #tutBody kbd{font:600 11px/1 Consolas,monospace;background:rgba(126,240,226,.13);
-  border:1px solid rgba(126,240,226,.3);border-color:rgba(126,240,226,.3);
-  border-radius:3px;padding:2px 5px;color:#bff8f2;margin:0 1px}
+  border:1px solid rgba(126,240,226,.3);border-radius:3px;padding:2px 5px;color:#bff8f2;margin:0 1px}
 #tutBody b{color:#eaf8f6}
 #tutBody .tutk{color:#ffd98a}
-#tutHint{margin-top:10px;padding:8px 11px;background:rgba(126,240,226,.07);
+#tutHint{margin-top:8px;padding:7px 10px;background:rgba(126,240,226,.07);
   border-left:2px solid rgba(126,240,226,.5);border-radius:0 4px 4px 0;
-  font-size:13px;color:#bfeee8;line-height:1.6}
+  font-size:12.5px;color:#bfeee8;line-height:1.55}
 #tutHint kbd{font:600 11px/1 Consolas,monospace;background:rgba(126,240,226,.16);
   border:1px solid rgba(126,240,226,.35);border-radius:3px;padding:2px 5px;color:#eafffb}
-#tutFoot{margin-top:12px;display:flex;align-items:center;gap:10px;justify-content:flex-end}
-#tutSkip{font-size:12px;color:#6c8f8b;cursor:pointer;letter-spacing:1px;
+#tutFoot{margin-top:10px;display:flex;align-items:center;gap:10px;justify-content:flex-end}
+#tutSkip{font-size:11.5px;color:#6c8f8b;cursor:pointer;letter-spacing:1px;
   border-bottom:1px dotted rgba(108,143,139,.5);padding-bottom:1px}
 #tutSkip:hover{color:#a9cbc7}
 #tutGo{font:600 12px/1 inherit;letter-spacing:2px;color:#06171a;cursor:pointer;
   background:linear-gradient(180deg,#8ff3e6,#4fc9bd);border:0;border-radius:5px;
-  padding:9px 20px;box-shadow:0 2px 10px rgba(79,201,189,.35)}
+  padding:8px 18px;box-shadow:0 2px 10px rgba(79,201,189,.35)}
 #tutGo:hover{filter:brightness(1.08)}
 #tutGo.done{background:linear-gradient(180deg,#ffd98a,#d9a544)}
 #tutDots{display:flex;gap:5px;margin-right:auto}
-#tutDots i{width:16px;height:3px;border-radius:2px;background:rgba(126,240,226,.2);
+#tutDots i{width:14px;height:3px;border-radius:2px;background:rgba(126,240,226,.2);
   transition:.25s;display:block}
 #tutDots i.on{background:#7ef0e2;box-shadow:0 0 8px rgba(126,240,226,.7)}
 #tutDots i.ok{background:rgba(126,240,226,.55)}
+/* 旋转态（手机竖屏被整体转了 90°）：卡片同样缩小，放到会挡住最少视野的角落 */
+html.rot #tutBar{right:14px;bottom:14px;left:auto;transform:none;
+  width:min(320px,calc(100vh - 28px))}
+html.rot #tutCard{padding:10px 13px 9px}
+html.rot #tutBody{font-size:11.5px;line-height:1.6}
+html.rot #tutHint{font-size:11px;padding:5px 8px;margin-top:5px}
+html.rot #tutTitle{font-size:13px}
+html.rot #tutFoot{margin-top:7px}
+html.rot #tutGo{padding:6px 14px;font-size:11px}
 /* 触屏：教程条上移，让开按钮 */
 body.hastouch #tutBar{bottom:0;width:calc(100vw - 24px);padding-bottom:8px}
 body.hastouch #tutCard{padding:11px 14px 10px}
@@ -6327,6 +6358,23 @@ try{
 var tutOn = false, tutStep = 0, tutShown = -1;
 
 /* ───────── 手机教程：气泡 + 指向箭头 ───────── */
+/* 旋转态（html.rot）下 body 整体 rotate(90deg)。
+   于是有两套坐标：
+     · getBoundingClientRect() → 屏幕坐标（未旋转的世界）
+     · style.left/top 等 → #tutTip 内部的局部坐标（已旋转的世界）
+   不转换就混用，气泡和箭头会跑偏、撑歪。
+   rotPoint() 把屏幕坐标换算成 [0..w]×[0..h] 的局部坐标（w/h 是旋转后的可视宽高）。 */
+function tutRotOn(){ return document.documentElement.classList.contains('rot'); }
+function tutViewW(){ return tutRotOn() ? window.innerHeight : window.innerWidth; }
+function tutViewH(){ return tutRotOn() ? window.innerWidth  : window.innerHeight; }
+function tutRotPoint(x, y){
+  if(!tutRotOn()) return { x:x, y:y };
+  /* body 被 rotate(90deg) 顺时针转了 90°，原点在左上。
+     屏幕坐标 (sx, sy) 经过旋转后，落到旋转后画面的 (sy, 画面宽 - sx)。
+     「画面宽」= 旋转后可视区的宽 = window.innerHeight（不是 innerWidth！） */
+  var W = window.innerHeight;
+  return { x:y, y:W - x };
+}
 function tutTipRender(){
   var tip = $('tutTip');
   if(!tip) return;
@@ -6348,21 +6396,28 @@ function tutTipRender(){
   if(q('tb-body'))  q('tb-body').innerHTML    = st.body;
   if(q('tb-hint'))  q('tb-hint').innerHTML    = '👉 ' + st.hint;
 
-  /* 定位箭头 */
+  /* 定位箭头（两种坐标系都先换算成 #tutTip 的局部坐标） */
   var aim = st.aim;
-  var ar = arrow ? arrow.getBoundingClientRect() : null;
   var tx = -999, ty = -999, ok = false;
   if(aim && arrow){
     var el = $(aim.sel);
-    if(aim.pos === 'mid' && el){
-      var r = el.getBoundingClientRect();
-      tx = r.left + r.width/2; ty = r.top + r.height*0.58; ok = true;
-    } else if(el){
-      var r2 = el.getBoundingClientRect();
-      if(r2.width > 0){
-        tx = r2.left + r2.width/2; ty = r2.top + r2.height/2; ok = true;
-      }
+    var rr = null;
+    if(aim.pos === 'mid' && el) rr = el.getBoundingClientRect();
+    else if(el){ var r2 = el.getBoundingClientRect(); if(r2.width > 0) rr = r2; }
+    if(rr){
+      /* getBoundingClientRect 给的是屏幕坐标；旋转态下要换到局部坐标系 */
+      var cx = rr.left + rr.width/2;
+      var cy = rr.top + (aim.pos === 'mid' ? rr.height*0.58 : rr.height/2);
+      var pt = tutRotPoint(cx, cy);
+      tx = pt.x; ty = pt.y; ok = true;
     }
+  }
+  var VW = tutViewW(), VH = tutViewH();
+  /* 箭头 62~74px 的圆要整个留在可视区内，边缘留 36px 余量 */
+  if(ok){
+    var pad = 36;
+    tx = Math.max(pad, Math.min(VW - pad, tx));
+    ty = Math.max(pad, Math.min(VH - pad, ty));
   }
   if(ok){
     arrow.style.left = tx + 'px';
@@ -6374,16 +6429,21 @@ function tutTipRender(){
     document.body.classList.remove('tut-focus');
   }
   if(scrim){
-    scrim.style.setProperty('--fx', (ok? tx : window.innerWidth/2) + 'px');
-    scrim.style.setProperty('--fy', (ok? ty : window.innerHeight/2) + 'px');
+    scrim.style.setProperty('--fx', (ok? tx : VW/2) + 'px');
+    scrim.style.setProperty('--fy', (ok? ty : VH/2) + 'px');
   }
 
   /* 气泡放哪：默认在箭头上方；上方放不下就放下方 */
   if(bub){
-    var vw = window.innerWidth, vh = window.innerHeight;
+    var vw = VW, vh = VH;
     var bw = Math.min(340, vw*0.74);
     bub.style.maxWidth = bw + 'px';
-    var bh = bub.offsetHeight || 140;
+    /* 量气泡实际高度：在 #tutTip 的局部坐标系里量。
+       旋转态下气泡被转了 90°，它的屏幕 AABB width == 局部 height。 */
+    var br = bub.getBoundingClientRect();
+    var bh = tutRotOn()
+      ? (br && br.width ? br.width : 140)
+      : (br && br.height ? br.height : 140);
     var bx, by, dir;
     if(!ok){
       bx = vw/2 - bw/2; by = vh*0.30; dir = '';
