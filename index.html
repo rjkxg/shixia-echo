@@ -296,6 +296,341 @@ kbd{border:1px solid #2f6a70;border-bottom-width:2px;border-radius:3px;padding:1
 #endingL .who{color:#55e2d4;letter-spacing:2px}
 #endingL .dim{color:#6f8f90;font-size:13px}
 #endingL .big{font-size:30px;letter-spacing:14px;color:#dffaf6;text-align:center;margin:40px 0}
+
+/* ══════════════════════════════════════════════════════════════
+   手机主菜单 · 最终覆盖（放文件最后，确保赢过前面所有规则）
+   ── 旋转后 body 宽=屏高、高=屏宽，所以这里按「宽裕但矮」排
+   ══════════════════════════════════════════════════════════════ */
+html.rot #titleL #mmWrap{
+  display:block !important;
+  position:relative !important;
+  padding:0 !important;
+  overflow:hidden !important;
+}
+html.rot #titleL #mmLeft{
+  position:absolute !important;
+  left:clamp(10px,2.4vw,32px) !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  width:calc(56% - clamp(10px,2.4vw,32px)) !important;
+  max-width:none !important;
+  flex:none !important;
+  text-align:left !important;
+  min-width:0 !important;
+}
+html.rot #titleL #mmRight{
+  position:absolute !important;
+  right:clamp(10px,2.4vw,32px) !important;
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  left:auto !important;
+  margin:0 !important;
+  width:clamp(146px,31vw,236px) !important;
+  max-height:calc(100% - 10px) !important;
+  display:flex !important;
+  flex-direction:column !important;
+  gap:3px !important;
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  -webkit-overflow-scrolling:touch;
+}
+html.rot #titleL #mmFoot{ display:none !important }
+
+/* 手机上的字号/间距 */
+html.rot #mmLeft .mmsub{ font-size:8px !important; letter-spacing:.28em !important; margin-bottom:5px !important }
+html.rot #mmLeft h1{ font-size:clamp(36px,10.5vh,72px) !important; letter-spacing:.1em !important; line-height:.9 !important }
+html.rot #mmLeft h1 .sm{ font-size:8.5px !important; letter-spacing:.32em !important; margin-top:.28em !important }
+html.rot #mmLeft .mmrule{ margin:7px 0 !important; background:linear-gradient(90deg,#7ef0e2,rgba(126,240,226,0)) !important }
+html.rot #mmLeft .mmtag{ font-size:10px !important; line-height:1.65 !important; letter-spacing:.01em !important; max-width:none !important }
+html.rot #mmLeft .mmtag br:nth-of-type(2){ display:none !important }
+html.rot #mmLeft .mmstat{ margin-top:7px !important; gap:13px !important }
+html.rot #mmLeft .mmstat div{ font-size:8px !important; letter-spacing:.1em !important }
+html.rot #mmLeft .mmstat b{ font-size:13px !important; margin-top:2px !important }
+
+html.rot #mmRight .mmItem{
+  padding:4px 9px !important; gap:6px !important; border-radius:2px !important;
+  min-height:0 !important;
+}
+html.rot #mmRight .mmItem .no{ font-size:7.5px !important; min-width:1.4em !important }
+html.rot #mmRight .mmItem .lbl{ font-size:11.5px !important; letter-spacing:.05em !important; line-height:1.3 !important }
+html.rot #mmRight .mmItem .sub,
+html.rot #mmRight .mmItem .save{ font-size:7.5px !important; letter-spacing:0 !important; margin-top:0 !important; line-height:1.2 !important }
+html.rot #mmRight .mmItem .arw{ font-size:8px !important }
+html.rot #mmRight .mmItem:hover{ transform:none !important }
+
+/* 矮屏：说明行全部去掉，只留主标题 */
+@media (max-height:760px){
+  html.rot #mmRight .mmItem .sub,
+  html.rot #mmRight .mmItem .save{ display:none !important }
+  html.rot #mmRight .mmItem{ padding:5px 9px !important }
+  html.rot #mmRight .mmItem .lbl{ font-size:12px !important }
+}
+/* 极矮屏 */
+@media (max-height:520px){
+  html.rot #mmLeft h1{ font-size:clamp(30px,9vh,52px) !important }
+  html.rot #mmLeft .mmtag{ display:none !important }
+  html.rot #mmLeft .mmstat{ margin-top:5px !important }
+  html.rot #mmRight{ gap:2px !important }
+  html.rot #mmRight .mmItem{ padding:4px 8px !important }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   手机通用修复（旋转后坐标系）
+   ── 弹出层内容框不许超出 body
+   ── 触控目标 ≥ 44px
+   ══════════════════════════════════════════════════════════════ */
+html.rot .layer{ padding:0 !important }
+
+/* 所有弹窗内容框：按旋转后宽度算，左右留白，纵向可滚 */
+html.rot .layer > .box,
+html.rot #titleL > .box{
+  max-width:calc(100% - 20px) !important;
+  width:auto !important;
+  max-height:calc(100% - 16px) !important;
+  margin:0 auto !important;
+  padding:14px 16px !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch;
+}
+html.rot #helpL .box{ max-width:calc(100% - 20px) !important }
+html.rot #levelsL .box{ max-width:calc(100% - 20px) !important }
+html.rot #codexL .box{ max-width:calc(100% - 20px) !important }
+html.rot #clearL .box{ max-width:calc(100% - 20px) !important }
+
+/* 弹窗里的字号收一档，避免挤爆 */
+html.rot .layer h2{ font-size:16px !important; letter-spacing:.16em !important }
+html.rot .layer h3{ font-size:13px !important; letter-spacing:.14em !important; margin:10px 0 6px !important }
+html.rot .layer p,
+html.rot .layer li{ font-size:12px !important; line-height:1.7 !important }
+
+/* 按钮统一最小触控尺寸 */
+html.rot .btn,
+html.rot #dialogNext,
+html.rot #proNext,
+html.rot #proSkip,
+html.rot .layer .btn{
+  min-height:40px !important;
+  min-width:64px !important;
+  padding:8px 14px !important;
+  font-size:12px !important;
+}
+
+/* 序章控制条：底部横排，按钮够大 */
+html.rot #proCtl{
+  left:0 !important; right:0 !important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important;
+  padding:0 14px !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  gap:10px !important;
+}
+html.rot #proNext,
+html.rot #proSkip{
+  min-height:40px !important;
+  min-width:88px !important;
+  font-size:12px !important;
+  padding:9px 16px !important;
+  flex:0 0 auto !important;
+}
+/* 序章字幕留给控制条的位置 */
+html.rot #proSub{
+  bottom:calc(58px + env(safe-area-inset-bottom,0px)) !important;
+  max-height:calc(100% - 130px) !important;
+  overflow:hidden !important;
+  padding:0 16px !important;
+}
+html.rot #proSub .proLine{ font-size:13px !important; line-height:1.6 !important }
+
+/* 对话框 */
+html.rot #dialogL{ padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)) !important }
+html.rot #dialogL .box{
+  max-width:calc(100% - 16px) !important;
+  max-height:calc(100% - 20px) !important;
+  padding:12px 14px !important;
+}
+html.rot #dialogWho{ font-size:11px !important }
+html.rot #dialogText{ font-size:13px !important; line-height:1.65 !important }
+html.rot #dialogNext{
+  min-height:40px !important;
+  min-width:72px !important;
+  font-size:12px !important;
+}
+html.rot #dialogOpts .opt,
+html.rot #dialogL .opt{
+  min-height:40px !important;
+  font-size:12px !important;
+  padding:8px 12px !important;
+  line-height:1.5 !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   手机修正 · 第二轮
+   ══════════════════════════════════════════════════════════════ */
+
+/* #titleL 是主菜单自己的布局容器，不要套「弹窗内容框」那套 */
+html.rot #titleL{ padding:0 !important }
+html.rot #titleL #mmWrap{
+  display:block !important;
+  position:relative !important;
+  padding:0 !important;
+  max-width:none !important;
+  width:100% !important;
+  height:100% !important;
+  max-height:none !important;
+  margin:0 !important;
+  overflow:hidden !important;
+}
+
+/* 操作键区：fixed 在旋转坐标系下会跑到屏幕外。
+   改成 absolute 相对 body（body 本身已被旋转铺满）。 */
+html.rot #acts{
+  position:absolute !important;
+  right:12px !important;
+  bottom:12px !important;
+  left:auto !important;
+  top:auto !important;
+  grid-template-columns:repeat(2,50px) !important;
+  gap:7px !important;
+  transform:none !important;
+  max-width:calc(100% - 24px) !important;
+}
+html.rot #acts .btn,
+html.rot #acts button{
+  width:50px !important;
+  height:50px !important;
+  min-width:50px !important;
+  min-height:50px !important;
+  font-size:11px !important;
+  padding:0 !important;
+}
+
+/* HUD：贴顶横条，同样 absolute */
+html.rot #hud{
+  position:absolute !important;
+  top:0 !important; left:0 !important; right:0 !important;
+  padding:5px 10px !important;
+  z-index:10 !important;
+}
+html.rot #hud *{ font-size:10px !important }
+
+/* 视角摇杆/移动键这类，统一收进可视区 */
+html.rot #lookPad{
+  position:absolute !important;
+  right:12px !important;
+  bottom:calc(12px + 114px) !important;
+  left:auto !important;
+  top:auto !important;
+  max-width:120px !important;
+  max-height:120px !important;
+}
+html.rot #camReset{
+  position:absolute !important;
+  right:12px !important;
+  bottom:calc(12px + 200px) !important;
+  left:auto !important;
+  top:auto !important;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   手机主菜单 · 第三轮：撑高问题
+   ── 症状：mmRight 高 149，7 项 offsetHeight 各 28（合 211+gap），
+     但每项 rect 高也是 149 —— flex column + align-items:stretch
+     会把交叉轴撑开。必须写死 align 与高度。
+   ══════════════════════════════════════════════════════════════ */
+html.rot #titleL #mmRight{
+  align-items:stretch !important;
+  align-content:flex-start !important;
+  flex-wrap:nowrap !important;
+  height:auto !important;
+  max-height:calc(100% - 10px) !important;
+}
+html.rot #titleL #mmRight .mmItem{
+  flex:0 0 auto !important;
+  align-self:flex-start !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:0 !important;
+  box-sizing:border-box !important;
+}
+/* 每一项内部横排，不许被拉伸 */
+html.rot #titleL #mmRight .mmItem > span{
+  flex-grow:0 !important;
+  align-self:center !important;
+}
+html.rot #titleL #mmRight .mmItem > .lbl{ flex:1 1 auto !important }
+
+
+/* ══════════════════════════════════════════════════════════════
+   手机：关卡列表行（caseRow）在窄宽下横排挤爆
+   .no 固定 78px + .nm flex:1 + .st，旋转后宽度只有 463
+   → 手机上改成两行：第一行序号+状态，第二行标题
+   ══════════════════════════════════════════════════════════════ */
+html.rot #levelsL .caseRow{
+  display:flex !important;
+  flex-wrap:wrap !important;
+  gap:2px 8px !important;
+  padding:7px 9px !important;
+  align-items:baseline !important;
+}
+html.rot #levelsL .caseRow .no{
+  width:auto !important;
+  flex:0 0 auto !important;
+  font-size:10px !important;
+  letter-spacing:0 !important;
+}
+html.rot #levelsL .caseRow .nm{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  font-size:12.5px !important;
+  letter-spacing:.04em !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+html.rot #levelsL .caseRow .nm small{
+  font-size:9.5px !important;
+  margin-top:1px !important;
+  letter-spacing:0 !important;
+  white-space:normal !important;
+}
+html.rot #levelsL .caseRow .st{
+  flex:0 0 auto !important;
+  font-size:10px !important;
+  letter-spacing:0 !important;
+}
+
+/* 序号列在手机上不占 78px，整行内容都能落在框内 */
+html.rot #levelsL .box{ padding:12px 12px !important }
+html.rot #levelsL h2{ margin-bottom:8px !important }
+
+
+/* ══════════════════════════════════════════════════════════════
+   手机：关卡列表横向溢出收尾
+   .box 的 overflow-y:auto 会连带允许横向滚动，子项就能"越界"
+   把 x 轴一并锁死，并让行内元素统一 box-sizing
+   ══════════════════════════════════════════════════════════════ */
+html.rot .layer > .box{
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+}
+html.rot #levelsL .box *,
+html.rot #helpL .box *{
+  box-sizing:border-box !important;
+  max-width:100% !important;
+}
+html.rot #levelsL .caseRow{
+  width:100% !important;
+  margin:0 !important;
+}
+html.rot #levelsL .caseRow .nm{
+  flex:1 1 100% !important;   /* 标题独占一行，彻底不挤 */
+  order:3 !important;
+}
+html.rot #levelsL .caseRow .no{ order:1 !important }
+html.rot #levelsL .caseRow .st{ order:2 !important; margin-left:auto !important }
+
 </style>
 <style>
 #cv3d{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;background:#060d0e;cursor:grab;
@@ -637,10 +972,86 @@ html.rot #vig, html.rot #scan{width:100% !important; height:100% !important}
 }
 #mmFoot .mmver{ opacity:.75 }
 
-/* 手机：改为上下排布 */
-@media (max-width:820px), (orientation:portrait) and (max-width:1100px){
-  #mmWrap{ flex-direction:column; justify-content:center; gap:clamp(14px,3vh,26px);
-    padding:clamp(18px,4vh,40px) clamp(18px,5vw,40px) }
+/* ══════ 防溢出兜底 ══════ */
+#titleL, #titleL *{ box-sizing:border-box }
+#mmWrap{ max-width:100%; overflow:hidden }
+#mmLeft, #mmRight{ min-width:0 }
+
+/* ══════ 手机：强制横屏旋转后的布局 ══════
+   html.rot 时 body 宽=屏高、高=屏宽。
+   竖屏手机（390x844）旋转后 body 是 844 宽 × 390 高 —— 很扁。
+   所以这里按「宽裕但矮」来排：左右两栏并排，纵向压缩。 */
+html.rot #mmWrap{
+  display:block;                 /* 不用 flex，改成绝对定位，避免对齐把内容推出去 */
+  position:relative;
+  padding:0;
+}
+html.rot #mmLeft{
+  position:absolute;
+  left:clamp(12px,2.6vw,34px);
+  top:50%;
+  transform:translateY(-50%);
+  width:calc(58% - clamp(12px,2.6vw,34px));
+  max-width:none;
+}
+html.rot #mmRight{
+  position:absolute;
+  right:clamp(12px,2.6vw,34px);
+  top:50%;
+  transform:translateY(-50%);
+  width:clamp(150px,32vw,240px);
+  max-height:calc(100% - 12px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+html.rot #mmLeft{ text-align:left; min-width:0 }
+html.rot #mmLeft .mmsub{ font-size:8.5px; letter-spacing:.3em; margin-bottom:6px }
+html.rot #mmLeft h1{ font-size:clamp(38px,11vh,76px); letter-spacing:.1em; line-height:.9 }
+html.rot #mmLeft h1 .sm{ font-size:9px; letter-spacing:.34em; margin-top:.3em }
+html.rot #mmLeft .mmrule{ margin:8px 0;
+  background:linear-gradient(90deg,#7ef0e2,rgba(126,240,226,0)) }
+html.rot #mmLeft .mmtag{ font-size:10.5px; line-height:1.7; letter-spacing:.02em; max-width:none }
+html.rot #mmLeft .mmtag br:nth-of-type(2){ display:none }
+html.rot #mmLeft .mmstat{ margin-top:8px; gap:14px }
+html.rot #mmLeft .mmstat div{ font-size:8.5px; letter-spacing:.12em }
+html.rot #mmLeft .mmstat b{ font-size:14px; margin-top:2px }
+
+html.rot #mmRight{ display:flex; flex-direction:column; gap:3px }
+/* 手机上每项只留一行主标题 + 极小的说明，保证 7 项全部露出 */
+html.rot .mmItem{ padding:4px 9px; gap:6px; border-radius:2px; min-height:0 }
+html.rot .mmItem .no{ font-size:7.5px; min-width:1.4em }
+html.rot .mmItem .lbl{ font-size:11.5px; letter-spacing:.06em; line-height:1.35 }
+html.rot .mmItem .sub,
+html.rot .mmItem .save{ font-size:7.5px; letter-spacing:0; margin-top:0; line-height:1.25 }
+html.rot .mmItem .arw{ font-size:8px }
+html.rot .mmItem:hover{ transform:none }
+
+/* 旋转坐标系下 absolute 底栏会被推到可视区外，手机上直接不要 */
+html.rot #mmFoot{ display:none }
+
+/* 极矮屏（小手机旋转后 body 高约 340~430）→ 压到极简 */
+@media (max-height:430px){
+  html.rot #mmLeft h1{ font-size:clamp(30px,9vh,50px) }
+  html.rot #mmLeft .mmtag{ display:none }
+  html.rot #mmLeft .mmstat{ margin-top:5px; gap:12px }
+  html.rot #mmLeft .mmstat div{ font-size:7.5px }
+  html.rot #mmLeft .mmstat b{ font-size:12px }
+  html.rot #mmLeft .mmsub{ font-size:7px; margin-bottom:3px }
+  html.rot #mmLeft{ left:10px; width:calc(58% - 10px) }
+  html.rot #mmRight{ right:10px }
+  html.rot .mmItem{ padding:3px 8px }
+  html.rot .mmItem .sub,
+  html.rot .mmItem .save{ display:none }
+  html.rot .mmItem .lbl{ font-size:11px }
+  html.rot #mmRight{ gap:2px; width:clamp(132px,28vw,200px) }
+}
+
+/* ══════ 平板 / 桌面窄窗（未旋转）→ 上下排布 ══════ */
+@media (max-width:820px){
+  #mmWrap{ flex-direction:column; justify-content:flex-start; gap:clamp(12px,2.4vh,24px);
+    padding:clamp(14px,3vh,32px) clamp(16px,5vw,40px);
+    overflow-y:auto; -webkit-overflow-scrolling:touch }
+  #mmLeft{ flex:0 0 auto }
   #mmLeft{ flex:0 0 auto; max-width:none; text-align:center }
   #mmLeft h1{ font-size:clamp(40px,13vw,70px) }
   #mmLeft .mmrule{ margin-left:auto; margin-right:auto;
