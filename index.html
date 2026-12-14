@@ -1758,7 +1758,7 @@ function TIMELINE(a,b,step){
 var LEVELS = [
 /* ===== 1 ===== */
 {
-  id:1, name:'七十三分钟', place:'观澜大厦 · 17 层档案室',
+  id:1, name:'七十分钟', place:'观澜大厦 · 17 层档案室',
   tl:TIMELINE(20*MIN+20,21*MIN+30,3), start:20*MIN+20, end:21*MIN+30, lay:1, spawn:[5,1],
   map:[
     '########M##########',
@@ -2590,6 +2590,9 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     { who: '你', text: '删了？' },
     { who: '老人', text: '连人带记录，一起。' },
     { who: '老人', text: '档案上写的是「已结」。' },
+    { who: '你', text: '（他上周还在住院。是他让我来还书的。）' },
+    { who: '你', text: '（删一个人，要多久？）' },
+    { who: '老人', text: '你下楼的时候他还在。你到这儿，他就不在了。' },
     { who: '', text: '你想起了刚才那个盒子。' },
     { who: '', text: '「经办：R-07」。' },
 
@@ -2629,8 +2632,11 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     { who: '老人', text: '像从没出生。' },
     { who: '老人', text: '你父亲的照片还在你家相册里，对吧？' },
     { who: '你', text: '在啊。' },
-    { who: '老人', text: '那你翻到最后一页看看。' },
-    { who: '你', text: '（那页是空的。明明我记得有张合影。）' },
+    { who: '老人', text: '最后一页是什么？' },
+    { who: '你', text: '……' },
+    { who: '你', text: '（是空的。明明我记得那里有张合影。）' },
+    { who: '老人', text: '你记得。这就够了。' },
+    { who: '老人', text: '真被删干净的东西，不会留下「明明」这两个字。' },
 
     { scene: '', bg: 'room' },
     { who: '', text: '走廊那头传来金属摩擦声。不是脚步声，是更硬的东西在拖地。' },
@@ -2672,17 +2678,17 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     { who: '', text: '相册还在。最后那页永远是空的。' },
 
     { scene: '', bg: 'scene' },
-    { who: '', text: '这二十三年你用过这只表三次。' },
-    { who: '', text: '第一次，父亲的葬礼。你站在最后面，没有拨。' },
+    { who: '', text: '这二十三年，你把表从口袋里拿出来过三次。' },
+    { who: '', text: '第一次，是父亲走的那天。你站在最后面，没有拨。' },
     { who: '', text: '第二次，自己的婚礼。你也没有拨。' },
     { who: '你', text: '（我怕。）' },
     { who: '你', text: '（不是怕改坏什么。是怕拨过去以后发现，我根本不知道该改哪一分钟。）' },
     { who: '', text: '第三次，是今晚。二十三年来第一次，你拨了。' },
     { who: '', text: '——因为今晚这个死者，你认识。' },
 
-    { scene: '今晚。二十点。观澜大厦。', bg: 'scene' },
+    { scene: '今晚。观澜大厦。', bg: 'scene' },
     { who: '', text: '他叫陈放。' },
-    { who: '', text: '九七年那间地下室里，他也在。他是那个扶着你父亲、把他从门后拖出来的人。' },
+    { who: '', text: '九七年那间地下室里，他也在。门被撞开的那一瞬，你最后看见的是他冲进来的脸。' },
     { who: '', text: '这二十三年，他每个月给你打一个电话。' },
     { who: '', text: '每次只说一句：「今年还没到时候。」' },
     { who: '', text: '上周他打来，说的不是这句。' },
@@ -2694,12 +2700,13 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     { who: '', text: '他挂了。' },
 
     { scene: '', bg: 'scene' },
-    { who: '', text: '今晚你到的时候，十七层的门虚掩着。' },
-    { who: '', text: '陈放躺在里面。已经死了。' },
-    { who: '你', text: '（我迟到了。）' },
-    { who: '你', text: '（不对。我按时到了。是我到的时候，他已经死了一会儿。）' },
-    { who: '你', text: '（——他是被提前杀掉的。）' },
-    { who: '', text: '表在口袋里，开始发烫。它认得这个地方。' },
+    { who: '', text: '挂了以后你才想起来，这二十三年，他从没多说过一个字。' },
+    { who: '', text: '你回拨过去。空号。' },
+    { who: '', text: '通讯录里那个名字也没了。翻遍手机，只剩刚才这一通来电。' },
+    { who: '你', text: '（像有人把它从所有地方一起擦掉了。）' },
+    { who: '', text: '和父亲一样。' },
+    { who: '你', text: '（他不是死了。他是被「结掉」了。）' },
+    { who: '', text: '表在口袋里，开始发烫。它认得这条路。' },
     { who: '', text: '它不是要你救人。它是要你把账走完。' },
 
     { who: '时序局 · 广播', text: '编号 R-07，档案调阅许可已撤销。听见请停在原地等待回收。' },
@@ -2708,6 +2715,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     { who: '你', text: '（我父亲那个盒子上，经办写的就是 R-07。）' },
     { who: '你', text: '（二十三年前，我还是个十七岁的孩子。）' },
     { who: '你', text: '（那当时是谁签的字？）' },
+    { who: '你', text: '（父亲流过十七遍，被删了。陈放也走到了尽头，也被删了。）' },
+    { who: '你', text: '（同一个编号，同一种收场。那下一个是谁。）' },
     { who: '', text: '你低头看表。表壳背面那行字，还是只认得出一个「给」。' },
     { who: '你', text: '（听见了。所以我更得快点。）' }
   ];
@@ -5394,7 +5403,7 @@ var PRO_HOLD  = 1250;        // 自动推进的停顿
 var PRO_EN = {
   archive: 'THE ARCHIVE · 1997',
   room:    'THE ROOM THAT GROWS BACKWARD',
-  scene:   'GUANLAN TOWER · TONIGHT 20:00'
+  scene:   'GUANLAN TOWER · TONIGHT'
 };
 
 /* 把 PROLOGUE 拆成「行 + 背景时间线」 */
