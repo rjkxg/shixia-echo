@@ -356,6 +356,17 @@ html.rot #mmRight .mmItem{
   padding:4px 9px !important; gap:6px !important; border-radius:2px !important;
   min-height:0 !important;
 }
+/* 语言切换项：跟其它条目同尺寸，但用金色线条区分，不抢主视觉 */
+.mmItem.mmLang{
+  border-top:1px solid rgba(255,205,120,.22) !important;
+  margin-top:4px !important; padding-top:6px !important;
+}
+.mmItem.mmLang .no{
+  color:#ffd98a !important; letter-spacing:1px;
+  font:700 10px/1 Consolas,monospace;
+}
+.mmItem.mmLang #mmLangNow{ color:#ffd98a !important; }
+.mmItem.mmLang:hover .arw{ transform:translateX(3px); }
 html.rot #mmRight .mmItem .no{ font-size:7.5px !important; min-width:1.4em !important }
 html.rot #mmRight .mmItem .lbl{ font-size:11.5px !important; letter-spacing:.05em !important; line-height:1.3 !important }
 html.rot #mmRight .mmItem .sub,
@@ -1675,6 +1686,11 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
         <span class="lbl">清除存档<span class="save">删掉进度，从零开始</span></span>
         <span class="arw">▶</span>
       </div>
+      <div class="mmItem mmLang" id="btnLang" tabindex="0" title="切换语言">
+        <span class="no">LANG</span>
+        <span class="lbl">语言<span class="save" id="mmLangNow">中文</span></span>
+        <span class="arw">⇄</span>
+      </div>
     </div>
   </div>
 
@@ -2443,6 +2459,623 @@ var api={
 return api;
 })();
 if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
+</script>
+<script>
+/* ==== inlined: i18n.js ==== */
+/* =========================================================================
+   i18n.js —— 《时隙 ECHO》多语言层
+   ------------------------------------------------------------------------
+   中文是原文（源码里所有文案都是中文，原样保留当 key），
+   英文靠「中文 → 英文」字典查表替换。
+   好处：不动任何剧情数据结构，改语言只需要换一个全局开关。
+
+   对外接口：
+     window.ECHO_I18N = {
+       lang(),            // 'zh' | 'en'
+       setLang('en'),     // 切换语言并落盘 + 刷新界面
+       T(s),              // 单条翻译
+       TH(html),          // 含 HTML 的字符串翻译
+       refreshAll(),      // 重新翻译整页静态 DOM
+       dict               // 字典本体（调试用）
+     }
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  var STORE_KEY = 'echo_lang';
+  var _lang = 'zh';
+  try { _lang = localStorage.getItem(STORE_KEY) || 'zh'; } catch (e) {}
+  if (_lang !== 'en' && _lang !== 'zh') _lang = 'zh';
+
+  /* ---------------- 字典：中文原文 → English ---------------- */
+  /* 分组：界面 / 菜单 / 教程 / 关卡名 / 剧情 / 系统提示 */
+  var EN = {
+
+    /* ══════════ 主菜单 ══════════ */
+    '继续调查': 'CONTINUE',
+    '从存档接着走': 'pick up from your save',
+    '读取存档中…': 'reading save…',
+    '开始调查': 'NEW INVESTIGATION',
+    '从头讲一遍那七十个此刻': 'the seventy instants, from the top',
+    '新手教程': 'TUTORIAL',
+    '两分钟学会走、看、穿层': 'walk, look, and shift in two minutes',
+    '案件列表': 'CASE FILES',
+    '十桩现场，随时回来': 'ten scenes, come back anytime',
+    '重看序章': 'REPLAY PROLOGUE',
+    '一九九七年，夏': 'Summer, 1997',
+    '操作说明': 'CONTROLS',
+    '键盘 · 触屏': 'keyboard · touch',
+    '清除存档': 'ERASE SAVE',
+    '删掉进度，从零开始': 'wipe progress, start clean',
+    '建议戴耳机 · 先玩「新手教程」入门': 'Headphones recommended · start with the TUTORIAL',
+    '同一个房间，七十个不同的此刻。': 'The same room, seventy different instants.',
+    '有人在这里被按住脉搏，等一个人来。': 'Someone waits here, pulse held, for one person to arrive.',
+    '你要做的，是回到那一分钟，看清是谁动的手。': 'Your job: go back to that minute and see who did it.',
+    '已解锁': 'UNLOCKED',
+    '已结案': 'CLOSED',
+    '进度': 'PROGRESS',
+
+    /* ══════════ 语言切换 ══════════ */
+    '语言': 'LANGUAGE',
+    '中文': '中文',
+    'ENGLISH': 'ENGLISH',
+    '切换语言': 'Switch language',
+
+    /* ══════════ 通用按钮 ══════════ */
+    '继续': 'CONTINUE',
+    '跳过序章': 'SKIP PROLOGUE',
+    '跳过教程': 'SKIP TUTORIAL',
+    '返回': 'BACK',
+    '关闭': 'CLOSE',
+    '确定': 'OK',
+    '重做本关': 'RETRY CASE',
+    '重新来这一关': 'RESTART THIS CASE',
+    '回到关卡选择': 'CASE LIST',
+    '回到主菜单': 'MAIN MENU',
+    '点击继续': '▼ click to continue',
+    '点击推进 · 空格快进 · ESC 跳过': 'click to advance · space to fast-forward · ESC to skip',
+    '现场已记录': 'SCENE RECORDED',
+    '你被抓住了': 'YOU WERE CAUGHT',
+    '教程完成': 'TUTORIAL COMPLETE',
+    '结束': 'END',
+
+    /* ══════════ 关卡名 ══════════ */
+    '七十分钟': 'Seventy Minutes',
+    '水位': 'Waterline',
+    '门禁': 'Access',
+    '错位': 'Offset',
+    '她说': 'She Said',
+    '终局': 'Endgame',
+    '七十分之一': 'One of Seventy',
+    '第七十分之七十': 'The Seventieth of Seventy',
+    '门后面': 'Behind the Door',
+    '第七十一次': 'The Seventy-First',
+    '观澜大厦 · 17 层档案室': 'Guanlan Tower · 17F Archive',
+    '观澜大厦 · 17 层 · 门后面': 'Guanlan Tower · 17F · Behind the Door',
+    '观澜大厦 · 17 层档案室（第 N 次）': 'Guanlan Tower · 17F Archive (visit N)',
+    '观澜大厦 · 17 层档案室（第二次）': 'Guanlan Tower · 17F Archive (second visit)',
+    '观澜大厦 · 17 层档案室（第二叠）': 'Guanlan Tower · 17F Archive (Stack Two)',
+    '观澜大厦 · 17 层档案室（第三叠）': 'Guanlan Tower · 17F Archive (Stack Three)',
+    '观澜大厦 · 17 层档案室（最后一次）': 'Guanlan Tower · 17F Archive (the last time)',
+    '观澜大厦 · 17 层配电间': 'Guanlan Tower · 17F Power Room',
+    '观澜大厦 · 17 层走廊': 'Guanlan Tower · 17F Corridor',
+    '观澜大厦 · 地下二层泵房': 'Guanlan Tower · B2 Pump Room',
+    /* 案件列表状态 */
+    '已记录': 'RECORDED',
+    '未解锁': 'LOCKED',
+    '可调查': 'OPEN',
+    '未作答': 'UNANSWERED',
+    '无推理题': 'NO QUIZ',
+    '推理': 'QUIZ',
+    '下一桩': 'NEXT CASE',
+    '看结局': 'SEE THE ENDING',
+    '没有新的证物。': 'No new evidence.',
+    '本桩卷宗': 'THIS CASE',
+    '已收录': 'collected',
+    '条': 'entries',
+    '往期卷宗': 'EARLIER CASES',
+    '推 理 题': 'DEDUCTION',
+    '还没有证物。走过去，按 Z。': 'No evidence yet. Walk over and press Z.',
+    '用时': 'Time',
+    '步数': 'Steps',
+    '回溯': 'Rewinds',
+    '次': 'times',
+    '分': 'min',
+    /* 状态旁白 */
+    '现在在闪光里': 'Present lives in the flash',
+    '过去在琥珀色里': 'Past lives in amber',
+    '距离证据湮灭': 'Until the evidence dissolves:',
+    '证据已湮灭': 'Evidence dissolved',
+    '时序局': 'Chrono Bureau',
+    '物': 'ITEM',
+    '被按住的时刻': 'Held at',
+    '时序局的清道员在': 'A Chrono Bureau sweeper caught you at',
+    '这一层等到了你。': 'on this layer.',
+    '证据没有带走。这一关的档案、看清的过去，全部作废。':
+      'The evidence does not leave with you. This case file, and every past you saw clearly, is void.',
+    '「踩到的门只会把你甩到别的时候——被抓是另一回事。」':
+      '"A door you step on only throws you to another moment — being caught is something else."',
+    '他碰到你了。': 'He touched you.',
+    '挑任意一刻跳过去。跳得越远，时序局越快找到你。':
+      'Jump to any instant. The further you leap, the quicker the Bureau finds you.',
+    '时隙': 'SHIXIA',
+    '有掩护': 'Covered',
+    '你已经在这一刻了。': 'You are already at this instant.',
+
+    /* ══════════ 教程 ══════════ */
+    '走 · 移动': 'MOVE',
+    '看 · 调查': 'LOOK',
+    '转 · 视角': 'TURN VIEW',
+    '拨 · 时隙怀表': 'THE POCKET WATCH',
+    '拨 · 信号钟': 'THE SIGNAL CLOCK',
+    '开 · 收尾': 'FINISH',
+    '走 · 点地面': 'MOVE · TAP THE FLOOR',
+    '看 · 调查键': 'LOOK · INVESTIGATE',
+    '转 · 拖动屏幕': 'TURN · DRAG THE SCREEN',
+    '拨 · 右下怀表': 'THE WATCH · BOTTOM RIGHT',
+    '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。':
+      'Move with <b>WASD</b>.<br>Directions are <b>camera-relative</b> — turn the view and W is always forward.',
+    '按 <b>W</b> 往上走一格，踩到那块深色印子上。':
+      'Press <b>W</b> to step up one tile and land on that dark mark.',
+    '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
+      'Stand on the mark and press <b>Z</b> to investigate.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
+    '按 <b>Z</b>，看清它。': 'Press <b>Z</b> and look closely.',
+    '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
+      'Hold <b>left mouse button</b> and drag to turn the view.<br>The view is <b>free</b> — things hide on the side you can\'t see.',
+    '按住左键在屏幕上拖一下。': 'Hold the left button and drag once.',
+    '你手上有一只<b>时隙怀表</b>。点它——或者按 <b>V</b>——就<b>就地跳进过去</b>，再点一下就回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。':
+      'You carry a <b>pocket watch</b>. Click it — or press <b>V</b> — to <b>jump straight into the past</b>; click again to return to the present.<br>No need to find a door: <b>you can shift from anywhere</b>.',
+    '按 <b>V</b>，或者点右下角那只表。': 'Press <b>V</b>, or click the watch at bottom right.',
+    '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：一次拨动，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。':
+      'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn moves both times.<br>But only the present one can be turned — the past clock has stopped.',
+    '再按一次 <b>V</b> 回「现在」，去左下角那座钟前按 <b>Z</b>。':
+      'Press <b>V</b> again to return to the present, then go to the clock at bottom-left and press <b>Z</b>.',
+    '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。':
+      'Press <b>S</b> to walk to the locker below and press <b>Z</b> to finish.',
+    '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
+      'Stand on the mark and press <b>Z</b> to investigate.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
+    '按 <b>Z</b>，看清它。': 'Press <b>Z</b> and look closely.',
+    '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
+      'Hold <b>left mouse button</b> and drag to turn the view.<br>The view is <b>free</b> — things hide on the side you can\'t see.',
+    '按住左键在屏幕上拖一下。': 'Hold the left button and drag once.',
+    '你手上有一只<b>时隙怀表</b>。点它——或者按 <b>V</b>——就<b>就地跳进过去</b>，再点一下就回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。':
+      'You carry a <b>pocket watch</b>. Click it — or press <b>V</b> — to <b>jump straight into the past</b>; click again to return to the present.<br>No need to find a door: <b>you can shift from anywhere</b>.',
+    '按 <b>V</b>，或者点右下角那只表。': 'Press <b>V</b>, or click the watch at bottom right.',
+    '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。':
+      'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn changes both times.<br>But only the present one can be turned — the past clock has stopped.',
+    '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：一次拨动，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。':
+      'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn moves both times.<br>But only the present one can be turned — the past clock has stopped.',
+    '再按一次 <b>V</b> 回「现在」，去左下角那座钟前按 <b>Z</b>。':
+      'Press <b>V</b> again to return to the present, then go to the clock at bottom-left and press <b>Z</b>.',
+    '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。':
+      'The <b>locker</b> straight below opens only here.<br>Walk, look, turn, shift — you know them all now. In a real case, these four together are a human life.',
+    '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。':
+      'Press <b>S</b> to walk to the locker below and press <b>Z</b> to finish.',
+    '点上面那块深色印子，人物会自己走过去。':
+      'Tap that dark mark and your character walks over.',
+    '右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。':
+      'The <b>◷ SHIFT</b> button on the right does the same thing.',
+    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。':
+      'Click the watch again to return to the present, then tap the floor by the clock and <b>◇ INVESTIGATE</b>.',
+    '点下面柜子旁边的地面走过去，再点 <b>◇ 调查</b>。教程结束。':
+      'Tap the floor by the locker below, then <b>◇ INVESTIGATE</b>. Tutorial ends.',
+    '先点它回现在': 'click it to return to the present',
+    '点下面闪光的那个按钮。': 'Tap the glowing button below.',
+    '在屏幕中间划一下，把镜头转开。': 'Swipe across the middle of the screen to turn the camera.',
+    '<b>点一下地面</b>，人就自己走过去，会绕开墙和箱子。<br>想停就再点一下自己脚下。':
+      '<b>Tap the floor</b> and you walk there by yourself, routing around walls and crates.<br>Tap your own feet to stop.',
+    '右边的圆按钮里，<b>金色那个「◇ 调查」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。':
+      'Among the round buttons on the right, the <b>gold ◇ INVESTIGATE</b> is how you act.<br>Golden rule: <b>look first, act later</b>. What you haven\'t seen clearly won\'t show itself in the past.',
+    '在画面上<b>直接滑动</b>就能转视角（按钮那几块除外）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
+      '<b>Swipe the view</b> to turn the camera (button areas excepted).<br>The view is <b>free</b> — things hide on the side you can\'t see.',
+    '右下角那只<b>怀表</b>点一下，就<b>就地跳进过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。':
+      'Tap the <b>pocket watch</b> at bottom right to <b>jump into the past on the spot</b>; tap again to return to the present.<br>No need to find a door — <b>you can shift from anywhere</b>.<br>The <b>◷ SHIFT</b> button on the right does the same.',
+    '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。':
+      'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn changes both times.<br>But only the present one can be turned — the past clock has stopped.',
+    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。':
+      'Tap the watch once more to return to the present, then tap the floor by the clock and <b>◇ INVESTIGATE</b>.',
+    '(空!)': '(empty!)',
+    '(空)': '(empty)',
+    '(没在渲染!)': '(not rendering!)',
+
+    /* ══════════ HUD ══════════ */
+    '通关条件': 'OBJECTIVE',
+    '现场': 'SCENE',
+    '档案': 'ARCHIVE',
+    '调查': 'INVESTIGATE',
+    '等待': 'WAIT',
+    '换时刻': 'SHIFT',
+    '回溯': 'REWIND',
+
+    /* ══════════ 系统提示 ══════════ */
+    '（这一层已经关闭。按 T 回溯，或按 Esc 重来。）': '(This layer has closed. Press T to rewind, or Esc to restart.)',
+    '二十一点三十分。墙上所有字迹同时褪成一片白。': '21:30. Every mark on the wall fades to white at once.',
+    '证据湮灭了。': 'The evidence has dissolved.',
+    '跟着箭头做就行。': 'just follow the arrow.',
+    '地图全屏（按 M 收回右上角）': 'MAP FULLSCREEN (press M to dock it top-right)',
+    '按 V 拨怀表，挑任意一刻跳过去。别在同一下待太久。': 'Press V to set the watch and jump to any instant. Don\'t linger too long in one.',
+    '教程重新开始。': 'Tutorial restarted.'
+  };
+
+  /* 运行时：字典里查不到就原样返回 */
+  function T(s) {
+    if (_lang !== 'en') return s;
+    if (s == null) return s;
+    var k = String(s);
+    if (EN.hasOwnProperty(k)) return EN[k];
+    return s;
+  }
+
+  /* 带 HTML 的字符串：先整体查，查不到再按句子/片段逐段替换（保标签） */
+  function _norm(s) {
+    /* 把 <br> 视作换行，再去标签、压缩空白，得到规范化的纯文本 key */
+    return String(s)
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\s*\n\s*/g, '\n')
+      .trim();
+  }
+  var _normMap = null;
+  function _normLookup(s) {
+    if (!_normMap) {
+      _normMap = {};
+      for (var k in EN) if (EN.hasOwnProperty(k)) _normMap[_norm(k)] = EN[k];
+    }
+    return _normMap[s];
+  }
+  function TH(html) {
+    if (_lang !== 'en') return html;
+    if (html == null) return html;
+    var s = String(html);
+    if (EN.hasOwnProperty(s)) return EN[s];
+    /* 规范化后命中的：直接返回译文（标签去掉，可接受） */
+    var nk = _norm(s);
+    var hit = _normLookup(nk);
+    if (hit != null) return hit;
+    /* 逐段：>文本< */
+    return s.replace(/>([^<>]+)</g, function (m, txt) {
+      var t = EN[txt];
+      if (t != null) return '>' + t + '<';
+      return m;
+    });
+  }
+
+  /* ---------- 静态 DOM 翻译 ---------- */
+  var _origText = null;   /* 中文原文缓存：Map<TextNode, string> */
+  function refreshAll() {
+    var d = document;
+    if (!d) return;
+    if (_origText === null) _origText = new Map();
+
+    if (_lang === 'zh') {
+      /* 恢复中文原文 */
+      _origText.forEach(function (txt, node) {
+        if (node.nodeValue !== txt) node.nodeValue = txt;
+      });
+      return;
+    }
+
+    /* 遍历文本节点 */
+    var walker = d.createTreeWalker(d.body || d.documentElement,
+      NodeFilter.SHOW_TEXT, null, false);
+    var arr = [];
+    while (walker.nextNode()) arr.push(walker.currentNode);
+    for (var i = 0; i < arr.length; i++) {
+      var node = arr[i];
+      var raw = node.nodeValue;
+      if (!raw || !/[\u4e00-\u9fff]/.test(raw)) continue;
+      if (!_origText.has(node)) _origText.set(node, raw);
+      var key = _origText.get(node);
+      var t = EN[key.trim()];
+      if (t != null) {
+        /* 保留首尾空白 */
+        var lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+        node.nodeValue = lead + t + tail;
+      }
+    }
+  }
+
+  function setLang(l) {
+    l = (l === 'en') ? 'en' : 'zh';
+    _lang = l;
+    try { localStorage.setItem(STORE_KEY, l); } catch (e) {}
+    document.documentElement.setAttribute('lang', l === 'en' ? 'en' : 'zh-CN');
+    if (document.body) document.body.classList.toggle('lang-en', l === 'en');
+    refreshAll();
+    try { document.dispatchEvent(new CustomEvent('echo-lang-change', { detail: { lang: l } })); } catch (e) {}
+  }
+
+  /* 每次 DOM 有大变动时也补一遍（对话/提示/关卡列表都是 JS 塞进来的） */
+  var _mo = null;
+  function startObserver() {
+    if (_mo || !window.MutationObserver || !document.body) return;
+    var pending = false;
+    _mo = new MutationObserver(function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () {
+        pending = false;
+        if (_lang === 'en') refreshAll();
+      });
+    });
+    _mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function boot() {
+    document.documentElement.setAttribute('lang', _lang === 'en' ? 'en' : 'zh-CN');
+    if (document.body) document.body.classList.toggle('lang-en', _lang === 'en');
+    refreshAll();
+    startObserver();
+  }
+
+  root.ECHO_I18N = {
+    lang: function () { return _lang; },
+    setLang: setLang,
+    T: T,
+    TH: TH,
+    refreshAll: refreshAll,
+    boot: boot,
+    dict: EN,
+    /* 外部脚本（i18n_story.js 等）扩充字典后调用，清掉规范化索引缓存 */
+    invalidate: function () { _normMap = null; }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})(window);
+
+</script>
+<script>
+/* ==== inlined: i18n_story.js ==== */
+/* =========================================================================
+   i18n_story.js —— 《时隙 ECHO》剧情英文字典（序章 + 旁白）
+   ------------------------------------------------------------------------
+   中文原文继续留在 src_story.js / src_actors.js 里当 key，
+   这里只补一份「原文 → English」的对照。
+   i18n.js 的 EN 字典会和这里的 EN_STORY 合并。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+  var EN_STORY = {
+
+    /* ══════════ 序章 PROLOGUE ══════════ */
+    '一九九七年，夏。市立档案馆。': 'Summer, 1997. The Municipal Archives.',
+    '雨下了一整个下午。你把自行车锁在档案馆侧门的铁栏杆上，链条咔哒一声。':
+      'It rained all afternoon. You lock your bicycle to the iron rail by the side door; the chain clicks.',
+    '父亲上周住院，抽屉里有七张过期的借阅卡。他让你替他跑一趟。':
+      'Father went into hospital last week. There are seven expired library cards in the drawer. He asked you to run this errand for him.',
+    '你': 'YOU',
+    '（地下三层。爸说过，别去。他说这话的时候，头都没抬。）':
+      '(Third basement. Dad said: don\'t go there. He said it without looking up.)',
+    '（那时候我以为他是在说电梯坏了。）': '(Back then I thought he meant the lift was broken.)',
+    '电梯是老式的，铁栅门，得自己拉。你按下「3」。':
+      'The lift is an old cage with an iron gate you pull shut yourself. You press "3".',
+    '它往下走。B1……B2……': 'It goes down. B1… B2…',
+    '（地下三层不该叫「B3」。这栋楼只有两层地下。）':
+      '(The third basement shouldn\'t be called "B3". This building only has two underground floors.)',
+    '指示灯不再跳了。电梯停住，门自己滑开。':
+      'The indicator stops flicking. The lift halts and the gate slides open by itself.',
+    '走廊很长。灯管在头顶一闪一闪，闪的时候能看见地面上有一道浅印——像有东西被拖过。':
+      'The corridor is long. Fluorescent tubes flicker overhead; in the flashes you can make out a faint mark on the floor — as if something was dragged.',
+    '两边的架子上全是档案盒。白炽灯下，有些盒子上落了灰，有些没有。':
+      'The shelves on both sides are lined with archive boxes. Under the bare bulbs, some are dusty and some are not.',
+    '（落灰的和不落灰的，是按什么排的？）': '(Dusty and undusty — how are they sorted?)',
+    '你随手抽了一个不落灰的。': 'You pull out a dust-free one at random.',
+    '标签上写着：「一九九七年 · 七十七号 · 已结」。': 'The label reads: "1997 · No. 77 · Closed".',
+    '（七十七号？一九九七年才过了半年。）': '(No. 77? 1997 is barely half over.)',
+    '你把盒子翻过来。背面还有一行小字：': 'You turn the box over. Another line in small print:',
+    '「对象：周。已连人带记录一并移除。经办：R-07。」':
+      '"Subject: Zhou. Person and record removed together. Handled by: R-07."',
+    '（周是我妈的姓。）': '(Zhou is my mother\'s surname.)',
+    '（不对。我妈姓陈。）': '(No. My mother\'s surname is Chen.)',
+    '（……我妈姓什么来着？）': '(…What was my mother\'s surname again?)',
+    '你想不起来。你非常确定你曾经知道。': 'You can\'t remember. You are quite sure you once knew.',
+    '你在另一个不落灰的盒子上看见了自己的名字。': 'On another dust-free box you find your own name.',
+    '不是「周」什么。是完整的一行。': 'Not "Zhou" something. A whole line.',
+    '标签比别的都新。墨还没完全干。': 'This label is newer than the rest. The ink is not quite dry.',
+    '你伸手去拿，指尖刚碰到纸边，走廊尽头的灯灭了。':
+      'You reach for it. Your fingertips touch the paper — and the lights at the end of the corridor go out.',
+    '只有一扇门后面还有光。那扇门没有编号。': 'Only one door still has light behind it. That door has no number.',
+    '门后是间很小的屋子。一张转椅，一张桌子，桌上什么都没有。':
+      'Behind it is a very small room. One swivel chair, one desk, nothing on the desk.',
+    '老人坐在椅子上，膝盖上摊着一只铜壳怀表。他不看你，看表。':
+      'An old man sits in the chair, a brass pocket watch open on his knee. He doesn\'t look at you; he looks at the watch.',
+    '……又来一个。': '…Another one.',
+    '我来还书。地下三层怎么走？': 'I\'m here to return books. How do I get to the third basement?',
+    '老人': 'OLD MAN',
+    '（笑了一声）地下三层？那儿三十年前就封了。': '(chuckles) Third basement? Sealed thirty years ago.',
+    '那这是什么地方？': 'Then where is this?',
+    '这是你父亲来的地方。': 'This is where your father came.',
+    '……你认识他？': '…You knew him?',
+    '他来过十七次。每次都问同一个问题。': 'He came seventeen times. Asked the same question every time.',
+    '「我还能不能改」。': '"Can I still change it?"',
+    '（改什么？）': '(Change what?)',
+    '他没说。我也没问。干我们这行的，不问。': 'He didn\'t say. I didn\'t ask. In our line, we don\'t ask.',
+    '老人把怀表举起来，对着灯看了一眼。表针在走——不是顺时针。':
+      'He lifts the watch and looks at it against the light. The hands are moving — not clockwise.',
+    '这表……在走反的。': 'This watch… is running backwards.',
+    '它不走反。是这间屋子在倒着长。': 'It\'s not running backwards. It\'s this room, growing in reverse.',
+    '什么意思？': 'What do you mean?',
+    '你出去以后，这里会比现在旧一点。': 'When you leave, this place will be a little older than it is now.',
+    '等我死了，这里会回到今天的样子。': 'When I die, this place will return to how it looks today.',
+    '所以你别问我「今年是哪一年」——这问题在这儿没意义。':
+      'So don\'t ask me what year it is — that question means nothing here.',
+    '他把表翻过来，用指甲刮了刮表壳背面。': 'He turns the watch over and scrapes the back of the case with a nail.',
+    '你知道这东西为什么不是谁拿到都能用吗？':
+      'Do you know why this thing doesn\'t work for just anyone who picks it up?',
+    '……不知道。': '…No.',
+    '它认的是「流过」多少。': 'What it recognises is how much has "flowed" through you.',
+    '同一段时间，得在你手上过一遍、过十遍、过够数。':
+      'The same span of time has to pass through your hands — once, ten times, enough times.',
+    '过不够的人拿着它，就是个铁的。': 'To anyone who hasn\'t — it\'s just iron.',
+    '那要过多少遍才算够？': 'How many times is enough?',
+    '看你肯付多少。': 'As much as you\'re willing to pay.',
+    '你父亲付了十七遍。': 'Your father paid seventeen times.',
+    '……十七遍什么？': '…Seventeen what?',
+    '十七遍同一个晚上。': 'Seventeen passes at the same night.',
+    '同一分钟，来回走。走了十七次。': 'The same minute, back and forth. Seventeen times.',
+    '第十七次的时候，这只表是热的。': 'On the seventeenth, the watch was warm.',
+    '（他说「热」这个字的时候，语气变了。）': '(His voice changed on the word "warm".)',
+    '然后他们把他删了。': 'Then they deleted him.',
+    '删了？': 'Deleted?',
+    '连人带记录，一起。': 'Person and record, together.',
+    '档案上写的是「已结」。': 'The file says "Closed".',
+    '（他上周还在住院。是他让我来还书的。）':
+      '(He was still in hospital last week. He asked me to return the books.)',
+    '（删一个人，要多久？）': '(How long does it take to delete a person?)',
+    '你下楼的时候他还在。你到这儿，他就不在了。':
+      'He was alive when you got in the lift. By the time you arrived here, he was gone.',
+    '你想起了刚才那个盒子。': 'You think of that box.',
+    '「经办：R-07」。': '"Handled by: R-07."',
+    '……他被删了，那他付的那十七遍呢？': '…If he\'s deleted, what about the seventeen passes he paid?',
+    '（他停了一下，第一次正眼看你。）': '(He pauses, and looks you in the eye for the first time.)',
+    '你问对了。': 'Right question.',
+    '人删了，账不能删。账得挂在什么东西上。':
+      'A person can be deleted. A debt can\'t. A debt has to hang on something.',
+    '他把它挂在这只表里了。': 'He hung his inside this watch.',
+    '那为什么这表现在还是热的？': 'Then why is it still warm?',
+    '因为账挂在表里，可它认的血没断。':
+      'Because the debt is in the watch, and the blood it recognises hasn\'t been cut.',
+    '（他把表递到你面前，还没给你。）': '(He holds the watch out to you — not quite giving it yet.)',
+    '你现在摸摸看。': 'Now feel it.',
+    '你伸出手。表壳碰到指尖的一瞬间——': 'You reach out. The instant the case touches your fingertips —',
+    '不是温的。是烫的。': 'Not warm. Hot.',
+    '烫得像它还被人攥在手里。': 'Hot like it\'s still clenched in someone\'s hand.',
+    '（它在认我。）': '(It\'s recognising me.)',
+    '对。你父亲那十七遍，本来就是给你的。': 'Yes. Those seventeen passes were always meant for you.',
+    '他一直在改的，不是他自己那件事。': 'What he kept changing wasn\'t his own affair.',
+    '……那是谁的事？': '…Whose, then?',
+    '你自己回去看。': 'Go back and see for yourself.',
+    '我要是说了，你就不是「自己」看明白的了。': 'If I told you, it wouldn\'t be you who understood.',
+    '有人管我们叫「回溯派」。我们只想看看事情本来是什么样。':
+      'Some call us the Revisionists. We only want to see what things actually were.',
+    '本来是什么样？': 'What were they?',
+    '本来是你没推过那扇门的样子。': 'The way things were before you pushed that door open.',
+    '我听不懂。': 'I don\'t understand.',
+    '听不懂最好。听懂的人，都已经被删了。': 'Better that you don\'t. Everyone who understood has been deleted.',
+    '也有另一批人，他们不这么想。': 'There is another lot. They don\'t see it that way.',
+    '他们叫「时序局」，官方名目是历史连续性管理局。':
+      'They call themselves the Chrono Bureau — officially, the Bureau of Historical Continuity.',
+    '他们的活儿，专门是把看回去的人从每一条时间线里删干净。':
+      'Their job is to scrub clean, from every timeline, anyone who looks back.',
+    '删掉？': 'Scrubbed?',
+    '像从没出生。': 'As if never born.',
+    '你父亲的照片还在你家相册里，对吧？': 'Your father\'s photo is still in your family album, isn\'t it?',
+    '在啊。': 'Yes.',
+    '最后一页是什么？': 'What\'s on the last page?',
+    '（是空的。明明我记得那里有张合影。）': '(It\'s blank. I\'m sure there was a photograph there.)',
+    '你记得。这就够了。': 'You remember. That\'s enough.',
+    '真被删干净的东西，不会留下「明明」这两个字。':
+      'Anything truly deleted never leaves the words "I\'m sure".',
+    '走廊那头传来金属摩擦声。不是脚步声，是更硬的东西在拖地。':
+      'Metal scrapes from the far end of the corridor. Not footsteps — something harder being dragged.',
+    '老人的手抖了一下。怀表在掌心里滑了半圈。':
+      'The old man\'s hand trembles. The watch slips half a turn in his palm.',
+    '他们来了。': 'They\'re here.',
+    '他们是谁？': 'Who?',
+    '清道员。这条街上今晚有两次时间扰动。':
+      'Sweepers. There have been two time disturbances on this street tonight.',
+    '一次是你进来。另一次——': 'One was your coming in. The other—',
+    '他没说完。': 'He doesn\'t finish.',
+    '表给你。记住三件事：': 'Take the watch. Three things to remember:',
+    '一，表能拨到这条时间线上的任何一分钟，但不是无代价的。':
+      'One: the watch can turn to any minute on this timeline, but never for free.',
+    '二，你每跳一次，他们就知道你在附近。跳得越勤，锁得越快。':
+      'Two: every jump tells them you\'re close. The more often you jump, the faster they close in.',
+    '三，别在一刻里站太久。站着不动的人最好找。':
+      'Three: don\'t stand too long in one instant. The ones who don\'t move are easiest to find.',
+    '等等——你怎么办？': 'Wait — what about you?',
+    '我早就是旧账了。走你的。': 'I\'m already an old debt. Go.',
+    '我连你叫什么都不知道！': 'I don\'t even know your name!',
+    '……不用知道。': '…You don\'t need to.',
+    '你要是记得我，就是我又欠了一笔。': 'If you remember me, that\'s me owing another one.',
+    '他把表按进你手心。': 'He presses the watch into your palm.',
+    '表壳背面刻着一行小字。铜太旧了，横竖都糊在一起。':
+      'A line is engraved on the back of the case. The brass is so worn that up and down have blurred together.',
+    '（只认得出最前面一个「给」。）': '(All I can make out is the first character: "To".)',
+    '那行字你以后会看清的。': 'You\'ll read that line clearly one day.',
+    '不是现在。': 'Not now.',
+    '门被撞开的一瞬，你听见表盖「咔」地合上——':
+      'The instant the door bursts open, you hear the watch lid click shut —',
+    '世界在你眼前翻了一页。': 'The world turns a page in front of you.',
+    '二十三年后。你四十岁。': 'Twenty-three years later. You are forty.',
+    '这二十三年，你过得像个正常人。': 'For twenty-three years, you lived like a normal person.',
+    '上了一所不好不坏的学校。做了份不好不坏的档案管理员工作。':
+      'A middling school. A middling job as an archivist.',
+    '你后来明白，这行是你自己挑的——你下意识想离档案近一点。':
+      'Later you understood you chose this line yourself — instinctively wanting to be near the archives.',
+    '（我一直觉得自己忘了一件很重要的事。）': '(I always feel I\'ve forgotten something important.)',
+    '（去体检的时候，医生问我有没有家族病史。我答不上来。）':
+      '(At my check-up the doctor asked about family history. I couldn\'t answer.)',
+    '（我甚至想不起我父亲长什么样。）': '(I can\'t even remember what my father looked like.)',
+    '相册还在。最后那页永远是空的。': 'The album is still there. The last page is always blank.',
+    '这二十三年，你把表从口袋里拿出来过三次。':
+      'In twenty-three years you took the watch out of your pocket three times.',
+    '第一次，是父亲走的那天。你站在最后面，没有拨。':
+      'The first was the day Father went. You stood at the back and didn\'t turn it.',
+    '第二次，自己的婚礼。你也没有拨。': 'The second was your own wedding. You didn\'t turn it there either.',
+    '（我怕。）': '(I\'m afraid.)',
+    '（不是怕改坏什么。是怕拨过去以后发现，我根本不知道该改哪一分钟。）':
+      '(Not of breaking something. Of turning it and finding I have no idea which minute to change.)',
+    '第三次，是今晚。二十三年来第一次，你拨了。':
+      'The third is tonight. The first time in twenty-three years, you turn it.',
+    '——因为今晚这个死者，你认识。': '— because you know tonight\'s victim.',
+    '今晚。观澜大厦。': 'Tonight. Guanlan Tower.',
+    '他叫陈放。': 'His name is Chen Fang.',
+    '九七年那间地下室里，他也在。门被撞开的那一瞬，你最后看见的是他冲进来的脸。':
+      'He was in that basement in \'97 too. The last thing you saw as the door burst open was his face, rushing in.',
+    '这二十三年，他每个月给你打一个电话。': 'For twenty-three years he phoned you once a month.',
+    '每次只说一句：「今年还没到时候。」': 'Every time just one line: "It\'s not time yet this year."',
+    '上周他打来，说的不是这句。': 'Last week he called, and it wasn\'t that line.',
+    '陈放': 'CHEN FANG',
+    '到时候了。': 'It\'s time.',
+    '观澜大厦，十七层。今晚八点。': 'Guanlan Tower, seventeenth floor. Eight tonight.',
+    '你要是不来，还得再等七十年。': 'If you don\'t come, it\'s another seventy years.',
+    '……谁说的？': '…Who said that?',
+    '你父亲。': 'Your father.',
+    '他挂了。': 'He hangs up.',
+    '挂了以后你才想起来，这二十三年，他从没多说过一个字。':
+      'Only after he hangs up do you realise he never said one word more than necessary, all these years.',
+    '你回拨过去。空号。': 'You call back. Disconnected.',
+    '通讯录里那个名字也没了。翻遍手机，只剩刚才这一通来电。':
+      'The name is gone from your contacts too. You search the whole phone — only that one incoming call remains.',
+    '（像有人把它从所有地方一起擦掉了。）': '(As if someone wiped it from everywhere at once.)',
+    '和父亲一样。': 'Just like Father.',
+    '（他不是死了。他是被「结掉」了。）': '(He isn\'t dead. He was "closed".)',
+    '表在口袋里，开始发烫。它认得这条路。': 'The watch warms in your pocket. It knows this road.',
+    '它不是要你救人。它是要你把账走完。': 'It doesn\'t want you to save anyone. It wants you to finish the account.',
+    '时序局 · 广播': 'CHRONO BUREAU · BROADCAST',
+    '编号 R-07，档案调阅许可已撤销。听见请停在原地等待回收。':
+      'Unit R-07, archive access revoked. If you hear this, stay where you are and await retrieval.',
+    '（编号 R-07。他们连编号都给我编好了。）': '(Unit R-07. They\'ve even assigned me a number.)',
+    '（……不对。）': '(…Wait.)',
+    '（我父亲那个盒子上，经办写的就是 R-07。）': '(On my father\'s box, "handled by" was R-07.)',
+    '（二十三年前，我还是个十七岁的孩子。）': '(Twenty-three years ago I was a seventeen-year-old kid.)',
+    '（那当时是谁签的字？）': '(Then who signed for it?)',
+    '（父亲流过十七遍，被删了。陈放也走到了尽头，也被删了。）':
+      '(Father paid seventeen passes and was deleted. Chen Fang ran out of road too, and was deleted.)',
+    '（同一个编号，同一种收场。那下一个是谁。）': '(Same number, same ending. So who\'s next.)',
+    '你低头看表。表壳背面那行字，还是只认得出一个「给」。':
+      'You look down at the watch. On the back, still only the first character: "To".',
+    '（听见了。所以我更得快点。）': '(I heard. So I have to be faster.)'
+  };
+
+  if (root.ECHO_I18N && root.ECHO_I18N.dict) {
+    for (var k in EN_STORY) {
+      if (EN_STORY.hasOwnProperty(k) && !root.ECHO_I18N.dict.hasOwnProperty(k)) {
+        root.ECHO_I18N.dict[k] = EN_STORY[k];
+      }
+    }
+    /* 字典变了，让 i18n.js 重建规范化索引 */
+    if (typeof root.ECHO_I18N.invalidate === 'function') root.ECHO_I18N.invalidate();
+  }
+  root.ECHO_I18N_STORY = EN_STORY;
+})(window);
+
 </script>
 <script>
 /* ==== inlined: src_timeline.js ==== */
@@ -4549,21 +5182,23 @@ function drawTransit(){
 function hud(){
   if(!G) return;
   var def=G.def;
-  $('lvlTag').textContent = def.tut ? 'TUTORIAL · '+def.name : 'CASE 0'+def.id+' · '+def.name;
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  $('lvlTag').textContent = def.tut ? 'TUTORIAL · '+_tw(def.name) : 'CASE 0'+def.id+' · '+_tw(def.name);
   var obj='';
-  (def.objectives||[]).forEach(function(o){ obj+='· '+o+'<br>'; });
-  obj += '<span style="color:#5f8f92">· '+(G.cur==='present'?'现在在闪光里':'过去在琥珀色里')+'</span>';
+  (def.objectives||[]).forEach(function(o){ obj+='· '+_tw(o)+'<br>'; });
+  obj += '<span style="color:#5f8f92">· '+_tw(G.cur==='present'?'现在在闪光里':'过去在琥珀色里')+'</span>';
   $('objTag').innerHTML=obj;
   var cl=$('clock');
   cl.textContent=hm(G.t);
   cl.className='mono'+(G.cur==='past'?' night':'')+((def.end-G.t)<5?' urgent':'');
   var left=def.end-G.t;
-  $('clockSub').textContent = left>0 ? '距离证据湮灭 '+Math.ceil(left)+' 分' : '证据已湮灭';
+  $('clockSub').textContent = left>0 ? _tw('距离证据湮灭')+' '+Math.ceil(left)+' '+_tw('分') : _tw('证据已湮灭');
   if(G.ticks){
     var _t=G.ticks[curTickIdx()]||G.t;
     cl.textContent=TL.hm(_t);
-    $('clockSub').textContent = '时序局 · '+STORY.heatLabel((G.heat&&G.heat.v)||0);
-    $('mind').textContent = (curTickIdx()<G.baseIdx) ? '回溯中 · 这一刻你不在场' : '';
+    $('clockSub').textContent = _tw('时序局')+' · '+_tw(STORY.heatLabel((G.heat&&G.heat.v)||0));
+    $('mind').textContent = (curTickIdx()<G.baseIdx) ? _tw('回溯中 · 这一刻你不在场') : '';
   renderGoals();
   }
   syncWatch();
@@ -4571,7 +5206,7 @@ function hud(){
   var inv='';
   (G.def.items||[]).forEach(function(it){
     if(G.layers[G.cur].taken[it.id]){
-      inv+='<div class="slot">物<b>'+it.name+'</b></div>';
+      inv+='<div class="slot">'+_tw('物')+'<b>'+_tw(it.name)+'</b></div>';
     }
   });
   $('inventory').innerHTML=inv;
@@ -4863,6 +5498,21 @@ function dlgAdvance(src){
 function nextDialog(){
   if(!DQ.length){ closeDialog(); return; }
   var l=DQ.shift();
+  /* 语言层：把所有要显示的文案先过一遍字典（zh 时原样返回） */
+  var _I = window.ECHO_I18N;
+  var _tx = _I ? function(s){ return _I.TH(s); } : function(s){ return s; };
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  if(l._localized){ l._localized = false; } else {
+    if(l.scene) l = { scene: _tw(l.scene), _localized: true };
+    else {
+      l = Object.assign({}, l, {
+        who: l.who ? _tw(l.who) : l.who,
+        text: l.text ? _tx(l.text) : l.text,
+        _localized: true
+      });
+      if(l._opts) l._opts = l._opts.map(function(o){ return Object.assign({}, o, { t: _tw(o.t) }); });
+    }
+  }
   // 幕标题：单独一种样式，居中大字
   if(l.scene){
     $('dialogWho').querySelector('.n').textContent='';
@@ -4938,8 +5588,8 @@ $('dialogL').addEventListener('click', function(ev){
 
 /* ------------------ 提示 & 弹字 ------------------ */
 var hintT=0, toastT=0;
-function showHint(s,ms){ var h=$('hint'); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000); }
-function toast(s){ var t=$('toast'); t.textContent=s; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2200); }
+function showHint(s,ms){ var h=$('hint'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000); }
+function toast(s){ var t=$('toast'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); t.textContent=s; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2200); }
 
 /* ------------------ 证据 ------------------ */
 function addEvidence(it){
@@ -5030,17 +5680,19 @@ function showClear(){
   });
   var q=G.def.quiz||[];
   var answered=0, right=0;
-  var qtag = q.length? '推理 '+ (save.quiz&&save.quiz[id]? save.quiz[id].right+'/'+save.quiz[id].total : '未作答') : '无推理题';
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  var qtag = q.length? _tw('推理')+' '+ (save.quiz&&save.quiz[id]? save.quiz[id].right+'/'+save.quiz[id].total : _tw('未作答')) : _tw('无推理题');
   $('clCase').textContent='CASE 0'+id;
-  $('clTitle').textContent = id===6?'结局':'现场已记录';
-  $('clStat').innerHTML = '用时 <span>'+Math.round(G.t-G.t0)+' 分</span> · 步数 <span>'+G.steps+'</span> · 回溯 <span>'+G.rewinds+'</span> 次<br>'+qtag;
+  $('clTitle').textContent = _tw(id===6?'结局':'现场已记录');
+  $('clStat').innerHTML = _tw('用时')+' <span>'+Math.round(G.t-G.t0)+' '+_tw('分')+'</span> · '+_tw('步数')+' <span>'+G.steps+'</span> · '+_tw('回溯')+' <span>'+G.rewinds+'</span> '+_tw('次')+'<br>'+qtag;
   var note='';
-  (FIXED[id]||[]).forEach(function(e){ note+='['+e.id+'] '+e.h+'\n'; });
-  $('clNote').textContent=note||'没有新的证物。';
-  $('btnRetry').textContent = '重做本关';
+  (FIXED[id]||[]).forEach(function(e){ note+='['+e.id+'] '+_tw(e.h)+'\n'; });
+  $('clNote').textContent=note||_tw('没有新的证物。');
+  $('btnRetry').textContent = _tw('重做本关');
   // 关卡数改成动态：只剩最后一关时才显示「看结局」
   var LAST = (id >= E.LEVELS.length) || (Object.keys(save.done).length >= E.LEVELS.length - 1);
-  $('btnNext').textContent = LAST ? '看结局' : '下一桩';
+  $('btnNext').textContent = LAST ? _tw('看结局') : _tw('下一桩');
   save.done[id]=true;
   if(save.unlocked<id+1) save.unlocked=id+1;
   persist();
@@ -5053,39 +5705,41 @@ var codexFromClear=false;
 function openCodex(fromClear){
   codexFromClear=!!fromClear;
   if(mode==='playing') mode='paused';
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
   var html='';
   var id=G?G.def.id:1;
   // 只显示本桩案件的卷宗 + 之前案件的摘要
   var mine=save.evidence['L'+id]||[];
-  html+='<div class="sect">本桩卷宗 · 已收录 '+mine.length+' 条</div>';
-  if(!mine.length) html+='<div class="empty">还没有证物。走过去，按 Z。</div>';
+  html+='<div class="sect">'+_tw('本桩卷宗')+' · '+_tw('已收录')+' '+mine.length+' '+_tw('条')+'</div>';
+  if(!mine.length) html+='<div class="empty">'+_tw('还没有证物。走过去，按 Z。')+'</div>';
   mine.forEach(function(e){
-    html+='<div class="evi"><div class="h">['+e.id+'] '+(e.h||'')+'</div><div class="b">'+(e.b||'')+'</div></div>';
+    html+='<div class="evi"><div class="h">['+e.id+'] '+_tw(e.h||'')+'</div><div class="b">'+_tw(e.b||'')+'</div></div>';
   });
   var others=Object.keys(save.evidence).filter(function(k){ return k!=='L'+id && save.evidence[k].length; });
   if(others.length){
-    html+='<div class="sect">往期卷宗</div>';
+    html+='<div class="sect">'+_tw('往期卷宗')+'</div>';
     others.forEach(function(k){
       html+='<div class="evi"><div class="h">'+k.replace('L','CASE 0')+'</div><div class="b">'+
-        save.evidence[k].map(function(e){ return '['+e.id+'] '+(e.h||''); }).join('<br>')+'</div></div>';
+        save.evidence[k].map(function(e){ return '['+e.id+'] '+_tw(e.h||''); }).join('<br>')+'</div></div>';
     });
   }
   // 推理题
   var q=G?G.def.quiz||[]:[];
   if(q.length){
-    html+='<div class="sect">推 理 题</div>';
+    html+='<div class="sect">'+_tw('推 理 题')+'</div>';
     q.forEach(function(item,i){
-      html+='<div class="qcard"><div class="qq">'+(i+1)+'. '+item.q+'</div>';
+      html+='<div class="qcard"><div class="qq">'+(i+1)+'. '+_tw(item.q)+'</div>';
       item.opts.forEach(function(o,j){
         var cls='opt', fb='';
         if(save.quiz&&save.quiz[id]&&save.quiz[id].picked&&save.quiz[id].picked[i]!==undefined){
           if(save.quiz[id].picked[i]===j){ cls+= (j===item.a)?' ok':' sel'; }
         } else if(save.quiz&&save.quiz[id]&&save.quiz[id].picked&&save.quiz[id].picked[i]===undefined && save.quiz[id].cur===i){ }
-        html+='<span class="'+cls+'" data-q="'+i+'" data-o="'+j+'">'+o+'</span>';
+        html+='<span class="'+cls+'" data-q="'+i+'" data-o="'+j+'">'+_tw(o)+'</span>';
       });
       var picked = (save.quiz&&save.quiz[id]&&save.quiz[id].picked)?save.quiz[id].picked[i]:undefined;
       if(picked!==undefined){
-        html+='<div class="fb '+(picked===item.a?'ok':'no')+'">'+(item.ok)+'</div>';
+        html+='<div class="fb '+(picked===item.a?'ok':'no')+'">'+_tw(item.ok)+'</div>';
       }
       html+='</div>';
     });
@@ -5120,14 +5774,16 @@ function closeCodex(){
 
 /* ------------------ 选关 ------------------ */
 function openLevels(){
-  var html='<h2 style="letter-spacing:8px;color:#8ff3e6;font-size:22px;margin-bottom:14px">案件列表</h2>';
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  var html='<h2 style="letter-spacing:8px;color:#8ff3e6;font-size:22px;margin-bottom:14px">'+_tw('案件列表')+'</h2>';
   E.LEVELS.forEach(function(d,i){
     var locked = (i+1)>save.unlocked;
     var done=!!save.done[d.id];
     html+='<div class="caseRow'+(locked?' locked':'')+(done?' done':'')+'" data-i="'+i+'">'+
       '<div class="no">CASE 0'+d.id+'</div>'+
-      '<div class="nm">'+d.name+'<small>'+d.place+'</small></div>'+
-      '<div class="st'+(done?' done':'')+'">'+(done?'已记录':(locked?'未解锁':'可调查'))+'</div></div>';
+      '<div class="nm">'+_tw(d.name)+'<small>'+_tw(d.place)+'</small></div>'+
+      '<div class="st'+(done?' done':'')+'">'+_tw(done?'已记录':(locked?'未解锁':'可调查'))+'</div></div>';
   });
   html+='<div style="text-align:right"><span class="btn dim" id="lvClose">返回</span></div>';
   $('levelsBox').innerHTML=html;
@@ -5440,6 +6096,8 @@ var PRO_EN = {
 /* 把 PROLOGUE 拆成「行 + 背景时间线」 */
 function proBuild(){
   var list = (window.STORY && STORY.PROLOGUE) ? STORY.PROLOGUE : [];
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
   var lines = [], bgs = [], cur = 'archive';
   list.forEach(function(it){
     if(!it) return;
@@ -5448,7 +6106,7 @@ function proBuild(){
       bgs.push(cur);
     }
     if(it.scene){
-      lines.push({ kind:'scene', text:it.scene, bg:cur });
+      lines.push({ kind:'scene', text:_tw(it.scene), bg:cur });
     }
     if(it.text != null){
       var t = it.text, kind = 'narr';
@@ -5456,7 +6114,7 @@ function proBuild(){
       if(/时序局|广播/.test(who))      kind = 'sys';           // 系统广播
       else if(/^[（(]/.test(t))        kind = 'think';         // 内心独白
       else if(who)                     kind = 'say';           // 有名有姓的台词
-      lines.push({ kind:kind, text:t, who:who, bg:cur });
+      lines.push({ kind:kind, text:_tw(t), who:_tw(who), bg:cur });
     }
   });
   if(!bgs.length) bgs = ['archive'];
@@ -5985,17 +6643,19 @@ function onCaught(){
 
   /* 结算面板 */
   var d = E.LEVELS[li];
-  $('ctCase').textContent = 'CASE ' + String(li+1).padStart(2,'0') + ' · ' + d.name;
-  $('ctTitle').textContent = '你被抓住了';
-  $('ctStat').innerHTML = '被按住的时刻　<b>' + at + '</b><br>' +
-    '时序局的清道员在 <b>' + at + '</b> 这一层等到了你。';
-  $('ctNote').innerHTML = '证据没有带走。这一关的档案、看清的过去，全部作废。<br>' +
-    '<span style="color:#8ff3e6">「踩到的门只会把你甩到别的时候——被抓是另一回事。」</span>';
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  $('ctCase').textContent = 'CASE ' + String(li+1).padStart(2,'0') + ' · ' + _tw(d.name);
+  $('ctTitle').textContent = _tw('你被抓住了');
+  $('ctStat').innerHTML = _tw('被按住的时刻')+'　<b>' + at + '</b><br>' +
+    _tw('时序局的清道员在')+' <b>' + at + '</b> '+_tw('这一层等到了你。');
+  $('ctNote').innerHTML = _tw('证据没有带走。这一关的档案、看清的过去，全部作废。')+'<br>' +
+    '<span style="color:#8ff3e6">'+_tw('「踩到的门只会把你甩到别的时候——被抓是另一回事。」')+'</span>';
 
   /* 演一小段，再弹结算 */
   $('hud').classList.add('show');
   flashA = 1.0;
-  toast('他碰到你了。');
+  toast(_tw('他碰到你了。'));
 
   setTimeout(function(){
     if(mode !== 'caught') return;
@@ -6022,14 +6682,16 @@ function renderTimeline(){
   if(!G) return;
   var T=ticks(), cur=curTickIdx(), def=G.def;
   var cover=def.cover||[];
-  $('tlTitle').textContent='时隙 · '+def.name;
-  $('tlSub').textContent='挑任意一刻跳过去。跳得越远，时序局越快找到你。';
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  $('tlTitle').textContent=_tw('时隙')+' · '+_tw(def.name);
+  $('tlSub').textContent=_tw('挑任意一刻跳过去。跳得越远，时序局越快找到你。');
   $('tlNow').textContent=TL.hm(T[cur]);
   $('tlCoverN').textContent=cover.filter(function(c){return c!==cur;}).length;
 
   var hv=(G.heat&&G.heat.v)||0;
   var stage=STORY.heatStage(hv);
-  $('tlHeatLb').textContent=STORY.heatLabel(hv);
+  $('tlHeatLb').textContent=_tw(STORY.heatLabel(hv));
   $('tlHeatLb').style.color = stage==='danger'?'#ff7a7a':(stage==='alert'?'#ffd166':'#7ff0e6');
   $('tlHeatBar').firstElementChild.style.width=hv+'%';
 
@@ -6048,12 +6710,12 @@ function renderTimeline(){
     if(!chk.ok && i!==cur) tk.classList.add('lock');
     tk.style.left = (n===1?50:(i/(n-1)*100))+'%';
     tk.innerHTML='<div class="dot"></div><div class="lb">'+TL.hm(T[i])+'</div>';
-    tk.title = (cover.indexOf(i)>=0?'有掩护 · ':'') + TL.hm(T[i]);
+    tk.title = (cover.indexOf(i)>=0? _tw('有掩护')+' · ':'') + TL.hm(T[i]);
     (function(idx){
       tk.addEventListener('click', function(){
         var c=TL.canJump(G,idx);
         if(!c.ok){ toast(c.why); return; }
-        if(idx===curTickIdx()){ toast('你已经在这一刻了。'); return; }
+        if(idx===curTickIdx()){ toast(_tw('你已经在这一刻了。')); return; }
         closeTimeline();
         jumpTo(idx,'watch');
       });
@@ -6385,16 +7047,19 @@ function tutTipRender(){
 
   var bub = $('tutBubble'), arrow = $('tutArrow'), scrim = $('tutScrim');
   /* 文案 */
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  var _tx = _I ? function(s){ return _I.TH(s); } : function(s){ return s; };
   var q = function(id){ return bub ? bub.querySelector('.'+id) : null; };
   if(q('tb-step'))  q('tb-step').textContent  = 'STEP ' + (tutStep+1) + '/' + steps.length;
   var leadEl = q('tb-lead');
   if(leadEl){
-    if(st.lead){ leadEl.innerHTML = st.lead; leadEl.style.display = 'block'; }
+    if(st.lead){ leadEl.innerHTML = _tx(st.lead); leadEl.style.display = 'block'; }
     else { leadEl.style.display = 'none'; }
   }
-  if(q('tb-title')) q('tb-title').textContent = st.title;
-  if(q('tb-body'))  q('tb-body').innerHTML    = st.body;
-  if(q('tb-hint'))  q('tb-hint').innerHTML    = '👉 ' + st.hint;
+  if(q('tb-title')) q('tb-title').textContent = _tw(st.title);
+  if(q('tb-body'))  q('tb-body').innerHTML    = _tx(st.body);
+  if(q('tb-hint'))  q('tb-hint').innerHTML    = '👉 ' + _tx(st.hint);
 
   /* 定位箭头（两种坐标系都先换算成 #tutTip 的局部坐标） */
   var aim = st.aim;
@@ -6551,10 +7216,13 @@ function tutRender(){
   var st=tutStepsOf(tutIsTouch())[tutStep];
   if(!st){ tutEnd(true); return; }
   bar.classList.add('show');
+  var _I = window.ECHO_I18N;
+  var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
+  var _tx = _I ? function(s){ return _I.TH(s); } : function(s){ return s; };
   $('tutStep').textContent='STEP '+(tutStep+1)+'/'+tutStepsOf(tutIsTouch()).length;
-  $('tutTitle').textContent=st.title;
-  $('tutBody').innerHTML=st.body;
-  $('tutHint').innerHTML='▸ '+st.hint;
+  $('tutTitle').textContent=_tw(st.title);
+  $('tutBody').innerHTML=_tx(st.body);
+  $('tutHint').innerHTML='▸ '+_tx(st.hint);
   var dots=$('tutDots').children;
   for(var i=0;i<dots.length;i++){
     dots[i].className = i<tutStep?'ok':(i===tutStep?'on':'');
@@ -6688,6 +7356,20 @@ bind('watch', function(){
 bind('tlClose', function(){ closeTimeline(); });
 bind('tutSkip', function(){ tutEnd(false); });
 bind('btnCont', function(){ closeAll(); startLevel(Math.min(save.unlocked-1, E.LEVELS.length-1)); });
+
+/* 语言切换：zh ↔ en。切换后整页重新翻译一遍，
+   并把当前菜单/提示重新渲染（很多文案是 JS 拼出来的）。 */
+bind('btnLang', function(){
+  var I = window.ECHO_I18N;
+  if(!I) return;
+  var next = (I.lang() === 'en') ? 'zh' : 'en';
+  I.setLang(next);
+  refreshMenu();          // 重新渲染菜单里的统计数字
+  if(typeof refreshLevels === 'function') { try{ refreshLevels(); }catch(e){} }
+  var nowEl = $('mmLangNow');
+  if(nowEl) nowEl.textContent = (next === 'en') ? 'ENGLISH' : '中文';
+  toast(next === 'en' ? 'Language: English' : '语言：中文');
+});
 
 /* 清除存档：二段确认，防手滑 */
 var _clearArm = 0;
