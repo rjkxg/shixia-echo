@@ -219,6 +219,8 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 #goalList .gbNum{color:#6fa8ad;margin-right:3px}
 #goalList .gbSub{display:block;font-size:10.5px;color:#6d9498;padding-left:0;margin-top:-1px}
 body.tut-on #goalBox,body.hastouch #goalBox{display:none}
+/* 教程里整屏都是 2D 网格和引导条，角落那行键位提示就别站着了 */
+body.tut-on #keysHint{display:none}
 /* 游戏内提示（非新手教程）：只有新手教程才用平面层。
    这里改成半透明的纯文字浮条，不再是一块不透明的横条压在 3D 画面上。 */
 #hint{position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:72vw;text-align:center;
@@ -8052,7 +8054,7 @@ var TUT = {
 var TUT_STEPS_PC = [
   {
     title: '走 · 移动',
-    body: '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。',
+    body: '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——W 永远是你看到的前方。',
     hint: '按 <b>W</b> 往上走一格，踩到那块深色印子上。',
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
