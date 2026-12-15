@@ -708,8 +708,8 @@ body.hastouch #touch{display:block !important}
 /* 右半屏：拖动转视角（明日之后式） */
 #lookPad{position:absolute;top:0;right:0;width:56%;height:100%;
   z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;
-  background:transparent}
-body.hastouch #acts{position:relative;z-index:3}
+  background:transparent;pointer-events:auto}
+body.hastouch #acts{z-index:3}
 #lookPad span{position:absolute;right:14px;top:12px;font-size:11px;opacity:.28;
   color:#cfe;letter-spacing:1px;pointer-events:none;
   transition:opacity .25s}
@@ -718,7 +718,7 @@ body.hastouch #acts{position:relative;z-index:3}
 #camReset{position:absolute;right:16px;bottom:calc(50% - 24px);width:44px;height:44px;
   border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;
   background:rgba(20,34,48,.55);border:1px solid rgba(120,200,255,.35);
-  color:#9fd8ff;font-size:18px;line-height:1;touch-action:none}
+  color:#9fd8ff;font-size:18px;line-height:1;touch-action:none;pointer-events:auto}
 #camReset:active{background:rgba(60,140,200,.6)}
 body.hastouch #touch.hide{display:none!important}
 
@@ -1505,6 +1505,9 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   #acts{right:12px;bottom:12px;grid-template-columns:repeat(2,46px);gap:7px}
   #acts .tb{width:46px;height:46px;font-size:9px;border-width:1.5px}
   #acts .tb b{font-size:15px}
+  /* 矮屏横屏：视角归位键挪到动作键上方，别跟右下那一坨撞一起 */
+  #camReset{right:12px;top:auto;bottom:calc(12px + 46px*3 + 7px*2 + 10px);
+    width:38px;height:38px;font-size:16px}
 }
 
 </style>
@@ -6928,6 +6931,11 @@ function addEvidence(it){
 function closeAll(){
   ['titleL','levelsL','helpL','menuL','codexL','clearL','dialogL','endingL','caughtL'].forEach(function(id){ $(id).classList.remove('show'); });
   $('hud').classList.remove('show');
+  /* 切界面时把这些浮层文字也收掉，别让上一屏的提示/弹字留在新界面上 */
+  ['hint','toast','tutBar','tutTip','tlPanel'].forEach(function(id){
+    var el=$(id); if(el) el.classList.remove('show');
+  });
+  var _w=$('watch'); if(_w) _w.classList.remove('show');
 }
 
 function cabinetUnlocked(){
@@ -7028,6 +7036,8 @@ var codexFromClear=false;
 function openCodex(fromClear){
   codexFromClear=!!fromClear;
   if(mode==='playing') mode='paused';
+  /* 标题/选关/帮助还开着时不要和档案叠在一起（菜单入口已经自己关过 menuL） */
+  ['titleL','levelsL','helpL'].forEach(function(id){ var el=$(id); if(el) el.classList.remove('show'); });
   var _I = window.ECHO_I18N;
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
   var html='';
@@ -7110,6 +7120,7 @@ function openLevels(){
   });
   html+='<div style="text-align:right"><span class="btn dim" id="lvClose">返回</span></div>';
   $('levelsBox').innerHTML=html;
+  var _tl=$('titleL'); if(_tl) _tl.classList.remove('show');
   $('levelsL').classList.add('show');
   Array.prototype.forEach.call($('levelsBox').querySelectorAll('.caseRow'), function(el){
     el.onclick=function(){
@@ -8620,7 +8631,7 @@ window.addEventListener('keydown', function(e){
   if(mode==='dialog'){ if(e.key===' '||e.key==='z'||e.key==='Z'||e.key==='Enter'){ e.preventDefault(); dlgAdvance('key'); } return; }
   if(e.key==='j'||e.key==='J'){ if(G && (mode==='playing'||mode==='paused'||mode==='clear')){ e.preventDefault(); openCodex(mode==='clear'); } return; }
   if(e.key==='m'||e.key==='M'){ e.preventDefault(); toggleMinimap(); return; }
-  if(e.key==='h'||e.key==='H'){ e.preventDefault(); if(mode==='playing') mode='paused'; $('helpL').classList.add('show'); return; }
+  if(e.key==='h'||e.key==='H'){ e.preventDefault(); if(mode==='playing') mode='paused'; if(mode==='title'){ $('titleL').classList.remove('show'); } $('helpL').classList.add('show'); return; }
   if(mode!=='playing') return;
   if(KEY[e.key]){ e.preventDefault(); move(resolveDir(KEY[e.key])); return; }
   if(e.key==='z'||e.key==='Z'||e.key===' '){ e.preventDefault(); interact(); return; }
@@ -8721,11 +8732,11 @@ bind('btnClearSave', function(){
   }, 3200);
 });
 bind('btnCases', openLevels);
-bind('btnHelp', function(){ $('helpL').classList.add('show'); });
-bind('btnHelpClose', function(){ $('helpL').classList.remove('show'); if(!G) mode='title'; else mode='playing'; });
+bind('btnHelp', function(){ $('titleL').classList.remove('show'); $('helpL').classList.add('show'); });
+bind('btnHelpClose', function(){ $('helpL').classList.remove('show'); if(!G){ showMenu(); } else mode='playing'; });
 bind('mResume', function(){ $('menuL').classList.remove('show'); mode='playing'; });
 bind('mCodex', function(){ $('menuL').classList.remove('show'); openCodex(false); });
-bind('mHelp', function(){ $('menuL').classList.remove('show'); $('helpL').classList.add('show'); });
+bind('mHelp', function(){ $('menuL').classList.remove('show'); $('titleL').classList.remove('show'); $('helpL').classList.add('show'); });
 bind('mRewind', function(){ $('menuL').classList.remove('show'); mode='playing'; rewind(); });
 bind('mTitle', function(){ showMenu(); });
 bind('btnRetry', function(){ closeAll(); startLevel(G?G.li:0); });
