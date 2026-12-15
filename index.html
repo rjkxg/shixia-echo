@@ -515,13 +515,17 @@ html.rot #acts{
   max-width:calc(100% - 24px) !important;
 }
 html.rot #acts .btn,
-html.rot #acts button{
+html.rot #acts button,
+html.rot #acts .tb{
   width:50px !important;
   height:50px !important;
   min-width:50px !important;
   min-height:50px !important;
+  max-width:50px !important;
+  max-height:50px !important;
   font-size:11px !important;
   padding:0 !important;
+  flex:0 0 auto !important;
 }
 
 /* HUD：贴顶横条，同样 absolute */
@@ -533,15 +537,29 @@ html.rot #hud{
 }
 html.rot #hud *{ font-size:10px !important }
 
-/* 视角摇杆/移动键这类，统一收进可视区 */
+/* 视角拖动区：旋转态下保持「右半屏」的拖动语义，
+   不要缩成一个小方块（原来写死 max-width:120px 会让拖视角的手感碎掉）。 */
 html.rot #lookPad{
   position:absolute !important;
-  right:12px !important;
-  bottom:calc(12px + 114px) !important;
+  right:0 !important;
+  top:0 !important;
   left:auto !important;
-  top:auto !important;
-  max-width:120px !important;
-  max-height:120px !important;
+  bottom:auto !important;
+  width:56% !important;
+  height:100% !important;
+  max-width:none !important;
+  max-height:none !important;
+}
+/* 旋转态下 fixed + inset:0 会按旋转后的坐标系算出一个歪矩形，
+   触屏层就量不到尺寸（按钮全 0×0、看不见）。改成相对 body 的 absolute 铺满，
+   和 #tutTip 一样用宽高写死（body 已经是 100vh×100vw）。 */
+html.rot #touch{
+  position:absolute !important;
+  inset:auto !important;
+  left:0 !important;
+  top:0 !important;
+  width:100% !important;
+  height:100% !important;
 }
 html.rot #camReset{
   position:absolute !important;
@@ -686,7 +704,7 @@ body.mode-title #cv3d,body.mode-dialog #cv3d{opacity:.55}
 
 /* ───── 触屏控件（只在触屏设备显示）───── */
 #touch{position:fixed;inset:0;z-index:30;pointer-events:none;display:none}
-body.hastouch #touch{display:block}
+body.hastouch #touch{display:block !important}
 /* 右半屏：拖动转视角（明日之后式） */
 #lookPad{position:absolute;top:0;right:0;width:56%;height:100%;
   z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;
@@ -703,17 +721,6 @@ body.hastouch #acts{position:relative;z-index:3}
   color:#9fd8ff;font-size:18px;line-height:1;touch-action:none}
 #camReset:active{background:rgba(60,140,200,.6)}
 body.hastouch #touch.hide{display:none!important}
-
-/* 左下：虚拟摇杆 */
-  background:radial-gradient(circle,rgba(60,200,210,.10),rgba(10,30,34,.45));
-  border:2px solid rgba(120,230,240,.28);pointer-events:auto;touch-action:none;
-  box-shadow:0 0 22px rgba(60,200,210,.14) inset}
-  border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(160,245,255,.85),rgba(40,150,170,.55));
-  border:2px solid rgba(180,250,255,.55);box-shadow:0 0 16px rgba(90,220,240,.5);
-  transition:transform .06s linear}
-  border-radius:50%;background:rgba(160,240,250,.5)}
-/* 摇杆四向小箭头，提示能往哪拖 */
-  font-family:Consolas,monospace}
 
 /* 右下：动作按钮 */
 #acts{position:fixed;right:20px;bottom:24px;display:grid;grid-template-columns:repeat(2,58px);
