@@ -661,18 +661,17 @@ html.rot #levelsL .caseRow .st{ order:2 !important; margin-left:auto !important 
   transition:width .18s ease, height .18s ease, right .18s ease, top .18s ease,
              border-radius .18s ease, background .18s ease;
 }
-/* 教程阶段要讲网格规则，用原来的全屏 */
+/* 教程阶段要讲网格规则，用原来的全屏；同时 3D 画面全程让开。
+   注意：只藏"看得见"的那一层，元素本身还在、还能接 pointer 事件，
+   否则触屏点地寻路（绑在 #cv3d 上）会失效。 */
 body.tut-on #cv{
   right:0 !important; top:0 !important;
   width:100vw !important; height:100vh !important;
-  border-radius:0; border:none; box-shadow:none; background:transparent;
+  border-radius:0; border:none; box-shadow:none; background:rgba(5,14,16,.62);
   z-index:1;
+  transition:none;   /* 教程一进来就要满屏，别从小地图滑过去 */
 }
-/* 教程后段（拨怀表 / 拨信号钟 / 开柜子）只看 2D 网格，3D 画面让开。
-   注意：只藏"看得见"的那一层，元素本身还在、还能接 pointer 事件，
-   否则触屏点地寻路（绑在 #cv3d 上）会失效。 */
-body.tut-on.tut-no3d #cv3d{ opacity:0 !important; pointer-events:auto; }
-body.tut-on.tut-no3d #cv{ background:rgba(5,14,16,.62); }
+body.tut-on #cv3d{ opacity:0 !important; pointer-events:auto; }
 /* 按 M 切成全屏速览时：盖在上面但半透明 */
 body.cv-full #cv{
   right:0 !important; top:0 !important;
@@ -8064,12 +8063,6 @@ var TUT_STEPS_PC = [
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
   {
-    title: '转 · 视角',
-    body: '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
-    hint: '按住左键在屏幕上拖一下。',
-    need: function(){ return G && (G.tutLooked || window.__tutLooked); }
-  },
-  {
     title: '拨 · 时隙怀表',
     body: '你手上有一只<b>时隙怀表</b>。点它——或者按 <b>V</b>——就<b>就地跳进过去</b>，再点一下就回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。',
     hint: '按 <b>V</b>，或者点右下角那只表。',
@@ -8083,7 +8076,7 @@ var TUT_STEPS_PC = [
   },
   {
     title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
     hint: '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。',
     need: function(){ return G && G.cabinetDone; }
   }
@@ -8107,13 +8100,6 @@ var TUT_STEPS_TOUCH = [
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
   {
-    title: '转 · 拖动屏幕',
-    body: '在画面上<b>直接滑动</b>就能转视角（按钮那几块除外）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。',
-    hint: '在屏幕中间划一下，把镜头转开。',
-    aim: { sel: 'cv3d', pos: 'mid', label: '在这里滑动' },
-    need: function(){ return G && (G.tutLooked || window.__tutLooked); }
-  },
-  {
     title: '拨 · 右下怀表',
     body: '右下角那只<b>怀表</b>点一下，就<b>就地跳进过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。',
     hint: '点下面闪光的那个按钮。',
@@ -8129,7 +8115,7 @@ var TUT_STEPS_TOUCH = [
   },
   {
     title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
     hint: '点下面柜子旁边的地面走过去，再点 <b>◇ 调查</b>。教程结束。',
     aim: { sel: 'actInteract', label: '调查键' },
     need: function(){ return G && G.cabinetDone; }
@@ -8362,8 +8348,6 @@ function tutRender(){
   for(var i=0;i<dots.length;i++){
     dots[i].className = i<tutStep?'ok':(i===tutStep?'on':'');
   }
-  /* 教程后段（第 4 步起：拨怀表 / 拨信号钟 / 开柜子）不再需要 3D 画面，把 3D 层让开 */
-  document.body.classList.toggle('tut-no3d', tutStep >= 3);
   // 步骤切换时闪一下
   if(tutShown!==tutStep){
     tutShown=tutStep;
@@ -8400,7 +8384,7 @@ function tutTick(){
 
 function tutEnd(silent){
   tutOn=false;
-  document.body.classList.remove('tut-on','tut-focus','tut-no3d');
+  document.body.classList.remove('tut-on','tut-focus');
   var _tt = $('tutTip'); if(_tt) _tt.classList.remove('show');
   document.dispatchEvent(new Event('tut-stage-change'));
   $('tutBar').classList.remove('show');
