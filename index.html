@@ -6529,6 +6529,11 @@ function stepTime(m){
   if(G.mode==='over'){ timeUp(); }
 }
 
+/* 主角移动速度上限：每走一格最少间隔多少秒 —— 和清道员 SWEEPER.stepTime 对齐，
+   谁也不能更快。按住方向键也会被节流到这个上限。 */
+var PLAYER_STEP_MIN = 0.62;
+var _playerMoveAt = 0;
+
 function move(dir){
   if(mode!=='playing'||!G) return;
   G.dir[G.cur]=dir;
@@ -6542,6 +6547,10 @@ function move(dir){
   if(E.hasAt(G.def.doors,nx,ny)){
     enterOther(true); return;
   }
+  // 速度上限：上一次迈步到现在不到 PLAYER_STEP_MIN 就不走（转向仍然记下）
+  var tn = now();
+  if(tn - _playerMoveAt < PLAYER_STEP_MIN * 1000) return;
+  _playerMoveAt = tn;
   p[0]=nx; p[1]=ny;
   stepTime(0.25);
   hud();
@@ -7238,7 +7247,7 @@ function startAutoWalk(to){
     if(np[0]===autoWalk.to[0] && np[1]===autoWalk.to[1]) stopAutoWalk();
   };
   tick();                                          // 立刻走第一步，手感不延迟
-  if(autoWalk) autoWalk.timer = setInterval(tick, 150);
+  if(autoWalk) autoWalk.timer = setInterval(tick, Math.round(PLAYER_STEP_MIN * 1000) + 20);
 }
 
 function touchMove(dir){
