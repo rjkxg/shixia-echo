@@ -4819,6 +4819,171 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   root.CHASER = CHASER;
   root.makeChaser = makeChaser;
   root.chaserTick = chaserTick;
+
+  /* =====================================================================
+     实体清道员（走路的那个）
+     —— 跟上面的「时间轴追捕」是两码事：
+        上面的只看刻度索引；这个在【房间里】真的走路，
+        从门进来，铺开一条 A* 路径，追玩家所在的那一格。
+        被抓的唯一条件：清道员和玩家占【同一格 · 同一层】。
+     ===================================================================== */
+  var SWEEPER = {
+    minDelay: 22,        // 开局后最短多少秒才可能从门里进来
+    maxDelay: 70,        // 最长等多久
+    stepTime: 0.62,      // 走一格要多久（玩家差不多）
+    repathTime: 0.35,    // 每次重算路径的间隔（秒）
+    gatedEvery: 24       // 多久把「门」重新"刷"一次（换门进来）
+  };
+
+  /* 用 BFS 找一条从 from 到 to 的路，返回 [[x,y],...]（不含起点）。走不通返回 null。 */
+  function bfsPath(def, pos, layer, from, to) {
+    var map = def.map, H = map.length;
+    var W = map[0].length;
+    var solid = [];
+    for (var x = 0; x < W; x++) { solid[x] = []; }
+    var crates = (layer.crates || []);
+    function isSolid(x, y) {
+      if (x < 0 || y < 0 || x >= W || y >= H) return true;
+      var c = map[y][x];
+      if (c === '#' || c === 'M') return true;
+      for (var i = 0; i < crates.length; i++) {
+        if (crates[i][0] === x && crates[i][1] === y) return true;
+      }
+      return false;
+    }
+    var key = function (x, y) { return x + ',' + y; };
+    var q = [[from[0], from[1]]], prev = {}, seen = {};
+    seen[key(from[0], from[1])] = true;
+    var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    while (q.length) {
+      var cur = q.shift();
+      if (cur[0] === to[0] && cur[1] === to[1]) {
+        // 回溯：prev[k] 记录的是「走到 k 那一步的前一格」。
+        // 从终点一路往回 unshift，结果正好是 [起点的下一格, ..., 终点的前一格]，
+        // 所以最后再把终点本身补上，才是完整的一条路。
+        var path = [], k = key(cur[0], cur[1]);
+        while (prev[k]) {
+          path.unshift([prev[k][0], prev[k][1]]);
+          k = key(prev[k][0], prev[k][1]);
+        }
+        // 去掉起点（它恰好是回溯的第一个元素，若存在）
+        if (path.length && path[0][0] === from[0] && path[0][1] === from[1]) path.shift();
+        // 补上终点（如果还没在末尾）
+        var tail = path[path.length - 1];
+        if (!tail || tail[0] !== to[0] || tail[1] !== to[1]) path.push([to[0], to[1]]);
+        return path;
+      }
+      for (var d = 0; d < 4; d++) {
+        var nx = cur[0] + dirs[d][0], ny = cur[1] + dirs[d][1];
+        var nk = key(nx, ny);
+        if (seen[nk] || isSolid(nx, ny)) continue;
+        seen[nk] = true;
+        prev[nk] = cur;
+        q.push([nx, ny]);
+      }
+    }
+    return null;
+  }
+
+  /* 找所有「门」格（def.doors 里能站上去的） */
+  function doorCells(def, layer) {
+    var out = [];
+    var ds = def.doors || [];
+    for (var i = 0; i < ds.length; i++) {
+      var d = ds[i];
+      var c = def.map[d[1]] && def.map[d[1]][d[0]];
+      if (c && c !== '#' && c !== 'M') out.push([d[0], d[1]]);
+    }
+    if (!out.length) {
+      // 兜底：扫描地图里能站的地板格，取离玩家最远的一个
+      var h = def.map.length, w = def.map[0].length;
+      for (var yy = 1; yy < h - 1; yy++) {
+        for (var xx = 1; xx < w - 1; xx++) {
+          var ch = def.map[yy][xx];
+          if (ch !== '#' && ch !== 'M') out.push([xx, yy]);
+        }
+      }
+    }
+    return out;
+  }
+
+  /* 新建一个实体清道员。所有随机都发生在这一关开始时——
+     所以同一关重开，进门的时刻和门都不一样。 */
+  function makeSweeper(S) {
+    var def = S.def;
+    var cells = doorCells(def, S.layers.present);
+    var door = cells[Math.floor(Math.random() * cells.length)] || def.spawn.slice();
+    return {
+      on: false,                    // 还没进门
+      x: door[0], y: door[1],
+      door: door,
+      layer: 'present',             // 只在「现在」层走动
+      delay: SWEEPER.minDelay + Math.random() * (SWEEPER.maxDelay - SWEEPER.minDelay),
+      wait: 0,                      // 累计等待秒数
+      path: null,                   // 当前路径
+      stepT: 0,                     // 这格走了多久
+      repath: 0,
+      faceX: 0, faceY: 1,
+      caughtHere: false
+    };
+  }
+
+  /* 每帧驱动实体清道员。返回 {spawned, moved, same}：
+     spawned = 这一帧刚从门里进来；same = 跟玩家同一格（只有这时才判被抓）。 */
+  function sweeperTick(S, dt) {
+    var w = S.sweeper;
+    if (!w) w = S.sweeper = makeSweeper(S);
+    var res = { spawned: false, moved: false, same: false, near: false };
+    if (w.stopped || S.caughtEnd) return res;   // 已经抓到/这一关结束了，别再动
+    if (!w.on) {
+      w.wait += dt;
+      if (w.wait >= w.delay) {
+        w.on = true;
+        w.spawned = true;
+        res.spawned = true;
+      } else {
+        return res;
+      }
+    }
+    var cur = S.cur;
+    var p = S.pos[cur];
+    // 玩家换层了（去了过去）。清道员只在「现在」层走，
+    // 这样它不会"隔层抓人"——只有同层同格才判被抓。
+    if (w.layer !== cur) {
+      res.same = false;
+      // 仍然让它沿着路径走（其它层也能看见它）
+    }
+    var target = [p[0], p[1]];
+    // 定时重算路径（玩家会动）
+    w.repath -= dt;
+    var needPath = !w.path || !w.path.length || w.repath <= 0;
+    if (needPath) {
+      w.repath = SWEEPER.repathTime;
+      var path = bfsPath(S.def, null, S.layers[w.layer], [w.x, w.y], target);
+      w.path = path || [];
+    }
+    if (w.path && w.path.length) {
+      w.stepT += dt;
+      if (w.stepT >= SWEEPER.stepTime) {
+        w.stepT = 0;
+        // 下一格
+        var next = w.path.shift();
+        if (next) {
+          w.faceX = next[0] - w.x; w.faceY = next[1] - w.y;
+          w.x = next[0]; w.y = next[1];
+          res.moved = true;
+        }
+      }
+    }
+    // 被抓条件：同层 + 同格
+    res.same = (w.layer === cur) && (w.x === p[0] && w.y === p[1]);
+    res.near = (w.layer === cur) && (Math.abs(w.x - p[0]) + Math.abs(w.y - p[1]) <= 1);
+    return res;
+  }
+
+  root.SWEEPER = SWEEPER;
+  root.makeSweeper = makeSweeper;
+  root.sweeperTick = sweeperTick;
 })(window);
 
 </script>
@@ -5953,6 +6118,11 @@ function newRun(li){
   G.chaser = window.makeChaser(G.baseIdx, G.ticks.length);
   G.chaser.on = false;
 
+  // 实体清道员：会从门里走进来，在房间里真的走动。
+  // 每次开这一关都随机（进门时刻 + 哪扇门），同一关重开也不会一样。
+  G.sweeper = window.makeSweeper(G);
+  G.sweeperCaught = false;
+
   mode='playing';
   closeAll();
   $('hud').classList.add('show');
@@ -6492,7 +6662,9 @@ function enterOther(byForce, via){
     setTimeout(function(){ toast(STORY.pickLine(STORY.heatStage(G.heat.v), T[idx])); }, 900);
   }
   // 被甩得太狠，直接暴露
-  if(G.heat && G.heat.v>=99){
+  // —— 按「只有清道员和玩家重叠才算被抓」：热度再高也不再自己抓人，
+  //    只交给空间判定（见 chaserHunt 里的 sweeperTick）。
+  if(false && G.heat && G.heat.v>=99){
     setTimeout(function(){ if(mode==='playing') onCaught(); }, 1100);
   }
 }
@@ -7701,7 +7873,23 @@ function unblockTick(){
 }
 
 function chaserHunt(){
-  if(!G || !G.chaser) return;
+  if(!G) return;
+
+  // —— 实体清道员：在房间里真的走动，从门进来 ——
+  // 只有「和玩家同一格、同一层」才判被抓。
+  if(G.sweeper && window.sweeperTick){
+    var sw = window.sweeperTick(G, 0.016);
+    if(sw && sw.spawned){
+      toast('门开了。有人走了进来。');
+    }
+    if(sw && sw.same && !G.sweeperCaught && mode==='playing'){
+      G.sweeperCaught = true;
+      onCaught();
+      return;
+    }
+  }
+
+  if(!G.chaser) return;
   var c=G.chaser;
   // 跳够次数就入场（不看 mode，免得玩家停在面板里时永远触发不了）
   if(!c.on && c.jumps>=CHASER.spawnAfter){
@@ -7718,13 +7906,8 @@ function chaserHunt(){
   }
   var r=window.chaserTick(G, 0.016);
   if(!r) return;
-  if(r.same && !c.caughtThisTick){
-    c.caughtThisTick=true;
-    // 同一刻撞上 → 直接被抓
-    if(G.heat) G.heat.v=100;
-  } else if(!r.same){
-    c.caughtThisTick=false;
-  }
+  // 「同刻撞上」不再直接判被抓 —— 抓人只认空间上「清道员和玩家重叠」
+  // （见上面 sweeperTick 的 same）。这里只保留它靠近时的提示。
   if(r.moved && r.near){
     toast(CHASER.nearLine);
   }
@@ -7746,10 +7929,10 @@ function huntTick(){
     toast(STORY.pickLine(stage, h.v/100));
   }
 
-  // 满格：被抓
+  // 满格：被抓 —— 按「只有清道员和玩家重叠才算被抓」改为只提示
   if(h.v>=99.5 && !h.caught){
     h.caught=true;
-    onCaught();
+    toast('时序局的读数满了——他们知道你在这一层。');
   }
 }
 
@@ -7773,6 +7956,7 @@ function onCaught(){
   var _tt = $('tutTip'); if(_tt) _tt.classList.remove('show');
   document.body.classList.remove('tut-focus');
   if(G.chaser){ G.chaser.on = false; }
+  if(G.sweeper){ G.sweeper.stopped = true; }   // 抓到的那一刻清道员也停住
   if(G.heat){ G.heat.caught = true; }
 
   G.caughtCount = (G.caughtCount||0) + 1;
@@ -66477,6 +66661,20 @@ class Scene3D {
     this.ghost.position.y = 0.78;
     this.scene.add(this.ghost);
 
+    /* 清道员占位：红色圆柱体。别的地方写死了要换的模型——
+       等真正的清道员 GLB 做好，把这段换成 models['char_sweeper'] 即可
+       （提示词在 时隙ECHO-清道员模型提示词.md）。 */
+    this.sweeperMesh = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.30, 1.05, 6, 14),
+      new THREE.MeshStandardMaterial({
+        color: 0xd82020, roughness: 0.45, metalness: 0.15,
+        emissive: 0x5a0a0a, emissiveIntensity: 0.55,
+      })
+    );
+    this.sweeperMesh.position.y = 0.86;
+    this.sweeperMesh.visible = false;
+    this.scene.add(this.sweeperMesh);
+
     this.dynamic = new THREE.Group();   // 门禁、钟、柜等按帧重建
     this.scene.add(this.dynamic);
 
@@ -66752,6 +66950,10 @@ class Scene3D {
     this.root.clear();
     this.curMap = parseMap(def);
     const { W, H, solid, lit } = this.curMap;
+
+    // 换关/重开：清道员占位要重新「瞬移」到它这一局的出生门，别滑过去
+    this._swInit = false;
+    if (this.sweeperMesh) this.sweeperMesh.visible = false;
 
     // 居中原点
     const ox = -W / 2 + 0.5, oz = -H / 2 + 0.5;
@@ -67053,6 +67255,32 @@ class Scene3D {
     this.ghost.position.x = this.ox + s.pos[other][0] + 0.12;
     this.ghost.position.z = this.oz + s.pos[other][1] + 0.12;
     this.ghost.material.opacity = 0.18 + Math.sin(this.t * 2.2) * 0.08;
+
+    // ── 清道员（占位红色圆柱体）──
+    if (this.sweeperMesh) {
+      const sw = s.sweeper;
+      if (sw && sw.on) {
+        this.sweeperMesh.visible = true;
+        const wx = this.ox + sw.x, wz = this.oz + sw.y;
+        if (!this._swInit) {
+          this._swInit = true;
+          this.sweeperMesh.position.x = wx;
+          this.sweeperMesh.position.z = wz;
+        } else {
+          this.sweeperMesh.position.x += (wx - this.sweeperMesh.position.x) * Math.min(1, dt * 10);
+          this.sweeperMesh.position.z += (wz - this.sweeperMesh.position.z) * Math.min(1, dt * 10);
+        }
+        // 微微起伏，看着像在呼吸，也把它和静止的墙区分开
+        this.sweeperMesh.position.y = 0.86 + Math.sin(this.t * 3.4) * 0.035;
+        // 往哪个方向走就朝哪边
+        if (sw.faceX || sw.faceY) {
+          this.sweeperMesh.rotation.y = Math.atan2(sw.faceX, sw.faceY);
+        }
+      } else {
+        this.sweeperMesh.visible = false;
+        this._swInit = false;
+      }
+    }
 
     this.lampNow.position.set(px, 1.8, pz);
     this.lampPast.position.set(this.ghost.position.x, 1.6, this.ghost.position.z);
