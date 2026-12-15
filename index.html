@@ -668,6 +668,11 @@ body.tut-on #cv{
   border-radius:0; border:none; box-shadow:none; background:transparent;
   z-index:1;
 }
+/* 教程后段（拨怀表 / 拨信号钟 / 开柜子）只看 2D 网格，3D 画面让开。
+   注意：只藏"看得见"的那一层，元素本身还在、还能接 pointer 事件，
+   否则触屏点地寻路（绑在 #cv3d 上）会失效。 */
+body.tut-on.tut-no3d #cv3d{ opacity:0 !important; pointer-events:auto; }
+body.tut-on.tut-no3d #cv{ background:rgba(5,14,16,.62); }
 /* 按 M 切成全屏速览时：盖在上面但半透明 */
 body.cv-full #cv{
   right:0 !important; top:0 !important;
@@ -8357,6 +8362,8 @@ function tutRender(){
   for(var i=0;i<dots.length;i++){
     dots[i].className = i<tutStep?'ok':(i===tutStep?'on':'');
   }
+  /* 教程后段（第 4 步起：拨怀表 / 拨信号钟 / 开柜子）不再需要 3D 画面，把 3D 层让开 */
+  document.body.classList.toggle('tut-no3d', tutStep >= 3);
   // 步骤切换时闪一下
   if(tutShown!==tutStep){
     tutShown=tutStep;
@@ -8393,7 +8400,7 @@ function tutTick(){
 
 function tutEnd(silent){
   tutOn=false;
-  document.body.classList.remove('tut-on','tut-focus');
+  document.body.classList.remove('tut-on','tut-focus','tut-no3d');
   var _tt = $('tutTip'); if(_tt) _tt.classList.remove('show');
   document.dispatchEvent(new Event('tut-stage-change'));
   $('tutBar').classList.remove('show');
