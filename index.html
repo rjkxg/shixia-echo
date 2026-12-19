@@ -66908,7 +66908,7 @@ const bin = atob(b64);
     const k = size.y > 0.01 ? 1.75 / size.y : 1;
     inst.scale.setScalar(k);
     inst.position.set(-c.x * k, -box.min.y * k, -c.z * k);
-    inst.rotation.y = Math.PI;         // Tripo 导出正面 +Z，转到和玩家模型一致的「正面 -Z」
+    inst.rotation.y = Math.PI / 2;         // 模型正面是 +X，转 +90° 后正面朝 -Z（游戏约定）
     this.sweeperRoot.add(inst);
     this.sweeperModel = inst;
     // GLB 有了之后就不再画红色胶囊占位体
@@ -66921,7 +66921,7 @@ const bin = atob(b64);
     if (!you) return;
     if (this.playerGroup && this.playerGroup.parent) return;   // 宸叉寕濂?
     const inst = you.clone(true);
-    inst.rotation.y = Math.PI;          // 妯″瀷姝ｉ潰 +Z锛屾父鎴忛粯璁ゆ湞 -Z 璧?
+    inst.rotation.y = Math.PI / 2;          // 模型正面是 +X，转 +90° 后正面朝 -Z（游戏约定）
     // 闈欐€佺綉鏍艰鑹诧紙Tripo 妯″瀷娌℃湁楠ㄩ锛夛細鎸夊寘鍥寸洅褰掍竴鍖栧埌 1.7m 骞惰惤鍦板埌 y=0銆
     // 静态网格角色（Tripo 模型没有骨骼）：按包围盒归一化到 1.7m 并落地到 y=0。
     // 带骨骼的占位模型已按米制摆好，跳过。
