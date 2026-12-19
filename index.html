@@ -1518,7 +1518,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 <canvas id="cv"></canvas>
 
 <div id="hud">
-  <div><div id="lvlTag">CASE 01</div><div id="objTag"></div></div>
+  <div><div id="lvlTag">SLICE 01</div><div id="objTag"></div></div>
   <div id="right">
     <div id="clock" class="mono">20:20</div>
     <div id="clockSub">距离证据湮灭</div>
@@ -6601,7 +6601,7 @@ function hud(){
   var def=G.def;
   var _I = window.ECHO_I18N;
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
-  $('lvlTag').textContent = def.tut ? 'TUTORIAL · '+_tw(def.name) : 'CASE 0'+def.id+' · '+_tw(def.name);
+  $('lvlTag').textContent = def.tut ? 'TUTORIAL · '+_tw(def.name) : 'SLICE 0'+def.id+' · '+_tw(def.name);
   var obj='';
   (def.objectives||[]).forEach(function(o){ obj+='· '+_tw(o)+'<br>'; });
   obj += '<span style="color:#5f8f92">· '+_tw(G.cur==='present'?'现在在闪光里':'过去在琥珀色里')+'</span>';
@@ -7155,7 +7155,7 @@ function openCodex(fromClear){
   if(others.length){
     html+='<div class="sect">'+_tw('之前的记录')+'</div>';
     others.forEach(function(k){
-      html+='<div class="evi"><div class="h">'+k.replace('L','CASE 0')+'</div><div class="b">'+
+      html+='<div class="evi"><div class="h">'+k.replace('L','SLICE 0')+'</div><div class="b">'+
         save.evidence[k].map(function(e){ return '['+e.id+'] '+_tw(e.h||''); }).join('<br>')+'</div></div>';
     });
   }
@@ -7786,7 +7786,7 @@ function refreshMenu(){
   if(cont){
     if(hasProgress){
       cont.classList.remove('locked');
-      if(info) info.textContent = 'CASE ' + String(d.id).padStart(2,'0') + ' · ' + d.name;
+      if(info) info.textContent = 'SLICE ' + String(d.id).padStart(2,'0') + ' · ' + d.name;
     } else {
       cont.classList.add('locked');
       if(info) info.textContent = '还没有存档 —— 先开始逃脱';
@@ -66819,7 +66819,8 @@ this.scene.add(this.dynamic);
     // 鑷敱瑙嗚鐘舵€侊細缁曡鐐癸紙tx,ty,tz锛夊仛鐞冨潗鏍囩幆缁
 this.cam = {
       yaw: 0,            // 姘村钩瑙?
-pitch: 0.62,       // 淇锛堣秺澶ц秺淇锛?      dist: 5.0,         // 璺濈
+pitch: 0.62,       // 淇锛堣秺澶ц秺淇锛?
+      dist: 5.0,         // 璺濈
       tx: 0, ty: 1.1, tz: 0,
       follow: true,      // 鏄惁鑷姩璺熼殢瑙掕壊
     recenter: false,   // 鏄惁姝ｅ湪鎶婇暅澶存媺鍥炶鑹茶儗鍚庯紙鐜╁鎸?R / 鍙屽嚮瑙﹀彂锛?
