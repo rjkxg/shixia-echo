@@ -1803,10 +1803,11 @@ function hm(m){
 }
 function same(a,b){ return a[0]===b[0] && a[1]===b[1]; }
 
-/* 扫描线：lay=0 → 亮格在偶数列；lay=1 → 奇数列。过去层反一次。 */
+/* 扫描线：按玩家读图的自然列数（1 起）算，lay=0 → 偶数列，lay=1 → 奇数列。
+   地图字符串的索引从 0 起，因此 x+1 才是玩家看到的列号。过去层反一次。 */
 function litCol(S, ln, x){
   var lay=(S.def.lay + (ln==='past'?1:0))%2;
-  return x%2===lay;
+  return (x+1)%2===lay;
 }
 
 /* ---------------- 关卡 ---------------- */
@@ -1854,31 +1855,31 @@ var LEVELS = [
   ],
   objectives:['先看清楚：你的门在两种格子之间的规律','让信号钟停在 17:20','用被灯照亮的光，读出墙上的刻痕'],
   intro:[
-    {who:'', text:'十九点五十八分。雨刚停，路面上的水还没干。'},
-    {who:'', text:'你站在观澜大厦楼下，抬头数到第十七层。'},
-    {who:'', text:'那扇窗没开灯——可玻璃上有个人影在动。'},
-    {who:'你', text:'（这个点，那层不该有人。）'},
-    {who:'', text:'你按了电梯。电梯往下走，跳过十六层，直接停在你面前。'},
-    {who:'你', text:'（……它怎么知道我在这儿。）'},
-    {who:'', text:'二十点二十分。观澜大厦十七层，档案室。'},
-    {who:'', text:'你按下「门」的时候，嘴里还留着刚才那口冷咖啡的味道。'},
+    {who:'', text:'（他们没让我看外面。手被反剪着，一路只听得见电梯的缆绳声。）'},
+    {who:'', text:'铁栅门在我面前合上。等它再开，就是观澜大厦十七层。'},
+    {who:'', text:'门后是一间档案室。手腕上的束带断了，口袋里的怀表还在走。'},
+    {who:'你', text:'（他们不是带我来的。他们只把我丢进来。）'},
+    {who:'', text:'门在身后合上。门牌上原先的房间号被刮掉了，只剩一行新字：R-07。'},
+    {who:'你', text:'（连名字都省了。看来他们真不打算让我再出去。）'},
+    {who:'', text:'二十点二十分。这里是我被关进来的第一层。'},
+    {who:'', text:'我抬头看墙。墙上有字，柜子里有纸——有人比我早被关进来过。'},
     {who:'她（它）', text:'——你已经进来了。'},
     {who:'你', text:'……这里几点了？'},
     {who:'她（它）', text:'对你来说，几点都还没到。'},
-    {who:'', text:'地板被一条看不见的扫描线切成一亮一暗。你的门只亮在双数格上。', tip:1}
+    {who:'', text:'地板被一条看不见的扫描线切成一亮一暗。你的门只亮在单数格上。', tip:1}
   ],
   outro:[
     {who:'', text:'信号钟停住的那一秒，整间屋子的光都斜了一下。'},
     {who:'她（它）', text:'你已经看见了：这间屋子，被切成两层。'},
-    {who:'她（它）', text:'左边那层是二十分钟前。右边那层，是你现在站着的地方。'},
+    {who:'她（它）', text:'琥珀色那层，是同一间屋子被撕掉的另一页。青色这层，才是你脚下。'},
     {who:'你', text:'那你是哪一个？'},
-    {who:'她（它）', text:'……先别提这个。你还有一小时十分钟。'}
+    {who:'她（它）', text:'……先别提这个。第一层的门快关了，清道员也快到了。'}
   ],
   quiz:[
-    {q:'门为什么每隔一格才亮？', opts:['门坏了','一条扫描线在切它：同一时刻只有一半的门能立起来','有人在遥控','灯管在闪'], a:1,
-     ok:'门每隔一格亮一次，是因为它被一条扫描线切开了。能通过的只有亮的那半圈——过去和现在，只有一半能对上。'},
+    {q:'门为什么每隔一格才亮？', opts:['门坏了','扫描线在切它：同一时刻只有一半的格子能承住它','有人在遥控','灯管在闪'], a:1,
+     ok:'门不是固定开在某一格里。它只在当前时刻被扫描线照亮的那一半格子上出现；拨到另一刻，亮暗就换过来。'},
     {q:'台灯为什么不能关？', opts:['电池是新的','它要照亮某个「看不见的东西」，好让你找到门','只是装饰','坏了'], a:1,
-     ok:'灯被胶带固定在「常亮」。她需要一盏不灭的灯——因为在门落下的那一天，她什么都看不见。'}
+     ok:'灯被胶带固定在「常亮」。留下它的人要在灯灭以后仍然看见那道门——那不是给下一班巡检用的，是给下一位收容对象用的。'}
   ]
 },
 /* ===== 2 ===== */
@@ -1908,7 +1909,7 @@ var LEVELS = [
   cabinet:[7,6], plate:[5,8],
   items:[
     {id:'page11', name:'撕下的第十一页', at:[[9,9],[12,9]],
-     look:'第 11 页。背面有一行铅笔小字，写得很轻：「它喜欢吃光。所以我把钟拨到它熄灭的那一分钟。」',
+     look:'第 11 页。背面有一行铅笔小字，写得很轻：「重置会吃掉光。所以我把钟拨到它熄灭的那一分钟。」',
      carry:'纸上还留着铅笔的压痕。'},
     {id:'tape', name:'工业胶带', at:[[15,10],[2,4]],
      look:'一圈工业宽胶带。理论上什么也粘不住——除了常识。',
@@ -1923,7 +1924,7 @@ var LEVELS = [
     {who:'你', text:'（水？十七层哪来的水。）'},
     {who:'', text:'地下二层的水位到膝盖。走廊尽头是消防通道，楼下的铁栅已经落了锁。'},
     {who:'她（它）', text:'别下去。'},
-    {who:'', text:'这一层的门，亮在单数格上。', tip:1}
+    {who:'', text:'这一层的门，亮在双数格上。', tip:1}
   ],
   outro:[
     {who:'', text:'水停回它该在的高度。三只箱子稳稳地搭成三级台阶。'},
@@ -1935,9 +1936,9 @@ var LEVELS = [
     {who:'', text:'水位表在墙上轻轻响了一声，然后彻底停了。'}
   ],
   quiz:[
-    {q:'同一只箱子，为什么在你拨动时刻以后会「挪到别的格子上」？',
-     opts:['箱子自己会动','水涨了，箱子浮到更高的水位','你看错了','这层有两个一模一样的箱子'], a:1,
-     ok:'箱子不会动。动的是水——水一涨，浮在上面的箱子就跟着抬高。「过了几格」是水的高度，不是箱子的位移。'},
+    {q:'同一只箱子，为什么换到另一刻会离开原来的格子？',
+     opts:['箱子自己会动','水位变了，箱子沿坡面滑到别的格子','你看错了','这层有两个一模一样的箱子'], a:1,
+     ok:'不是平白无故换了坐标。水位一变，箱子就沿坡面滑到新的格子；水一退，又落回别处。要推断它的位置，得先知道这一刻的水位。'},
     {q:'上一班的人为什么把泵一直开着？',
      opts:['他忘了关','他想让水漫上来，把这一层的记录淹掉','泵坏了关不上','按规定就该一直开'], a:1,
      ok:'规程是抽五十停五十。他故意不停——水漫到天花板，这一层的记录就断了。所以「第一回水」没有任何记载。'},
@@ -1997,11 +1998,11 @@ var LEVELS = [
   ],
   quiz:[
     {q:'门禁到底在读什么？', opts:['读时间——钟拨对了就开','读指纹——血印上的那枚，就是打开它的钥匙','读员工的工牌','什么都没读，是坏的'], a:1,
-     ok:'门禁不读时间，只读指纹。三口钟摆在那儿，是为了让被拦住的人以为「时间对了门就会开」。'},
-    {q:'三口钟为什么被拨成同一个点？', opts:['它们是坏了一起停在那儿','有人想让来访的人以为「现在就是那个点」——而那个点正是门禁的出厂默认值','那是这层楼的下班时间','为了方便对表'], a:1,
-     ok:'17:20 是门禁的出厂默认值。把钟都拨到那里，是为了制造一个假前提：让所有人以为门的问题是「时间」，而不是「身份」。一旦你去拨钟，就已经被引到错误的方向上了。'},
-    {q:'那为什么「把手按在血印上」门就开了？', opts:['因为你按着按着碰巧触发了系统','因为血印上那枚指纹就是你自己的——门记的是「第一次来的人」','因为老周修好了读卡器','因为门决定放你一马'], a:1,
-     ok:'血印上那枚指纹是「第一个到这儿的人」的。门认的不是你现在是谁，是「你曾经来过」。而它显示的欢迎语是「欢迎回来」——它认得的，是一个你自己都还没有的记忆。'}
+     ok:'门禁不读时间，只读指纹。三口钟摆在那儿，是为了让收容对象以为「时间对了门就会开」。'},
+    {q:'三口钟为什么被拨成同一个点？', opts:['它们是坏了一起停在那儿','有人想让收容对象以为「时间对了就能出去」——而那个点正是门禁的出厂默认值','那是这层楼的下班时间','为了方便对表'], a:1,
+     ok:'17:20 是门禁的出厂默认值。把钟都拨到那里，是为了制造一个假前提：让收容对象以为门的问题是「时间」，而不是「身份」。一旦你去拨钟，就已经被引到错误的方向上了。'},
+    {q:'那为什么「把手按在血印上」门就开了？', opts:['因为你按着按着碰巧触发了系统','因为血印上那枚指纹就是你自己的——门记的是「还没签字的人」','因为老周修好了读卡器','因为门决定放你一马'], a:1,
+     ok:'血印上那枚指纹属于还没在收容页上签字的人。门认的不是你现在是谁，是「你曾经来过」。而它显示的欢迎语是「欢迎回来」——它认得的，是一个你自己都还没有的记忆。'}
   ]
 },
 /* ===== 4 ===== */
@@ -2038,9 +2039,9 @@ var LEVELS = [
     {who:'', text:'你低头看表壳背面。那行小字还是看不清，可是旁边的铜面上，多了几个浅浅的指印。'},
     {who:'你', text:'（不是我按的。）'},
     {who:'', text:'配电间里四口钟，各自在不同的位置发呆。'},
-    {who:'', text:'现场照片显示：血字与裂纹的位置，和记忆里正好相反。'},
+    {who:'', text:'收容记录的照片显示：血字与裂纹的位置，和这一层此刻正好相反。'},
     {who:'你', text:'……有人在两个时刻之间调了个头。'},
-    {who:'', text:'这一层的门亮在双数格上。案卷里有一行字：钟差 = 分钟轮差 + 小时轮差。', tip:1}
+    {who:'', text:'这一层的门亮在双数格上。收容记录里有一行字：钟差 = 分钟轮差 + 小时轮差。', tip:1}
   ],
   outro:[
     {who:'', text:'四口钟同时往回流去。墙「咔」了一下，裂开一道缝。'},
@@ -2089,15 +2090,15 @@ var LEVELS = [
   ],
   objectives:['同一个房间，第二次来，它就不一样了','把两层的光叠在一起'],
   intro:[
-    {who:'', text:'你把表拨向案发之前。'},
+    {who:'', text:'表盘上多了一个可以拨动的刻度。我把它拨向这间屋子还没被重置的时候。'},
     {who:'', text:'拨的时候手指压住了一个刻度，压得有点久。'},
     {who:'你', text:'（我好久没这么怕过了。）'},
-    {who:'你', text:'（上一次是父亲走的那天。可那次我只站在外面。）'},
-    {who:'你', text:'（这一次我要走进去——走进她还活着的时候。）'},
+    {who:'你', text:'（上一次是他们念到我的号码。可那次我还以为，听完就能走。）'},
+    {who:'你', text:'（这一次我要走进她还醒着的时候。不是去看谁动的手，是把人带出去。）'},
     {who:'', text:'你又回到了这间档案室。桌上的台灯，已经换过了位置。'},
     {who:'她（它）', text:'你回来了。'},
     {who:'你', text:'你看起来……不像是在等我。'},
-    {who:'她（它）', text:'我在等第一次来的那个人。你大概也算。', tip:1}
+    {who:'她（它）', text:'我在等还没签过字的那个人。你大概也算。', tip:1}
   ],
   outro:[
     {who:'她（它）', text:'这一次你信了吗？'},
@@ -2107,8 +2108,8 @@ var LEVELS = [
   quiz:[
     {q:'两次来，为什么档案室不一样？', opts:['有人打扫了','她写下的不是一个房间，而是同一间屋子里的七十个此刻','房间会变形','灯坏了'], a:1,
      ok:'她写的不是一间屋子，而是同一间屋子里七十个不同的此刻。'},
-    {q:'「第一次来的人」是谁？', opts:['二十年前的保安','你','她自己','门禁维修员'], a:1,
-     ok:'她一直在等「第一次来的人」。而此刻站在她面前的，就是你。'}
+    {q:'她一直在等谁？', opts:['二十年前的保安','还没在收容页上签过字的人','她自己','门禁维修员'], a:1,
+     ok:'她等的不是来查案的人，是还没有把自己签进这间屋子的人。此刻站在她面前的，就是你。'}
   ]
 },
 /* ===== 6 ===== */
@@ -2141,13 +2142,13 @@ var LEVELS = [
      look:'一支墨水快见底的钢笔。笔杆上刻着一行很小的话：给愿意再来一次的人。',
      carry:'笔尖冷得像一截针。'}
   ],
-  objectives:['最后八分钟','把自己写成那个「第一次来的人」'],
+  objectives:['最后八分钟','别把自己签成下一张收容页'],
   intro:[
     {who:'', text:'你在走廊上坐了一会儿。'},
     {who:'', text:'表在口袋里，还是温的。不烫了，只是温。'},
-    {who:'你', text:'（老人说过：别在一刻里站太久。）'},
+    {who:'你', text:'（他们说过：别在一刻里站太久。）'},
     {who:'你', text:'（可我现在就想站一会儿。就一会儿。）'},
-    {who:'', text:'二十一点二十分。只剩下八分钟。'},
+    {who:'', text:'二十一点二十分。离这一层被重置，只剩下十分钟。'},
     {who:'她（它）', text:'这一次，你想好了吗？'},
     {who:'你', text:'……想好了。'},
     {who:'', text:'这一层的门亮在双数格上。所有的钟都在等一件事发生。', tip:1}
@@ -2198,7 +2199,7 @@ var LEVELS = [
      look:'纸上只有一行字，字迹和她的一模一样：<br>「第七十分之一：她在这一刻，还没决定要不要写下去。」',
      carry:'这页纸是暖的。'}
   ],
-  objectives:['第二叠： seventy one','找出她还没决定的那一刻'],
+  objectives:['第二叠：第七十一次','找出她还没签字的那一刻'],
   intro:[
     {who:'', text:'门后面不是外面。'},
     {who:'', text:'是同一间档案室。同样的柜子，同样的位置，同样的灯。'},
@@ -2206,18 +2207,18 @@ var LEVELS = [
     {who:'', text:'每一格柜子上都贴着标签，标签上是手写的字。'},
     {who:'', text:'一排一排，全是同一个人的笔迹。'},
     {who:'', text:'第二叠。第一页写着一句你没想到的话——'},
-    {who:'', text:'「她在这一刻，还没决定要不要写下去。」'},
-    {who:'你', text:'（那就意味着，有一个「她还没写」的版本。）'},
+    {who:'', text:'「她在这一刻，还没决定要不要签下去。」'},
+    {who:'你', text:'（那就意味着，有一张收容页还空着。）'},
     {who:'她（它）', text:'你要是找到那一刻……你想做什么？'},
-    {who:'你', text:'让它继续没写。'},
-    {who:'', text:'这一层的门亮在双数格上。', tip:1}
+    {who:'你', text:'让它继续空着。'},
+    {who:'', text:'这一层的门亮在单数格上。', tip:1}
   ],
   outro:[
-    {who:'', text:'那页纸在你手里慢慢凉下去。'},
+    {who:'', text:'那页收容记录在你手里慢慢凉下去。'},
     {who:'她（它）', text:'……你找到了。'},
-    {who:'你', text:'找到了你没写字的那一刻。'},
+    {who:'你', text:'找到了你还没签字的那一刻。'},
     {who:'她（它）', text:'那你为什么不撕掉它？'},
-    {who:'你', text:'因为那是我第一次看到你犹豫。'}
+    {who:'你', text:'因为那是我第一次看见他们没逼你签完。'}
   ],
   quiz:[]
 },
@@ -2308,7 +2309,7 @@ var LEVELS = [
     {who:'你', text:'（这些是我写的。）'},
     {who:'她（它）', text:'是你。'},
     {who:'她（它）', text:'我只是接着往下写。'},
-    {who:'', text:'这一层的门亮在双数格上。', tip:1}
+    {who:'', text:'这一层的门亮在单数格上。', tip:1}
   ],
   outro:[
     {who:'', text:'最后一格柜子里，放着一支笔。'},
@@ -2382,9 +2383,9 @@ var LEVELS = [
     {who:'', text:'你把笔放下了。'},
     {who:'她（它）', text:'……你不写？'},
     {who:'你', text:'不写。'},
-    {who:'你', text:'七十次都是「再来一次」。这一次我留在这儿。'},
+    {who:'你', text:'七十次都是「再来一次」。这一次，我把它停在这里。'},
     {who:'她（它）', text:'（很久很久，都没有声音。）'},
-    {who:'她（它）', text:'……那我也留在这儿。'},
+    {who:'她（它）', text:'……那我也不再替他们写下去。'},
     {who:'', text:'屋子里的钟，一齐走了一格。'},
     {who:'', text:'这是七十次以来，它们第一次往前走。'}
   ],
@@ -4223,6 +4224,110 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
 </script>
 <script>
+/* ==== inlined: i18n_containment.js ==== */
+/* =========================================================================
+   i18n_containment.js —— 《时隙 ECHO》收容线新增文本英文覆盖层
+   只补本次改写的中文键，不改旧词典；旧键保留，向后兼容。
+   ========================================================================= */
+(function (root) {
+  'use strict';
+  var EN_CONTAIN = {
+    '（他们没让我看外面。手被反剪着，一路只听得见电梯的缆绳声。）': '(They never let me look outside. Hands pinned behind me, all I heard was the lift cable.)',
+    '铁栅门在我面前合上。等它再开，就是观澜大厦十七层。': 'The iron gate shut in front of me. When it opens again, I am on Guanlan Tower\'s seventeenth floor.',
+    '门后是一间档案室。手腕上的束带断了，口袋里的怀表还在走。': 'Beyond the door is an archive room. The strap on my wrist is broken; the watch in my pocket still ticks.',
+    '（他们不是带我来的。他们只把我丢进来。）': '(They did not bring me here. They just threw me in.)',
+    '门在身后合上。门牌上原先的房间号被刮掉了，只剩一行新字：R-07。': 'The door shuts behind me. The old room number has been scraped off; only a new line remains: R-07.',
+    '（连名字都省了。看来他们真不打算让我再出去。）': '(They did not even bother with a name. They really do not mean to let me out.)',
+    '二十点二十分。这里是我被关进来的第一层。': '20:20. This is the first layer I was locked into.',
+    '我抬头看墙。墙上有字，柜子里有纸——有人比我早被关进来过。': 'I look up. Writing on the walls, paper in the cabinets — someone was locked in before me.',
+    '琥珀色那层，是同一间屋子被撕掉的另一页。青色这层，才是你脚下。': 'The amber layer is another torn-out page of the same room. The cyan layer is the ground under your feet.',
+    '……先别提这个。第一层的门快关了，清道员也快到了。': '…Not now. The first layer\'s door is closing, and the sweeper is almost here.',
+    '灯被胶带固定在「常亮」。留下它的人要在灯灭以后仍然看见那道门——那不是给下一班巡检用的，是给下一位收容对象用的。': 'The lamp is taped "always on". Whoever left it needed to see the door even after the lights went out — not for the next patrol, but for the next person contained.',
+    '表盘上多了一个可以拨动的刻度。我把它拨向这间屋子还没被重置的时候。': 'A new movable notch appears on the watch. I turn it back to before this room was reset.',
+    '（上一次是他们念到我的号码。可那次我还以为，听完就能走。）': '(Last time was when they read out my number. I thought I could leave once they finished.)',
+    '（这一次我要走进她还醒着的时候。不是去看谁动的手，是把人带出去。）': '(This time I walk into when she was still awake. Not to see who did it — to get her out.)',
+    '我在等还没签过字的那个人。你大概也算。': 'I am waiting for the one who has not signed yet. I suppose that includes you.',
+    '她等的不是来查案的人，是还没有把自己签进这间屋子的人。此刻站在她面前的，就是你。': 'She is not waiting for an investigator, but for someone who has not signed himself into this room. That someone standing before her now is you.',
+    '她一直在等谁？': 'Who has she been waiting for?',
+    '还没在收容页上签过字的人': 'Someone who has not signed the containment page',
+    '别把自己签成下一张收容页': 'Do not sign yourself into the next containment page',
+    '二十一点二十分。离这一层被重置，只剩下十分钟。': '21:20. Only ten minutes until this layer is reset.',
+    '收容记录里有一行字：钟差 = 分钟轮差 + 小时轮差。': 'One line in the containment record: clock offset = minute-wheel offset + hour-wheel offset.',
+    '收容记录的照片显示：血字与裂纹的位置，和这一层此刻正好相反。': 'The photograph in the containment record shows the blood writing and the crack reversed from where they are now.',
+    '第二叠：第七十一次': 'Second stack: the seventy-first',
+    '找出她还没签字的那一刻': 'Find the instant before she signed',
+    '「她在这一刻，还没决定要不要签下去。」': '"At this instant, she has not decided whether to sign."',
+    '（那就意味着，有一张收容页还空着。）': '(Which means one containment page is still blank.)',
+    '让它继续空着。': 'Let it stay blank.',
+    '那页收容记录在你手里慢慢凉下去。': 'The containment page slowly cools in your hand.',
+    '找到了你还没签字的那一刻。': 'I found the instant before you signed.',
+    '因为那是我第一次看见他们没逼你签完。': 'Because that was the first time I saw them fail to make you finish signing.',
+    '扫描线在切它：同一时刻只有一半的格子能承住它': 'A scan line splits it: only half the tiles can hold it at any instant',
+    '门不是固定开在某一格里。它只在当前时刻被扫描线照亮的那一半格子上出现；拨到另一刻，亮暗就换过来。': 'The door is not fixed to one tile. It appears only on the half lit by the scan line at the current instant; shift the time and the light swaps sides.',
+    '水位变了，箱子沿着坡面滑到了别的格子': 'The water level changed, and the crates slid down the slope into other tiles',
+    '不是平白无故换了坐标。水一涨，箱子先被抬起来，再沿泵房地面的坡滑到新的格子；水一退，又落回别处。要推断它的位置，得先知道这一刻的水位。': 'They do not change coordinates for nothing. Rising water lifts the crates and slides them down the pump room slope; when it falls, they settle elsewhere. To infer their position, first know the water level at that instant.',
+    '重置会吃掉光。所以我把钟拨到它熄灭的那一分钟。': 'The reset eats the light. So I turn the clock to the minute it goes out.',
+    '（他们说过：别在一刻里站太久。）': '(They said: do not stand too long in one instant.)',
+    '不是她的死——是你。你既是还没签字的人，也是在 23:17 按下门禁、在血字上按下手印的人。': 'Not her death — you. You are both the one who has not signed and the one who pressed the access reader at 23:17 and left a handprint in the blood.',
+    '有人想让收容对象以为「时间对了就能出去」——而那个点正是门禁的出厂默认值': 'Someone wants the contained to think "the right time means a way out" — and that point is the access system\'s factory default',
+    '三口钟摆在那儿，是为了让收容对象以为「时间对了门就会开」。': 'The three clocks are there to make the contained think "the right time opens the door".',
+    '把钟都拨到那里，是为了制造一个假前提：让收容对象以为门的问题是「时间」，而不是「身份」。一旦你去拨钟，就已经被引到错误的方向上了。': 'Setting the clocks there creates a false premise: that the problem is time, not identity. Once you turn them, you have already been led the wrong way.',
+    '门记的是「还没签字的人」': 'The door remembers "the one who has not signed"',
+    '血印上那枚指纹属于还没在收容页上签字的人。门认的不是你现在是谁，是「你曾经来过」。而它显示的欢迎语是「欢迎回来」——它认得的，是一个你自己都还没有的记忆。': 'The print in the blood belongs to someone who has not signed the containment page. The door does not recognise who you are now, but that "you have been here". Its greeting is "welcome back" — it remembers something you do not yet.',
+    '血印上那枚指纹是「还没在收容页上签字的人」的。': 'The print in the blood belongs to "the one who has not signed the containment page".',
+    '她决定把门放在 23:17，把裂隙留给「还没签字的人」。': 'She put the door at 23:17 and left the fissure for "the one who has not signed".',
+    '不是她的死亡——是你。你既是还没签字的人，也是在 23:17 按下门禁、在血字上按下手印的人。': 'Not her death — you. You are both the one who has not signed and the one who pressed the access reader at 23:17 and left a handprint in the blood.',
+    '你蹲下去。血已经渗进木纹，但笔顺还在：是前一个被关进来的人用指甲划的，不是用笔写的。': 'You crouch. The blood has soaked into the grain, but the strokes remain: the previous captive scratched them with a fingernail, not a pen.',
+    '「别在收容页上签字。签了，你就会变成下一页。」——最后那道横，划得很用力。': '"Do not sign the containment page. Sign, and you become the next page." — The last stroke is scratched with force.',
+    '你在「现在」读到的血字：前一个收容对象用指甲划的。': 'The blood writing you read in the present: scratched by the previous captive\'s fingernail.',
+    '「别在收容页上签字」——所以这行字必须先被你在「现在」看清，才会在另一页留下同样的痕迹。': '"Do not sign the containment page" — so you must first read it in the present before the same mark can appear on the other page.',
+    '已经记下了：那是前一个收容对象用指甲划的。': 'Already recorded: the previous captive scratched it with a fingernail.',
+    '另一页的墙上，有一道你刚刚才在「现在」读到过的血印。': 'On the wall of the other page is the blood mark you just read in the present.',
+    '……是我先看见的它，还是上一个被关进来的人早就替我留好了？': '…Did I see it first, or did the person locked in before me leave it for me long ago?',
+    '你在另一页找到的血字。': 'The blood writing you found on the other page.',
+    '柜门开了。里面是一份被翻到 <b>第 1 页</b> 的收容记录，编号 E01。': 'The cabinet opens. Inside is a containment record turned to <b>page 1</b>, numbered E01.',
+    '收容时间：23:14。被收容人一栏写着 R-07，记录人一栏空着。': 'Containment time: 23:14. The subject field reads R-07; the recorder field is blank.',
+    '最后一栏是签名。空着的。只要你没签，这一页就还不能把你归档。': 'The last field is a signature. Blank. Until you sign, this page cannot file you away.',
+    '一份手写的收容记录，编号 E01。收容时间 23:14，被收容人写着 R-07，签名栏还空着。': 'A handwritten containment record, E01. Containment time 23:14, subject R-07, signature still blank.',
+    '这一层的收容时限到了。墙上所有字迹同时褪成一片白。': 'This layer\'s containment time is up. Every mark on the walls fades to white at once.',
+    '上一个被关进来的人，让我等的就是这个点。': 'The person locked in before you told me to wait for this exact hour.',
+    '您认识他？': 'You knew him?',
+    '老陈，那个人……是什么时候跟你说的？': 'Chen — when did that person tell you this?',
+    '前一个收容对象留下的话': 'What the previous captive left',
+    '那个人很早就知道你会被抓进来，还给你留了钥匙。': 'That person knew long ago you would be caught, and left you the key.',
+    '留下钥匙的人说的不是这个意思。': 'That is not what the person who left the key meant.',
+    '（手被铐过。表还在口袋里。）': '(My hands were cuffed once. The watch is still in my pocket.)',
+    '（他们把我抓进来，关进了一分钟里。）': '(They caught me and shut me inside a single minute.)',
+    '地板被一条看不见的扫描线切成一亮一暗。你的门只亮在单数格上。': 'The floor is split into light and dark by an invisible scan line. Your door lights only on odd-numbered tiles.',
+    '这一层的门，亮在双数格上。': 'The door on this layer lights on even-numbered tiles.',
+    '水位变了，箱子沿坡面滑到别的格子': 'The water level changed, and the crates slid down the slope into other tiles',
+    '不是平白无故换了坐标。水位一变，箱子就沿坡面滑到新的格子；水一退，又落回别处。要推断它的位置，得先知道这一刻的水位。': 'They do not change coordinates for nothing. When the water level changes, crates slide down the slope to new tiles; when it recedes, they settle elsewhere. To infer their position, first know the water level at that instant.',
+    '七十次都是「再来一次」。这一次，我把它停在这里。': 'Seventy times it was one more time. This time, I stop it here.',
+    '……那我也不再替他们写下去。': 'Then I will not keep writing for them either.',
+    '你醒了。': 'You\'re awake.',
+    '你是谁？': 'Who are you?',
+    '我比你早来。别的，先别问。': 'I got here before you. Don\'t ask the rest yet.',
+    '编号 R-07，请勿移动。清道员正在赶来。': 'Unit R-07, do not move. A sweeper is on the way.',
+    '编号 R-07，收容已生效。请停在原地，等待处理。': 'Unit R-07, containment is in effect. Stay where you are and await processing.',
+    '这是整栋楼的水开始的地方，也是收容区最下面的一层。': 'This is where the whole building\'s water begins — and the lowest layer of the containment zone.',
+    '水位的记录只剩一道线。但被关进这层的人，不止你一个。': 'Only one waterline was recorded. But more than one person has been locked into this layer.',
+    '（时间不多。我得从这层里出去。）': '(Not much time. I have to get out of this layer.)',
+    '第三层。这里的墙比前两层干净得多。': 'The third layer. The walls here are far cleaner than the first two.',
+    '（三口钟走同一个点……这层没人在乎准不准？）': '(Three clocks on the same minute… does nobody on this layer care if they\'re right?)',
+    '第四层。这里的钟停过一次，然后又走了。': 'The fourth layer. The clock here stopped once, then started again.',
+    '你有没有想过，为什么每次都是你先醒？': 'Have you ever wondered why you\'re always the first to wake?',
+    '第五层。这一次，你看见了她还活着的样子。': 'The fifth layer. This time you see her as she was — still alive.',
+    '最后一层。21:20，也是最晚的那一段。': 'The last layer. 21:20, the latest stretch of all.'
+  };
+  if (root.ECHO_I18N && root.ECHO_I18N.dict) {
+    for (var k in EN_CONTAIN) if (Object.prototype.hasOwnProperty.call(EN_CONTAIN, k)) root.ECHO_I18N.dict[k] = EN_CONTAIN[k];
+    if (typeof root.ECHO_I18N.invalidate === 'function') root.ECHO_I18N.invalidate();
+  }
+  root.ECHO_I18N_CONTAIN = EN_CONTAIN;
+})(window);
+
+</script>
+<script>
 /* ==== inlined: src_timeline.js ==== */
 /* =========================================================================
    timeline.js —— 多时刻时间轴核心
@@ -5286,8 +5391,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         lines: [
           { who: '老陈', text: '你是……' },
           { who: '老陈', text: '（他看了你很久，久到你开始不自在。）' },
-          { who: '老陈', text: '你爸让我等的就是这个点。' },
-          { who: '你', text: '您认识我爸？' },
+          { who: '老陈', text: '上一个被关进来的人，让我等的就是这个点。' },
+          { who: '你', text: '您认识他？' },
           { who: '老陈', text: '不认识。他就留了一句话，还有这个。' },
           { who: '老陈', text: '（他把一串钥匙放在你手里，转身就走。）' },
           { who: '你', text: '等一下——他说了什么？' },
@@ -5295,7 +5400,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         ],
         again: [
           { who: '老陈', text: '快去吧。我这儿再撑一会儿。' },
-          { who: '你', text: '老陈，我爸……是什么时候跟你说的？' },
+          { who: '你', text: '老陈，那个人……是什么时候跟你说的？' },
           { who: '老陈', text: '（他扫地的手停了。）' },
           { who: '老陈', text: '上个月。' },
           { who: '你', text: '上个月他还走路利索。' },
@@ -5306,8 +5411,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
           { who: '老陈', text: '背过的字，和想出来的字，口气不一样。' },
           { who: '老陈', text: '我扫了三十年地，我听得出来。' }
         ],
-        give: { clue: { id: 'N1-b', name: '别相信墙上的钟', h: '父亲留下的话',
-                 b: '老陈在这几分钟里等一个人——等的是你。父亲很早就知道你会回来，还给你留了钥匙。' },
+        give: { clue: { id: 'N1-b', name: '别相信墙上的钟', h: '前一个收容对象留下的话',
+                 b: '老陈在这几分钟里等一个人——等的是你。那个人很早就知道你会被抓进来，还给你留了钥匙。' },
                 flag: 'fatherTold' } }
     ],
 
@@ -5669,7 +5774,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* —— 第 10 关《第七十一次》：最后一次 —— */
     9: [
-      { at: 1, pos: [13, 4], name: '最后一个记录员',
+      { at: 1, pos: [13, 3], name: '最后一个记录员',
         lines: [
           { who: '最后一个记录员', text: '第七十一次。' },
           { who: '你', text: '前面七十次，都是我在写？' },
@@ -5745,7 +5850,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
             r: '锁「咔」了一声。<br>门开了一条缝，比你矮半个头——像是给另一个人开的。<br><b>「借你的路，我走一次。」</b>' },
           { t: '墙上那口钟 —— 别相信它',
             ok: false,
-            r: '你把怀表贴上去。读卡器没有反应。<br>父亲说的不是这个意思。<br>（钟不是身份。钟是别人动过手脚的东西。）' }
+            r: '你把怀表贴上去。读卡器没有反应。<br>留下钥匙的人说的不是这个意思。<br>（钟不是身份。钟是别人动过手脚的东西。）' }
         ],
         fail: '差一点。再想想谁才有这一层的钥匙。',
         onPass: 'doorOpen' }
@@ -5944,14 +6049,14 @@ function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
 var FIXED = {
   1:[{id:'E14', h:'档案 E14 · 手稿残页', b:'第 11 页被撕走，页脚印着 <em>III</em>。她不数「第几夜」，她数「第几稿」。'},
      {id:'E02', h:'档案 E02 · 刻痕', b:'墙上三划刻痕，深度一模一样。是她自己刻的——早在你按下门之前。'}],
-  2:[{id:'E11', h:'档案 E11 · 撕下的第十一页（背面）', b:'「它喜欢吃光。所以我把钟拨到它熄灭的那一分钟。」'},
+  2:[{id:'E11', h:'档案 E11 · 撕下的第十一页（背面）', b:'「重置会吃掉光。所以我把钟拨到它熄灭的那一分钟。」'},
      {id:'E31', h:'档案 E31 · 速记', b:'「它／停电缺口，只在熄灭之后才下雪」。停电之后才落下来的东西，会吃掉光照到的一切。'}],
   3:[{id:'E33', h:'档案 E33 · 血书（第 1 页 vs 第 2 页）', b:'门禁只读指纹，不读时间——血印里的那枚指纹，来自 <em>第 1 页的人</em>。'}],
   4:[{id:'E02b', h:'档案 E02 · 旧照（23:19）', b:'血字与裂纹位置对调。不是她布陷阱——她在替你铺路。'}],
-  5:[{id:'E34', h:'档案 E34 · 她的全部录音笔记', b:'她决定把门放在 23:17，把裂隙留给「第一次来的人」。'},
+  5:[{id:'E34', h:'档案 E34 · 她的全部录音笔记', b:'她决定把门放在 23:17，把裂隙留给「还没签字的人」。'},
      {id:'E35', h:'档案 E35 · 第一次留下指纹的人', b:'与门禁上的指纹吻合。<em>那枚指纹是你的。</em>'},
      {id:'E36', h:'档案 E36 · 血印', b:'与 E33 是同一枚。结论：这是一个回环。'}],
-  6:[{id:'E00', h:'档案 E00 · 回环的起点', b:'不是她的死亡——是你。你既是第一次来的人，也是在 23:17 按下门禁、在血字上按下手印的人。'}]
+  6:[{id:'E00', h:'档案 E00 · 回环的起点', b:'不是她的死——是你。你既是还没签字的人，也是在 23:17 按下门禁、在血字上按下手印的人。'}]
 };
 
 var ENDING = [
@@ -6758,22 +6863,22 @@ function readBlood(x,y){
       G.seenBlood.present=true;
       stepTime(0.5);
       G.notes=(G.notes||0)+1;
-      askDialog([{who:'', text:'你蹲下去。血已经渗进木纹，但笔顺还在：她自己用指甲划的，不是写的。'},
-                 {who:'', text:'「她来读，就说明她会死。」——最后那道横，划得很用力。'},
+      askDialog([{who:'', text:'你蹲下去。血已经渗进木纹，但笔顺还在：是前一个被关进来的人用指甲划的，不是用笔写的。'},
+                 {who:'', text:'「别在收容页上签字。签了，你就会变成下一页。」——最后那道横，划得很用力。'},
                  {who:'她（它）', text:'……你看见了。'},
                  {who:'', text:'你身边的那一层，忽然多了一道血印。<br>它不是刚出现的——它一直都在，只是要等你看见，才肯算数。'}]);
-      addEvidence({id:'blood-now', name:'现在的血字', h:'你在「现在」读到的血字：她自己用指甲划的。', b:'「她来读，就说明她会死」——所以你身边那一层里，血印要先于它而存在。'});
+      addEvidence({id:'blood-now', name:'现在的血字', h:'你在「现在」读到的血字：前一个收容对象用指甲划的。', b:'「别在收容页上签字」——所以这行字必须先被你在「现在」看清，才会在另一页留下同样的痕迹。'});
       hud();
-    } else toast('已经记下了：那是她自己用指甲划的。');
+    } else toast('已经记下了：那是前一个收容对象用指甲划的。');
   } else {
     if(!G.seenBlood.present){ toast('「过去」的墙上什么也没有。你还没在「现在」看清它。'); return; }
     if(!G.seenBlood.past){
       G.seenBlood.past=true;
       stepTime(0.5);
       G.notes=(G.notes||0)+1; tryClear();
-      askDialog([{who:'', text:'过去的墙上，有一道你刚刚才在「现在」读到过的血印。'},
-                 {who:'你', text:'……是我先看见的它，还是它先在这儿等我？'}]);
-      addEvidence({id:'blood-past', name:'过去的血字', h:'你在「过去」找到的血字。', b:'它出现的位置，正好是你在「现在」蹲下去的地方。'});
+      askDialog([{who:'', text:'另一页的墙上，有一道你刚刚才在「现在」读到过的血印。'},
+                 {who:'你', text:'……是我先看见的它，还是上一个被关进来的人早就替我留好了？'}]);
+      addEvidence({id:'blood-past', name:'过去的血字', h:'你在另一页找到的血字。', b:'它出现的位置，正好是你在「现在」蹲下去的地方。'});
     } else toast('同一道血印。同一个笔顺。');
   }
 }
@@ -6781,9 +6886,9 @@ function readCabinet(){
   if(!cabinetUnlocked()){ toast('柜门锁着。锁是机械的，但并没有钥匙孔——得先让信号钟停住。'); return; }
   if(cabinetUnlocked()){
     G.notes=(G.notes||0)+1; G.cabinetDone=true; tryClear();
-    askDialog([{who:'', text:'柜门开了。里面是一份被翻到 <b>第 1 页</b> 的档案，编号 E01。'},
-               {who:'', text:'记录时间：23:14。记录人一栏空着。'}, G.cur==='past'?{who:'', text:'——在你站着的这一层，它还没写完。'}:{who:'', text:'最后一栏是签名。空着的。像是在等人。'}]);
-    addEvidence({id:'E01-'+G.cur, name:'档案柜 · 第 1 页', h:'档案 E01（'+E.NAME[G.cur]+'层）', b:'一份手写档案，编号 E01。记录时间 23:14，记录人栏被人刮掉了。'});
+    askDialog([{who:'', text:'柜门开了。里面是一份被翻到 <b>第 1 页</b> 的收容记录，编号 E01。'},
+               {who:'', text:'收容时间：23:14。被收容人一栏写着 R-07，记录人一栏空着。'}, G.cur==='past'?{who:'', text:'——在你站着的这一层，它还没写完。'}:{who:'', text:'最后一栏是签名。空着的。只要你没签，这一页就还不能把你归档。'}]);
+    addEvidence({id:'E01-'+G.cur, name:'档案柜 · 第 1 页', h:'档案 E01（'+E.NAME[G.cur]+'层）', b:'一份手写的收容记录，编号 E01。收容时间 23:14，被收容人写着 R-07，签名栏还空着。'});
   } else {
     askDialog([{who:'', text:'档案柜锁着。锁是机械的，但并没有钥匙孔。'}]);
   }
@@ -8657,7 +8762,7 @@ function rewind(){
 /* ------------------ 时间耗尽 ------------------ */
 function timeUp(){
   mode='dialog';
-  askDialog([{who:'', text:'二十一点三十分。墙上所有字迹同时褪成一片白。'},
+  askDialog([{who:'', text:'这一层的收容时限到了。墙上所有字迹同时褪成一片白。'},
              {who:'她（它）', text:'线索湮灭了。'},
              {who:'', text:'（这一层已经关闭。按 T 回溯，或按 Esc 重来。）'}], function(){
     mode='playing';
