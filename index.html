@@ -1000,7 +1000,7 @@ html.rot #vig, html.rot #scan{width:100% !important; height:100% !important}
 }
 .mmItem.locked:hover{ transform:none }
 
-/* 继续调查：带存档摘要 */
+/* 继续逃脱：带存档摘要 */
 .mmItem .save{
   display:block; margin-top:3px; font-size:10px; letter-spacing:.08em; color:#5fa8a2;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:20em;
@@ -1559,7 +1559,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 <div id="touch">
   <div id="lookPad"><span>拖动转视角</span></div>
   <div id="acts">
-    <div class="tb tbMain" id="actInteract" data-k="interact"><b>◇</b>调查</div>
+    <div class="tb tbMain" id="actInteract" data-k="interact"><b>◇</b>查看</div>
     <div class="tb" data-k="wait"><b>⋯</b>等待</div>
     <div class="tb" data-k="codex"><b>▤</b>档案</div>
     <div class="tb tbWatch" data-k="watch"><b>◷</b>换时刻</div>
@@ -1580,7 +1580,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 </div>
 <div id="rotateTip">请把手机横过来<br><span style="opacity:.6;font-size:13px">横屏视野更宽，操作更顺手</span></div>
 <div id="keysHint">
-  <b>WASD</b> 移动 · <b>Z/空格</b> 调查<br>
+  <b>WASD</b> 移动 · <b>Z/空格</b> 查看<br>
   <b>V</b> 拨怀表换时刻（随时可用）· <b>X</b> 等待一分钟 · <b>T</b> 回溯到开场<br>
   <b>J</b> 档案 · <b>H</b> 帮助 · <b>Esc</b> 菜单
 </div>
@@ -1651,17 +1651,17 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 
   <div id="mmWrap">
     <div id="mmLeft">
-      <div class="mmsub">ECHO · A CASE IN FOUR DIMENSIONS</div>
+      <div class="mmsub">ECHO · A PRISON IN SEVENTY INSTANTS</div>
       <h1>时隙<span class="sm">E C H O</span></h1>
       <div class="mmrule"></div>
       <div class="mmtag">
         同一个房间，七十个不同的此刻。<br>
-        有人在这里被按住脉搏，等一个人来。<br>
-        <em>你要做的，是回到那一分钟，看清是谁动的手。</em>
+        你被塞进了其中一格。<br>
+        <em>你要做的，是在被删掉之前，走出去。</em>
       </div>
       <div class="mmstat">
         <div>已解锁<b id="mmStatCase">—</b></div>
-        <div>已结案<b id="mmStatDone">—</b></div>
+        <div>已脱身<b id="mmStatDone">—</b></div>
         <div>进度<b id="mmStatPct">—</b></div>
       </div>
     </div>
@@ -1669,12 +1669,12 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     <div id="mmRight">
       <div class="mmItem" id="btnCont" tabindex="0">
         <span class="no">01</span>
-        <span class="lbl">继续调查<span class="save" id="mmSaveInfo">读取存档中…</span></span>
+        <span class="lbl">继续逃脱<span class="save" id="mmSaveInfo">读取存档中…</span></span>
         <span class="arw">▶</span>
       </div>
       <div class="mmItem primary" id="btnNew" tabindex="0">
         <span class="no">02</span>
-        <span class="lbl">开始调查<span class="save">从头讲一遍那七十个此刻</span></span>
+        <span class="lbl">开始逃脱<span class="save">从第一层重新开始</span></span>
         <span class="arw">▶</span>
       </div>
       <div class="mmItem" id="btnTut" tabindex="0">
@@ -1684,7 +1684,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
       </div>
       <div class="mmItem" id="btnCases" tabindex="0">
         <span class="no">04</span>
-        <span class="lbl">案件列表<span class="save">十桩现场，随时回来</span></span>
+        <span class="lbl">时隙列表<span class="save">十处时隙，随时回来</span></span>
         <span class="arw">▶</span>
       </div>
       <div class="mmItem" id="btnPrologue" tabindex="0">
@@ -1723,30 +1723,30 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 </div></div>
 
 <div class="layer center" id="clearL"><div class="box">
-  <div class="caseNo" id="clCase">CASE 01</div>
-  <h2 id="clTitle">现场已记录</h2>
+  <div class="caseNo" id="clCase">SLICE 01</div>
+  <h2 id="clTitle">已脱身</h2>
   <div class="stat" id="clStat"></div>
   <div class="note" id="clNote"></div>
-  <div><span class="btn" id="btnNext">继续</span><span class="btn dim" id="btnRetry">重做本关</span></div>
+  <div><span class="btn" id="btnNext">继续</span><span class="btn dim" id="btnRetry">重来这一层</span></div>
 </div></div>
 
 <div class="layer center" id="caughtL" style="background:radial-gradient(ellipse at center,rgba(60,10,10,.82),rgba(6,8,10,.96))"><div class="box">
-  <div class="caseNo" id="ctCase">CASE 01</div>
+  <div class="caseNo" id="ctCase">SLICE 01</div>
   <h2 id="ctTitle" style="color:#ff6f6f">你被抓住了</h2>
   <div class="stat" id="ctStat"></div>
   <div class="note" id="ctNote"></div>
-  <div><span class="btn" id="btnRetryCaught">重新来这一关</span><span class="btn dim" id="btnCaughtLevels">回到关卡选择</span><span class="btn dim" id="btnCaughtMenu">回到主菜单</span></div>
+  <div><span class="btn" id="btnRetryCaught">重来这一层</span><span class="btn dim" id="btnCaughtLevels">回到时隙列表</span><span class="btn dim" id="btnCaughtMenu">回到主菜单</span></div>
 </div></div>
 
 <div class="layer center" id="levelsL"><div class="box" id="levelsBox"></div></div>
 
 <div class="layer center" id="helpL"><div class="box">
   <h2 style="letter-spacing:8px;color:#8ff3e6;font-size:22px">操作说明</h2>
-  <h3>移动与调查</h3>
-  <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或 方向键移动。<kbd>Z</kbd> / <kbd>空格</kbd>：调查、拾取、拨钟、推动箱子。
+  <h3>移动与查看</h3>
+  <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或 方向键移动。<kbd>Z</kbd> / <kbd>空格</kbd>：查看、拾取、拨钟、推动箱子。
   <kbd>X</kbd> 原地等待一分钟。<kbd>H</kbd> 打开本页，<kbd>J</kbd> 打开档案。</p>
   <h3>核心：先看，再为</h3>
-  <p>每个现场被切成两层：<span class="hl2">青色的「现在」</span> 和 <span class="hl3">琥珀色的「过去」</span>。
+  <p>每个时隙被切成两层：<span class="hl2">青色的「现在」</span> 和 <span class="hl3">琥珀色的「过去」</span>。
   地上发光的圈就是<b>门</b>——但它只亮在马路上的一半格子里，被一条扫描线切成一亮一暗。</p>
   <ul>
     <li>两层时间<b>同时存在</b>。你在「现在」里推过的箱子、拿走的东西，都只在「现在」这一层里。</li>
@@ -1756,7 +1756,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   </ul>
   <div class="rule"></div>
   <h3>回溯</h3>
-  <p><kbd>T</kbd> 把整个现场倒回这一关开场的时刻：箱子归位、证物放回、你站回出生点。
+  <p><kbd>T</kbd> 把整个时隙倒回这一层开场的时刻：箱子归位、东西放回、你站回出生点。
   <b>档案里已经记下的东西不会丢</b>，已经看清的「过去」还会照旧发生。</p>
   <p>时间在你打开<kbd>J</kbd>档案或<kbd>H</kbd>帮助时会暂停。左下角背包装着你捡到的东西。</p>
   <div style="text-align:right"><span class="btn" id="btnHelpClose">知道了</span></div>
@@ -2508,15 +2508,15 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   var EN = {
 
     /* ══════════ 主菜单 ══════════ */
-    '继续调查': 'CONTINUE',
+    '继续逃脱': 'CONTINUE',
     '从存档接着走': 'pick up from your save',
     '读取存档中…': 'reading save…',
-    '开始调查': 'NEW INVESTIGATION',
-    '从头讲一遍那七十个此刻': 'the seventy instants, from the top',
+    '开始逃脱': 'NEW ESCAPE',
+    '从第一层重新开始': 'start over from the first slice',
     '新手教程': 'TUTORIAL',
     '两分钟学会走、看、穿层': 'walk, look, and shift in two minutes',
-    '案件列表': 'CASE FILES',
-    '十桩现场，随时回来': 'ten scenes, come back anytime',
+    '时隙列表': 'TIME SLICES',
+    '十处时隙，随时回来': 'ten slices, come back anytime',
     '重看序章': 'REPLAY PROLOGUE',
     '一九九七年，夏': 'Summer, 1997',
     '操作说明': 'CONTROLS',
@@ -2525,10 +2525,10 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '删掉进度，从零开始': 'wipe progress, start clean',
     '建议戴耳机 · 先玩「新手教程」入门': 'Headphones recommended · start with the TUTORIAL',
     '同一个房间，七十个不同的此刻。': 'The same room, seventy different instants.',
-    '有人在这里被按住脉搏，等一个人来。': 'Someone waits here, pulse held, for one person to arrive.',
-    '你要做的，是回到那一分钟，看清是谁动的手。': 'Your job: go back to that minute and see who did it.',
+    '你被塞进了其中一格。': 'You were shoved into one of them.',
+    '你要做的，是在被删掉之前，走出去。': 'Your job: get out before you are erased.',
     '已解锁': 'UNLOCKED',
-    '已结案': 'CLOSED',
+    '已脱身': 'ESCAPED',
     '进度': 'PROGRESS',
 
     /* ══════════ 语言切换 ══════════ */
@@ -2544,13 +2544,11 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '返回': 'BACK',
     '关闭': 'CLOSE',
     '确定': 'OK',
-    '重做本关': 'RETRY CASE',
-    '重新来这一关': 'RESTART THIS CASE',
-    '回到关卡选择': 'CASE LIST',
+    '重来这一层': 'RETRY SLICE',
+    '回到时隙列表': 'SLICE LIST',
     '回到主菜单': 'MAIN MENU',
     '点击继续': '▼ click to continue',
     '点击推进 · 空格快进 · ESC 跳过': 'click to advance · space to fast-forward · ESC to skip',
-    '现场已记录': 'SCENE RECORDED',
     '你被抓住了': 'YOU WERE CAUGHT',
     '教程完成': 'TUTORIAL COMPLETE',
     '结束': 'END',
@@ -2577,21 +2575,20 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '观澜大厦 · 17 层走廊': 'Guanlan Tower · 17F Corridor',
     '观澜大厦 · 地下二层泵房': 'Guanlan Tower · B2 Pump Room',
     /* 案件列表状态 */
-    '已记录': 'RECORDED',
     '未解锁': 'LOCKED',
-    '可调查': 'OPEN',
+    '可进入': 'OPEN',
     '未作答': 'UNANSWERED',
-    '无推理题': 'NO QUIZ',
-    '推理': 'QUIZ',
-    '下一桩': 'NEXT CASE',
+    '无推演题': 'NO DEDUCTION',
+    '推演': 'DEDUCTION',
+    '下一层': 'NEXT SLICE',
     '看结局': 'SEE THE ENDING',
-    '没有新的证物。': 'No new evidence.',
-    '本桩卷宗': 'THIS CASE',
+    '没有新的线索。': 'No new clues.',
+    '本层记录': 'THIS SLICE',
     '已收录': 'collected',
     '条': 'entries',
-    '往期卷宗': 'EARLIER CASES',
-    '推 理 题': 'DEDUCTION',
-    '还没有证物。走过去，按 Z。': 'No evidence yet. Walk over and press Z.',
+    '之前的记录': 'EARLIER',
+    '推 演 题': 'DEDUCTION',
+    '还没有线索。走过去，按 Z。': 'No clue yet. Walk over and press Z.',
     '用时': 'Time',
     '步数': 'Steps',
     '回溯': 'Rewinds',
@@ -2600,15 +2597,15 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* 状态旁白 */
     '现在在闪光里': 'Present lives in the flash',
     '过去在琥珀色里': 'Past lives in amber',
-    '距离证据湮灭': 'Until the evidence dissolves:',
-    '证据已湮灭': 'Evidence dissolved',
+    '距离线索湮灭': 'Until the clues dissolve:',
+    '线索已湮灭': 'Clues dissolved',
     '时序局': 'Chrono Bureau',
     '物': 'ITEM',
     '被按住的时刻': 'Held at',
     '时序局的清道员在': 'A Chrono Bureau sweeper caught you at',
     '这一层等到了你。': 'on this layer.',
-    '证据没有带走。这一关的档案、看清的过去，全部作废。':
-      'The evidence does not leave with you. This case file, and every past you saw clearly, is void.',
+    '线索没有带走。这一层的记录、看清的过去，全部作废。':
+      'The clues do not leave with you. This slice\'s record, and every past you saw clearly, is void.',
     '「踩到的门只会把你甩到别的时候——被抓是另一回事。」':
       '"A door you step on only throws you to another moment — being caught is something else."',
     '他碰到你了。': 'He touched you.',
@@ -2620,21 +2617,21 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ══════════ 教程 ══════════ */
     '走 · 移动': 'MOVE',
-    '看 · 调查': 'LOOK',
+    '看 · 查看': 'LOOK',
     '转 · 视角': 'TURN VIEW',
     '拨 · 时隙怀表': 'THE POCKET WATCH',
     '拨 · 信号钟': 'THE SIGNAL CLOCK',
     '开 · 收尾': 'FINISH',
     '走 · 点地面': 'MOVE · TAP THE FLOOR',
-    '看 · 调查键': 'LOOK · INVESTIGATE',
+    '看 · 查看键': 'LOOK · INSPECT',
     '转 · 拖动屏幕': 'TURN · DRAG THE SCREEN',
     '拨 · 右下怀表': 'THE WATCH · BOTTOM RIGHT',
     '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——转完视角，W 永远是你看到的前方。':
       'Move with <b>WASD</b>.<br>Directions are <b>camera-relative</b> — turn the view and W is always forward.',
     '按 <b>W</b> 往上走一格，踩到那块深色印子上。':
       'Press <b>W</b> to step up one tile and land on that dark mark.',
-    '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
-      'Stand on the mark and press <b>Z</b> to investigate.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
+    '站在痕迹上按 <b>Z</b> 查看。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
+      'Stand on the mark and press <b>Z</b> to look closely.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
     '按 <b>Z</b>，看清它。': 'Press <b>Z</b> and look closely.',
     '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
       'Hold <b>left mouse button</b> and drag to turn the view.<br>The view is <b>free</b> — things hide on the side you can\'t see.',
@@ -2648,8 +2645,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       'Press <b>V</b> again to return to the present, then go to the clock at bottom-left and press <b>Z</b>.',
     '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。':
       'Press <b>S</b> to walk to the locker below and press <b>Z</b> to finish.',
-    '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
-      'Stand on the mark and press <b>Z</b> to investigate.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
+    '站在痕迹上按 <b>Z</b> 查看。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。':
+      'Stand on the mark and press <b>Z</b> to look closely.<br>Golden rule: <b>look first, act later</b>. Whatever you haven\'t seen clearly won\'t show itself in the past either.',
     '按 <b>Z</b>，看清它。': 'Press <b>Z</b> and look closely.',
     '按住<b>鼠标左键</b>在画面上拖，就能转视角。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
       'Hold <b>left mouse button</b> and drag to turn the view.<br>The view is <b>free</b> — things hide on the side you can\'t see.',
@@ -2663,32 +2660,32 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn moves both times.<br>But only the present one can be turned — the past clock has stopped.',
     '再按一次 <b>V</b> 回「现在」，去左下角那座钟前按 <b>Z</b>。':
       'Press <b>V</b> again to return to the present, then go to the clock at bottom-left and press <b>Z</b>.',
-    '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。':
-      'The <b>locker</b> straight below opens only here.<br>Walk, look, turn, shift — you know them all now. In a real case, these four together are a human life.',
+    '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会转、会拨——你已经会了。正式时隙里，这几件事拼起来，就是一条出去的路。':
+      'The <b>locker</b> straight below opens only here.<br>Walk, look, turn, shift — you know them all now. In a real slice, these four together are a way out.',
     '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。':
       'Press <b>S</b> to walk to the locker below and press <b>Z</b> to finish.',
     '点上面那块深色印子，人物会自己走过去。':
       'Tap that dark mark and your character walks over.',
     '右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。':
       'The <b>◷ SHIFT</b> button on the right does the same thing.',
-    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。':
+    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 查看</b>。':
       'Click the watch again to return to the present, then tap the floor by the clock and <b>◇ INVESTIGATE</b>.',
-    '点下面柜子旁边的地面走过去，再点 <b>◇ 调查</b>。教程结束。':
+    '点下面柜子旁边的地面走过去，再点 <b>◇ 查看</b>。教程结束。':
       'Tap the floor by the locker below, then <b>◇ INVESTIGATE</b>. Tutorial ends.',
     '先点它回现在': 'click it to return to the present',
     '点下面闪光的那个按钮。': 'Tap the glowing button below.',
     '在屏幕中间划一下，把镜头转开。': 'Swipe across the middle of the screen to turn the camera.',
     '<b>点一下地面</b>，人就自己走过去，会绕开墙和箱子。<br>想停就再点一下自己脚下。':
       '<b>Tap the floor</b> and you walk there by yourself, routing around walls and crates.<br>Tap your own feet to stop.',
-    '右边的圆按钮里，<b>金色那个「◇ 调查」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。':
-      'Among the round buttons on the right, the <b>gold ◇ INVESTIGATE</b> is how you act.<br>Golden rule: <b>look first, act later</b>. What you haven\'t seen clearly won\'t show itself in the past.',
+    '右边的圆按钮里，<b>金色那个「◇ 查看」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。':
+      'Among the round buttons on the right, the <b>gold ◇ LOOK</b> is how you act.<br>Golden rule: <b>look first, act later</b>. What you haven\'t seen clearly won\'t show itself in the past.',
     '在画面上<b>直接滑动</b>就能转视角（按钮那几块除外）。<br>视角是<b>自由</b>的——东西会藏在你看不到的那一面。':
       '<b>Swipe the view</b> to turn the camera (button areas excepted).<br>The view is <b>free</b> — things hide on the side you can\'t see.',
     '右下角那只<b>怀表</b>点一下，就<b>就地跳进过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>右边那个 <b>◷ 换时刻</b> 按钮是同一个作用。':
       'Tap the <b>pocket watch</b> at bottom right to <b>jump into the past on the spot</b>; tap again to return to the present.<br>No need to find a door — <b>you can shift from anywhere</b>.<br>The <b>◷ SHIFT</b> button on the right does the same.',
     '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。':
       'You are in the <b>amber past</b>. The signal clock is <b>shared by both layers</b>: one turn changes both times.<br>But only the present one can be turned — the past clock has stopped.',
-    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。':
+    '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 查看</b>。':
       'Tap the watch once more to return to the present, then tap the floor by the clock and <b>◇ INVESTIGATE</b>.',
     '(空!)': '(empty!)',
     '(空)': '(empty)',
@@ -2696,9 +2693,9 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ══════════ HUD ══════════ */
     '通关条件': 'OBJECTIVE',
-    '现场': 'SCENE',
+    '时隙': 'SLICE',
     '档案': 'ARCHIVE',
-    '调查': 'INVESTIGATE',
+    '查看': 'LOOK',
     '等待': 'WAIT',
     '换时刻': 'SHIFT',
     '回溯': 'REWIND',
@@ -2706,7 +2703,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* ══════════ 系统提示 ══════════ */
     '（这一层已经关闭。按 T 回溯，或按 Esc 重来。）': '(This layer has closed. Press T to rewind, or Esc to restart.)',
     '二十一点三十分。墙上所有字迹同时褪成一片白。': '21:30. Every mark on the wall fades to white at once.',
-    '证据湮灭了。': 'The evidence has dissolved.',
+    '线索湮灭了。': 'The clues have dissolved.',
     '跟着箭头做就行。': 'just follow the arrow.',
     '地图全屏（按 M 收回右上角）': 'MAP FULLSCREEN (press M to dock it top-right)',
     '按 V 拨怀表，挑任意一刻跳过去。别在同一下待太久。': 'Press V to set the watch and jump to any instant. Don\'t linger too long in one.',
@@ -3106,20 +3103,22 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 1 关 七十分钟 ── */
     '观澜大厦，17 层档案室。20:20。': 'Guanlan Tower, archives room on floor 17. 20:20.',
-    '（灯还亮着。警戒线是我自己拉的那一圈。）':
-      '(The lights are still on. The tape is the loop I laid down myself.)',
+    '（手被铐过。表还在口袋里。）':
+      '(Hands were cuffed once. The watch is still in my pocket.)',
     '她（它）': 'HER (IT)',
-    '你回来得比我想的早。': 'You came back sooner than I expected.',
-    '你一直在？': 'You\'ve been here all along?',
-    '我不在。我只是被留在这儿了。': 'I\'m not here. I was just left here.',
-    '编号 R-07，请停在原地等待回收。': 'Unit R-07, remain where you are and await retrieval.',
+    '你醒了。': 'You\'re awake.',
+    '你是谁？': 'Who are you?',
+    '我比你早来。别的，先别问。': 'I got here before you. Don\'t ask the rest yet.',
+    '编号 R-07，请勿移动。清道员正在赶来。': 'Unit R-07, do not move. A sweeper is on the way.',
+    '编号 R-07，收容已生效。请停在原地，等待处理。': 'Unit R-07, containment is in effect. Stay where you are and await processing.',
+    '（他们把我抓进来，关进了一分钟里。）': '(They caught me and shut me inside a single minute.)',
     '（先看清楚。看清楚之前，什么都别碰。）':
       '(Look clearly first. Until you have, touch nothing.)',
 
     /* ── 第 2 关 水位 ── */
     '观澜大厦，地下二层泵房。水到膝盖。': 'Guanlan Tower, B2 pump room. Water to the knee.',
-    '这里是消防通道的下游，也是整栋楼的水开始的地方。':
-      'This is downstream of the fire stair, and where the whole building\'s water begins.',
+    '这是整栋楼的水开始的地方，也是收容区最下面的一层。':
+      'This is where the whole building\'s water begins — and the lowest layer of the containment zone.',
     '（三只箱子浮在水上。它们不在一条线上。）': '(Three crates float on the water. They aren\'t in line.)',
     '（要过去，得让它们拼成一条路。可它们自己在往上漂。）':
       '(To get across I need them to line up into a path. But they keep drifting up.)',
@@ -3127,20 +3126,20 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '那是谁在动？': 'Then what\'s moving them?',
     '水在动。水一动，箱子就换地方。': 'The water moves. When the water moves, the crates move.',
     '所以别盯着箱子看。盯着水。': 'So don\'t watch the crates. Watch the water.',
-    '水位的记录只剩一道线。但来过这层的人，不止一批。':
-      'Only one waterline was recorded. But more than one party has been down here.',
+    '水位的记录只剩一道线。但被关进这层的人，不止你一个。':
+      'Only one waterline was recorded. But more than one person has been locked into this layer.',
     '编号 R-07 已进入低位区。请勿长时间停留。':
       'Unit R-07 has entered the low-level zone. Do not linger.',
-    '（时间不多。我得先找还在这儿的人问清楚。）':
-      '(Not much time. First I need to question whoever\'s still here.)',
+    '（时间不多。我得从这层里出去。）':
+      '(Not much time. I have to get out of this layer.)',
 
     /* ── 第 3 关 门禁 ── */
-    '第三处现场。这次的现场比前两处干净得多。':
-      'The third scene. This one is far cleaner than the first two.',
+    '第三层。这里的墙比前两层干净得多。':
+      'The third layer. The walls here are far cleaner than the first two.',
     '走廊尽头立着三口钟，三根分针指着同一个时间。':
       'Three clocks stand at the end of the corridor, all reading the same minute.',
-    '（三口钟走同一个点……这层楼没人在乎准不准？）':
-      '(Three clocks on the same minute… does nobody on this floor care if they\'re right?)',
+    '（三口钟走同一个点……这层没人在乎准不准？）':
+      '(Three clocks on the same minute… does nobody on this layer care if they\'re right?)',
     '别急着拨钟。': 'Don\'t rush to turn the clocks.',
     '为什么？': 'Why?',
     '因为门要是真看时间，它就不会拦你——你身上的表比那三口钟准得多。':
@@ -3154,17 +3153,17 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '别跟他说话。他会记住你的声音。': 'Don\'t talk to him. He\'ll remember your voice.',
 
     /* ── 第 4 关 错位 ── */
-    '第四处。这里的钟停过一次，然后又走了。':
-      'The fourth. The clock here stopped once, then started again.',
-    '你有没有想过，为什么每次都是你来得最早？':
-      'Have you ever wondered why you\'re always the first to arrive?',
+    '第四层。这里的钟停过一次，然后又走了。':
+      'The fourth layer. The clock here stopped once, then started again.',
+    '你有没有想过，为什么每次都是你先醒？':
+      'Have you ever wondered why you\'re always the first to wake?',
     '因为表在我手上。': 'Because the watch is in my hand.',
     '……嗯。因为表在你手上。': '…Yes. Because the watch is in your hand.',
     '片区封锁倒计时开始。': 'District lockdown countdown has begun.',
 
     /* ── 第 5 关 她说 ── */
-    '第五处。这一次，你看见了她还活着的样子。':
-      'The fifth. This time you see her as she was — still alive.',
+    '第五层。这一次，你看见了她还活着的样子。':
+      'The fifth layer. This time you see her as she was — still alive.',
     '我不想再看一遍。': 'I don\'t want to see it again.',
     '可你只有看。': 'But looking is all you have.',
     '看清楚的人才有资格难过。': 'Only those who look clearly have the right to grieve.',
@@ -3172,7 +3171,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '时序局 · 裁缝': 'CHRONO BUREAU · TAILOR',
 
     /* ── 第 6 关 终局 ── */
-    '最后一处。21:20，也是最晚的那一段。': 'The last one. 21:20, the latest stretch of all.',
+    '最后一层。21:20，也是最晚的那一段。': 'The last layer. 21:20, the latest stretch of all.',
     '到这儿了。': 'This is it.',
     '你随时可以停下来。拨回去，就当我们从没见过。':
       'You can stop whenever you like. Turn it back and pretend we never met.',
@@ -3235,7 +3234,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 <script>
 /* ==== inlined: i18n_story3.js ==== */
 /* =========================================================================
-   i18n_story3.js —— 《时隙 ECHO》正文英文字典：推理案卷（deduction）
+   i18n_story3.js —— 《时隙 ECHO》正文英文字典：推理记录（deduction）
    ------------------------------------------------------------------------
    注意：deduction 的 body 是运行时「多段字符串 +」拼起来的，
    所以这里按「拼完之后的完整串」做 key（含 <br>/<b> 标签），
@@ -3247,7 +3246,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 1 关 ── */
     '第一次进屋子的人': 'The First One In the Room',
-    '案卷 · 破题': 'CASE FILE · BREAKING IN',
+    '记录 · 破题': 'RECORD · BREAKING IN',
     '拖痕、反字、烟灰。三个时刻拼起来是一条完整的线：<br>有人在你之前进来，蹲了很久，然后在墙上写了字，又亲手把字刷掉——<b>他要的不是藏，是留一个只有回头的人才看得见的记号</b>。':
       'Drag marks, reversed letters, cigarette ash. Three instants join into one unbroken line:<br>Someone came in before you, crouched a long while, wrote on the wall, then scrubbed the letters away himself — <b>he didn\'t want to hide it; he wanted to leave a mark only someone looking back would see</b>.',
     '有人在你之前进来，蹲了很久，然后在墙上写了字，': 'Someone came in before you, crouched a long while, wrote on the wall,',
@@ -3256,7 +3255,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 2 关 ── */
     '被按下去的那一层': 'The Floor That Was Pushed Down',
-    '案卷 · 水记下了什么': 'CASE FILE · WHAT THE WATER RECORDED',
+    '记录 · 水记下了什么': 'RECORD · WHAT THE WATER RECORDED',
     '水位线只画了一道，但水来过两回。<br>第一回是那个人自己开到底的——<b>水漫到天花板，整层泡进去，记录就断了</b>。<br>第二回才是按规程抽停的那一回，也是唯一留下痕迹的那一回。<br><b>所以：你脚下的这一层水，是被「重做」过一次的。</b>':
       'Only one waterline was drawn, but the water came twice.<br>The first time, he ran it to the bottom himself — <b>water to the ceiling, the whole floor submerged, the record cut off</b>.<br>The second time was the shutdown by the book, and the only one that left a mark.<br><b>So: the water at your feet has been "redone" once.</b>',
     '第一回是那个人自己开到底的——<b>水漫到天花板，整层泡进去，记录就断了</b>。<br>':
@@ -3271,7 +3270,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 3 关 ── */
     '被撬开的地板': 'The Pried-Open Floor',
-    '案卷 · 地板下面': 'CASE FILE · UNDER THE FLOOR',
+    '记录 · 地板下面': 'RECORD · UNDER THE FLOOR',
     '地板被换过，鞋印只有半个。<br>撬的人很紧张——<b>他不是在藏东西，是在确认东西还在。</b>':
       'The floor was replaced; only half a shoeprint remains.<br>Whoever pried it up was nervous — <b>he wasn\'t hiding something, he was checking it was still there.</b>',
     '地板被换过，鞋印只有半个。<br>':
@@ -3281,7 +3280,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 4 关 ── */
     '少掉的那一件': 'The One That Was Missing',
-    '案卷 · 早于一切': 'CASE FILE · BEFORE EVERYTHING',
+    '记录 · 早于一切': 'RECORD · BEFORE EVERYTHING',
     '桌上本该有三样，钟停在 20:58 而没人提过。<br><b>有人在那个时刻做了决定，而所有人都选择了不记得。</b>':
       'There should have been three things on the desk. The clock stopped at 20:58 and nobody mentioned it.<br><b>Someone made a decision at that instant, and everyone chose not to remember.</b>',
     '桌上本该有三样，钟停在 20:58 而没人提过。<br>':
@@ -3291,27 +3290,27 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 5 关 ── */
     '她最后的样子': 'How She Looked at the End',
-    '案卷 · 还没发生': 'CASE FILE · NOT YET HAPPENED',
-    '你看见她时，她还活着。档案柜还虚掩着。<br><b>也就是说：你没有看见凶手——你看见的是案发前。</b>':
-      'When you saw her, she was still alive. The cabinet was still ajar.<br><b>That is: you didn\'t see a killer — you saw before the crime.</b>',
+    '记录 · 还没发生': 'RECORD · NOT YET HAPPENED',
+    '你看见她时，她还活着。档案柜还虚掩着。<br><b>也就是说：你看见的不是结局——你看见的是她被收走之前。</b>':
+      'When you saw her, she was still alive. The cabinet was still ajar.<br><b>That is: you didn\'t see the ending — you saw her before she was taken away.</b>',
     '你看见她时，她还活着。档案柜还虚掩着。<br>':
       'When you saw her, she was still alive. The cabinet was still ajar.<br>',
-    '<b>也就是说：你没有看见凶手——你看见的是案发前。</b>':
-      '<b>That is: you didn\'t see a killer — you saw before the crime.</b>',
+    '<b>也就是说：你看见的不是结局——你看见的是她被收走之前。</b>':
+      '<b>That is: you didn\'t see the ending — you saw her before she was taken away.</b>',
 
     /* ── 第 6 关 ── */
     '最初的一刻': 'The First Instant',
-    '案卷 · 起点': 'CASE FILE · THE STARTING POINT',
-    '屋子里是空的。第一个进来的人是你。<br><b>案子从你推开门的那一秒才开始。也就是说，那扇门本来就不该开。</b>':
-      'The room is empty. The first one in is you.<br><b>The case began the second you pushed the door open. Which is to say: that door should never have been opened.</b>',
+    '记录 · 起点': 'RECORD · THE STARTING POINT',
+    '屋子里是空的。第一个进来的人是你。<br><b>这一层从你被关进来的那一秒才开始。也就是说，那扇门本来就不该开。</b>':
+      'The room is empty. The first one in is you.<br><b>This layer began the second you were locked in. Which is to say: that door should never have been opened.</b>',
     '屋子里是空的。第一个进来的人是你。<br>':
       'The room is empty. The first one in is you.<br>',
-    '<b>案子从你推开门的那一秒才开始。也就是说，那扇门本来就不该开。</b>':
-      '<b>The case began the second you pushed the door open. Which is to say: that door should never have been opened.</b>',
+    '<b>这一层从你被关进来的那一秒才开始。也就是说，那扇门本来就不该开。</b>':
+      '<b>This layer began the second you were locked in. Which is to say: that door should never have been opened.</b>',
 
     /* ── 第 7 关 ── */
     '别写': 'Don\'t Write',
-    '案卷 · 还没落的字': 'CASE FILE · WORDS NOT YET SET DOWN',
+    '记录 · 还没落的字': 'RECORD · WORDS NOT YET SET DOWN',
     '一张白纸，一张写着「别写」的半截便条。<br><b>她从一开始就在劝自己停手——只是那句话没写完。</b>':
       'One blank sheet, one torn note reading "Don\'t write."<br><b>From the very start she was telling herself to stop — she just never finished saying it.</b>',
     '一张白纸，一张写着「别写」的半截便条。<br>':
@@ -3321,7 +3320,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 8 关 ── */
     '七十次重来': 'Seventy Restarts',
-    '案卷 · 同一个开头': 'CASE FILE · THE SAME BEGINNING',
+    '记录 · 同一个开头': 'RECORD · THE SAME BEGINNING',
     '七十张废稿，一个空笔筒。<br><b>她每次都想从头写好一次。写完就把笔放回去，当作没发生过。</b>':
       'Seventy discarded drafts, one empty pen cup.<br><b>Every time she meant to write it right from the top. Then she put the pen back, as if nothing had happened.</b>',
     '七十张废稿，一个空笔筒。<br>':
@@ -3331,7 +3330,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 9 关 ── */
     '描下的影子': 'The Traced Shadow',
-    '案卷 · 怕忘记的人': 'CASE FILE · AFRAID OF FORGETTING',
+    '记录 · 怕忘记的人': 'RECORD · AFRAID OF FORGETTING',
     '墙上的影子被描过一遍，架子上少了一支笔。<br><b>写这些字的人，怕自己会忘了站在这儿的感觉。</b>':
       'The shadow on the wall has been traced once. A pen is missing from the shelf.<br><b>Whoever wrote these words was afraid of forgetting what it felt like to stand here.</b>',
     '墙上的影子被描过一遍，架子上少了一支笔。<br>':
@@ -3341,7 +3340,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
     /* ── 第 10 关 ── */
     '空白页': 'The Blank Page',
-    '案卷 · 第七十一次': 'CASE FILE · THE SEVENTY-FIRST',
+    '记录 · 第七十一次': 'RECORD · THE SEVENTY-FIRST',
     '最早的桌面是空的，最后的页面也是空的。<br><b>两次空白之间，是七十次没被选择的选择。</b>':
       'The earliest desk was empty, and so is the last page.<br><b>Between the two blanks lie seventy choices that were never chosen.</b>',
     '最早的桌面是空的，最后的页面也是空的。<br>':
@@ -3350,7 +3349,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       '<b>Between the two blanks lie seventy choices that were never chosen.</b>',
 
     /* ── 全部案卷 ── */
-    '全部案卷': 'ALL CASE FILES',
+    '全部记录': 'ALL RECORDS',
     '—— 这就是全部了 ——': '— That is all of it —',
     '有人比你先到，有人比你先走，有人把钟停在 20:58，有人在墙上写了又刷掉。<br>你看过的每一个时刻，都只是同一个人在不同时间点上留下的手指。<br><b>而那只手指，是你的。</b>':
       'Someone arrived before you, someone left before you, someone stopped the clock at 20:58, someone wrote on the wall and scrubbed it out.<br>Every instant you have looked at is only the same person\'s finger, left at different points in time.<br><b>And that finger is yours.</b>',
@@ -4163,8 +4162,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     '把同一段时间在身上过足够多遍，直到表认你。这一行没人告诉过你具体要几遍——每个人不一样。':
       'Running the same stretch of time through yourself until the watch knows you. Nobody in this line will tell you how many passes — it differs for everyone.',
     '账': 'THE ACCOUNT',
-    '人可以被删，涉及时段的那笔「记录」不能凭空消失，得挂在什么东西上继续走。挂在表里叫「带走」，挂在地上叫「案子」。':
-      'A person can be deleted, but the "record" of the interval can\'t just vanish — it has to hang on something and keep going. Hung on a watch it\'s called "carried away". Hung on the ground it\'s called "a case".',
+    '人可以被删，涉及时段的那笔「记录」不能凭空消失，得挂在什么东西上继续走。挂在表里叫「带走」，挂进时隙里叫「收容」。':
+      'A person can be deleted, but the "record" of the interval can\'t just vanish — it has to hang on something and keep going. Hung on a watch it\'s called "carried away". Hung inside a slice it\'s called "containment".',
     '签字': 'THE SIGNATURE',
     '谁把一笔账挂出去，谁就得签。这个签名会跟着那笔账走一辈子——甚至更久。':
       'Whoever hangs an account out has to sign it. That signature follows the account for a lifetime — or longer.',
@@ -4174,8 +4173,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       'NOTE: R-series numbers have been reclaimed up to 06. No. 07 is at large.',
     '记事：本季度共剪除时间线 4 条。涉及的 11 名无关人员已完成对缝。':
       'NOTE: Four timelines cut this quarter. The 11 uninvolved persons involved have been seamed.',
-    '记事：请不要在走廊里讨论已剪的案子。墙会记。':
-      'NOTE: Please do not discuss cut cases in the corridors. The walls remember.',
+    '记事：请不要在走廊里讨论已剪的时隙。墙会记。':
+      'NOTE: Please do not discuss cut slices in the corridors. The walls remember.',
     '记事：裁缝先生本周巡察。所有人把怀表停在自己的时刻，不许走快。':
       'NOTE: The Tailor inspects this week. Everyone stops your watch at your own instant. No running fast.',
 
@@ -4550,14 +4549,14 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       { k: '对缝', t: '把两条时间线的接缝抹平。清道员的考核科目，也是他们审讯的手段。' },
       { k: '剪', t: '删除一条时间线。裁缝才有的权限。被剪掉的人不会死，只是从来没存在过。' },
       { k: '磨合', t: '把同一段时间在身上过足够多遍，直到表认你。这一行没人告诉过你具体要几遍——每个人不一样。' },
-      { k: '账', t: '人可以被删，涉及时段的那笔「记录」不能凭空消失，得挂在什么东西上继续走。挂在表里叫「带走」，挂在地上叫「案子」。' },
+      { k: '账', t: '人可以被删，涉及时段的那笔「记录」不能凭空消失，得挂在什么东西上继续走。挂在表里叫「带走」，挂进时隙里叫「收容」。' },
       { k: '签字', t: '谁把一笔账挂出去，谁就得签。这个签名会跟着那笔账走一辈子——甚至更久。' }
     ],
     /* 内部备忘录：越往后越冷 */
     memos: [
       '记事：R 系列编号已回收至 06。07 号在逃。',
       '记事：本季度共剪除时间线 4 条。涉及的 11 名无关人员已完成对缝。',
-      '记事：请不要在走廊里讨论已剪的案子。墙会记。',
+      '记事：请不要在走廊里讨论已剪的时隙。墙会记。',
       '记事：裁缝先生本周巡察。所有人把怀表停在自己的时刻，不许走快。'
     ],
     /* 追捕台词：按热度分档随机播 */
@@ -4999,7 +4998,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 <script>
 /* ==== inlined: src_briefings.js ==== */
 /* =========================================================================
-   briefings.js —— 每关开场的短对话：推进案件与反派线
+   briefings.js —— 每关开场的短对话：推进收容与反派线
    ========================================================================= */
 (function (root) {
   'use strict';
@@ -5007,30 +5006,32 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   var BRIEF = {
     0: [
       { who: '', text: '观澜大厦，17 层档案室。20:20。' },
-      { who: '你', text: '（灯还亮着。警戒线是我自己拉的那一圈。）' },
-      { who: '她（它）', text: '你回来得比我想的早。' },
-      { who: '你', text: '你一直在？' },
-      { who: '她（它）', text: '我不在。我只是被留在这儿了。' },
-      { who: '时序局 · 广播', text: '编号 R-07，请停在原地等待回收。' },
+      { who: '时序局 · 广播', text: '编号 R-07，收容已生效。请停在原地，等待处理。' },
+      { who: '你', text: '（手被铐过。表还在口袋里。）' },
+      { who: '你', text: '（他们把我抓进来，关进了一分钟里。）' },
+      { who: '她（它）', text: '你醒了。' },
+      { who: '你', text: '你是谁？' },
+      { who: '她（它）', text: '我比你早来。别的，先别问。' },
+      { who: '时序局 · 广播', text: '编号 R-07，请勿移动。清道员正在赶来。' },
       { who: '你', text: '（先看清楚。看清楚之前，什么都别碰。）' }
     ],
     1: [
       { who: '', text: '观澜大厦，地下二层泵房。水到膝盖。' },
-      { who: '', text: '这里是消防通道的下游，也是整栋楼的水开始的地方。' },
+      { who: '', text: '这是整栋楼的水开始的地方，也是收容区最下面的一层。' },
       { who: '你', text: '（三只箱子浮在水上。它们不在一条线上。）' },
       { who: '你', text: '（要过去，得让它们拼成一条路。可它们自己在往上漂。）' },
       { who: '她（它）', text: '箱子不会自己动。' },
       { who: '你', text: '那是谁在动？' },
       { who: '她（它）', text: '水在动。水一动，箱子就换地方。' },
       { who: '她（它）', text: '所以别盯着箱子看。盯着水。' },
-      { who: '', text: '水位的记录只剩一道线。但来过这层的人，不止一批。' },
+      { who: '', text: '水位的记录只剩一道线。但被关进这层的人，不止你一个。' },
       { who: '时序局 · 广播', text: '编号 R-07 已进入低位区。请勿长时间停留。' },
-      { who: '你', text: '（时间不多。我得先找还在这儿的人问清楚。）' }
+      { who: '你', text: '（时间不多。我得从这层里出去。）' }
     ],
     2: [
-      { who: '', text: '第三处现场。这次的现场比前两处干净得多。' },
+      { who: '', text: '第三层。这里的墙比前两层干净得多。' },
       { who: '', text: '走廊尽头立着三口钟，三根分针指着同一个时间。' },
-      { who: '你', text: '（三口钟走同一个点……这层楼没人在乎准不准？）' },
+      { who: '你', text: '（三口钟走同一个点……这层没人在乎准不准？）' },
       { who: '她（它）', text: '别急着拨钟。' },
       { who: '你', text: '为什么？' },
       { who: '她（它）', text: '因为门要是真看时间，它就不会拦你——你身上的表比那三口钟准得多。' },
@@ -5042,21 +5043,21 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       { who: '她（它）', text: '别跟他说话。他会记住你的声音。' }
     ],
     3: [
-      { who: '', text: '第四处。这里的钟停过一次，然后又走了。' },
-      { who: '她（它）', text: '你有没有想过，为什么每次都是你来得最早？' },
+      { who: '', text: '第四层。这里的钟停过一次，然后又走了。' },
+      { who: '她（它）', text: '你有没有想过，为什么每次都是你先醒？' },
       { who: '你', text: '因为表在我手上。' },
       { who: '她（它）', text: '……嗯。因为表在你手上。' },
       { who: '时序局 · 广播', text: '片区封锁倒计时开始。' }
     ],
     4: [
-      { who: '', text: '第五处。这一次，你看见了她还活着的样子。' },
+      { who: '', text: '第五层。这一次，你看见了她还活着的样子。' },
       { who: '你', text: '我不想再看一遍。' },
       { who: '她（它）', text: '可你只有看。' },
       { who: '她（它）', text: '看清楚的人才有资格难过。' },
       { who: '时序局 · 清道员', text: 'R-07。最后一次。' }
     ],
     5: [
-      { who: '', text: '最后一处。21:20，也是最晚的那一段。' },
+      { who: '', text: '最后一层。21:20，也是最晚的那一段。' },
       { who: '她（它）', text: '到这儿了。' },
       { who: '你', text: '到这儿了。' },
       { who: '她（它）', text: '你随时可以停下来。拨回去，就当我们从没见过。' },
@@ -5108,8 +5109,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 <script>
 /* ==== inlined: src_deduction.js ==== */
 /* =========================================================================
-   deduction.js —— 线索拼图：集齐才解锁「真相」
-   一条线索不值得什么；三条对上了，案子才松口。
+   deduction.js —— 线索拼图：集齐才解锁一段「记录」
+   一条线索不算什么；三条对上了，这一层才松口。
    ========================================================================= */
 (function (root) {
   'use strict';
@@ -5119,7 +5120,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* 第 1 关：那扇门到底给谁开 */
     0: [
       { id: 'D1', need: ['M1-a', 'M1-b', 'M1-c'], name: '第一次进屋子的人',
-        title: '案卷 · 破题',
+        title: '记录 · 破题',
         body: '拖痕、反字、烟灰。三个时刻拼起来是一条完整的线：<br>' +
               '有人在你之前进来，蹲了很久，然后在墙上写了字，' +
               '又亲手把字刷掉——<b>他要的不是藏，是留一个只有回头的人才看得见的记号</b>。' }
@@ -5127,7 +5128,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* 第 2 关：水位 */
     1: [
       { id: 'D2', need: ['M2-a', 'M2-b'], name: '被按下去的那一层',
-        title: '案卷 · 水记下了什么',
+        title: '记录 · 水记下了什么',
         body: '水位线只画了一道，但水来过两回。<br>' +
               '第一回是那个人自己开到底的——<b>水漫到天花板，整层泡进去，记录就断了</b>。<br>' +
               '第二回才是按规程抽停的那一回，也是唯一留下痕迹的那一回。<br>' +
@@ -5136,56 +5137,56 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* 第 3 关 */
     2: [
       { id: 'D3', need: ['M3-a', 'M3-b'], name: '被撬开的地板',
-        title: '案卷 · 地板下面',
+        title: '记录 · 地板下面',
         body: '地板被换过，鞋印只有半个。<br>' +
               '撬的人很紧张——<b>他不是在藏东西，是在确认东西还在。</b>' }
     ],
     /* 第 4 关 */
     3: [
       { id: 'D4', need: ['M4-a', 'M4-b'], name: '少掉的那一件',
-        title: '案卷 · 早于一切',
+        title: '记录 · 早于一切',
         body: '桌上本该有三样，钟停在 20:58 而没人提过。<br>' +
               '<b>有人在那个时刻做了决定，而所有人都选择了不记得。</b>' }
     ],
     /* 第 5 关 */
     4: [
       { id: 'D5', need: ['M5-a', 'M5-b'], name: '她最后的样子',
-        title: '案卷 · 还没发生',
+        title: '记录 · 还没发生',
         body: '你看见她时，她还活着。档案柜还虚掩着。<br>' +
-              '<b>也就是说：你没有看见凶手——你看见的是案发前。</b>' }
+              '<b>也就是说：你看见的不是结局——你看见的是她被收走之前。</b>' }
     ],
     /* 第 6 关 */
     5: [
       { id: 'D6', need: ['M6-a'], name: '最初的一刻',
-        title: '案卷 · 起点',
+        title: '记录 · 起点',
         body: '屋子里是空的。第一个进来的人是你。<br>' +
-              '<b>案子从你推开门的那一秒才开始。也就是说，那扇门本来就不该开。</b>' }
+              '<b>这一层从你被关进来的那一秒才开始。也就是说，那扇门本来就不该开。</b>' }
     ],
     /* 第 7 关 */
     6: [
       { id: 'D7', need: ['M7-a', 'M7-b'], name: '别写',
-        title: '案卷 · 还没落的字',
+        title: '记录 · 还没落的字',
         body: '一张白纸，一张写着「别写」的半截便条。<br>' +
               '<b>她从一开始就在劝自己停手——只是那句话没写完。</b>' }
     ],
     /* 第 8 关 */
     7: [
       { id: 'D8', need: ['M8-a', 'M8-b'], name: '七十次重来',
-        title: '案卷 · 同一个开头',
+        title: '记录 · 同一个开头',
         body: '七十张废稿，一个空笔筒。<br>' +
               '<b>她每次都想从头写好一次。写完就把笔放回去，当作没发生过。</b>' }
     ],
     /* 第 9 关 */
     8: [
       { id: 'D9', need: ['M9-a', 'M9-b'], name: '描下的影子',
-        title: '案卷 · 怕忘记的人',
+        title: '记录 · 怕忘记的人',
         body: '墙上的影子被描过一遍，架子上少了一支笔。<br>' +
               '<b>写这些字的人，怕自己会忘了站在这儿的感觉。</b>' }
     ],
     /* 第 10 关 */
     9: [
       { id: 'D10', need: ['M10-a', 'M10-b'], name: '空白页',
-        title: '案卷 · 第七十一次',
+        title: '记录 · 第七十一次',
         body: '最早的桌面是空的，最后的页面也是空的。<br>' +
               '<b>两次空白之间，是七十次没被选择的选择。</b>' }
     ]
@@ -5195,7 +5196,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   var FINALE = {
     id: 'DF',
     need: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10'],
-    name: '全部案卷',
+    name: '全部记录',
     title: '—— 这就是全部了 ——',
     body: '有人比你先到，有人比你先走，有人把钟停在 20:58，有人在墙上写了又刷掉。<br>' +
           '你看过的每一个时刻，都只是同一个人在不同时间点上留下的手指。<br>' +
@@ -5946,7 +5947,7 @@ var FIXED = {
   2:[{id:'E11', h:'档案 E11 · 撕下的第十一页（背面）', b:'「它喜欢吃光。所以我把钟拨到它熄灭的那一分钟。」'},
      {id:'E31', h:'档案 E31 · 速记', b:'「它／停电缺口，只在熄灭之后才下雪」。停电之后才落下来的东西，会吃掉光照到的一切。'}],
   3:[{id:'E33', h:'档案 E33 · 血书（第 1 页 vs 第 2 页）', b:'门禁只读指纹，不读时间——血印里的那枚指纹，来自 <em>第 1 页的人</em>。'}],
-  4:[{id:'E02b', h:'档案 E02 · 现场照片（23:19）', b:'血字与裂纹位置对调。不是她布陷阱——她在替你铺路。'}],
+  4:[{id:'E02b', h:'档案 E02 · 旧照（23:19）', b:'血字与裂纹位置对调。不是她布陷阱——她在替你铺路。'}],
   5:[{id:'E34', h:'档案 E34 · 她的全部录音笔记', b:'她决定把门放在 23:17，把裂隙留给「第一次来的人」。'},
      {id:'E35', h:'档案 E35 · 第一次留下指纹的人', b:'与门禁上的指纹吻合。<em>那枚指纹是你的。</em>'},
      {id:'E36', h:'档案 E36 · 血印', b:'与 E33 是同一枚。结论：这是一个回环。'}],
@@ -5954,82 +5955,78 @@ var FIXED = {
 };
 
 var ENDING = [
-  {who:'', text:'二十二点十八分。屋子里很安静。'},
-  {who:'', text:'笔放在桌上，笔尖朝门。'},
-  {who:'', text:'这是七十次以来，第一次没有人写完那一页。'},
-  {who:'', text:''},
-  {who:'她（它）', text:'……你不写了？'},
-  {who:'你', text:'不写了。'},
-  {who:'她（它）', text:'为什么？'},
-  {who:'你', text:'因为写下去，我就得告诉下一个人「他又来了」。'},
-  {who:'你', text:'然后他也得写。然后又是下一个人。'},
-  {who:'你', text:'这不是在记事。这是在重复。'},
-  {who:'', text:''},
-  {who:'她（它）', text:'那这些纸呢？'},
-  {who:'你', text:'留着。'},
-  {who:'你', text:'七十页，一页都不烧。'},
-  {who:'你', text:'让以后有人走到这儿的时候，知道前面有人走过。'},
-  {who:'她（它）', text:'……那个人会是你吗？'},
-  {who:'你', text:'不知道。'},
-  {who:'你', text:'我连自己是怎么开始写的都记不得了。'},
-  {who:'', text:''},
-  {who:'她（它）', text:'……我告诉你一件事。'},
-  {who:'你', text:'什么。'},
-  {who:'她（它）', text:'你不是第一个坐在这儿的人。'},
-  {who:'她（它）', text:'你父亲坐过。'},
-  {who:'你', text:'……' },
-  {who:'她（它）', text:'他在这把椅子上坐了十七个晚上。'},
-  {who:'她（它）', text:'第一晚他一直在问「我能不能改」。'},
-  {who:'她（它）', text:'第十七晚他一句都没问。他在写。'},
-  {who:'她（它）', text:'写完就走了，把表留在了桌上。'},
-  {who:'她（它）', text:'那支笔也是他留下的。'},
-  {who:'', text:''},
-  {who:'', text:'窗外的雨停了。'},
-  {who:'', text:'楼上传来一声很轻的响——是钟。'},
-  {who:'', text:'分针自己往前走了一格。'},
-  {who:'你', text:'（七十次。每一次都有人把它拧回去。）'},
-  {who:'你', text:'（这次不是我拧的。所以它自己走了。）'},
-  {who:'', text:''},
-  {who:'她（它）', text:'你不出去？'},
-  {who:'你', text:'不出去。'},
-  {who:'你', text:'外面这条路是往回走的。我走了二十三年，又走到这儿。'},
-  {who:'你', text:'我留着吧。留在这儿。'},
-  {who:'你', text:'总得有人在屋子里，替她们记着。'},
-  {who:'你', text:'——包括我父亲。'},
-  {who:'你', text:'档案上写他被「移除了」。'},
-  {who:'你', text:'移除的意思是从此没人记得他。'},
-  {who:'你', text:'那我留着。我记得他。'},
-  {who:'她（它）', text:'……那我呢？'},
-  {who:'你', text:'你叫「她」。'},
-  {who:'你', text:'不叫「它」。'},
-  {who:'', text:'屋子里安静了一下。'},
-  {who:'她（它）', text:'……那个错字。'},
-  {who:'你', text:'我知道是我写的。'},
-  {who:'你', text:'我写过一次，少了一画。'},
-  {who:'你', text:'然后抄本抄了七十遍。'},
-  {who:'你', text:'现在补上。'},
-  {who:'', text:'很久很久，屋子里没有声音。'},
-  {who:'', text:''},
-  {who:'', text:'然后，灯一盏一盏地灭了。不是断电，是慢慢地、很有秩序地灭。'},
-  {who:'', text:'最后一盏灯灭的时候，你看见桌上那支笔自己滚了一下，停在纸边上。'},
-  {who:'', text:'你把它拿起来，放回笔筒。'},
-  {who:'', text:''},
-  {who:'', text:'第二天早上，清洁工上楼打扫。'},
-  {who:'', text:'十七层档案室的门开着，灯灭着，桌上摆着一支笔。笔杆上有一道牙印。'},
-  {who:'', text:'桌上七十叠档案，一夜之间全部归档完毕，贴好了标签。'},
-  {who:'', text:'每一叠的第一页，开头都是同一句话——'},
-  {who:'', text:'「今天我又写下了他。」'},
-  {who:'', text:''},
-  {who:'', text:'最后一叠的最后一页是空白的。'},
-  {who:'', text:'只压着一支笔。'},
-  {who:'', text:'笔杆上有一道牙印。'},
-  {who:'', text:'笔杆另一头也刻着一行字，跟表壳背面那句一模一样——'},
-  {who:'', text:'「给我那个愿意再来一次的人。」'},
-  {who:'', text:'这一次，「给我」两个字被人描过一遍。'},
-  {who:'', text:'描得很重，几乎划破了木头。'},
-  {who:'', text:''},
-  {who:'', text:'—— 第一叠 · 完 ——', big:'1'},
-  {who:'', text:'（你的号码是 R-07。七十年，七十叠。这是第一叠。）', big:'1'}
+  { who:"", text:"二十二点十八分。屋子里很安静。" },
+  { who:"", text:"笔放在桌上，笔尖朝门。" },
+  { who:"", text:"这是第七十次。前六十九次，都有人在这一页上签了字。" },
+  { who:"", text:"" },
+  { who:"她（它）", text:"……到点了。" },
+  { who:"你", text:"我知道。" },
+  { who:"她（它）", text:"签吧。签完，你就可以走了。" },
+  { who:"你", text:"走去哪？" },
+  { who:"她（它）", text:"下一层。" },
+  { who:"你", text:"然后再签一页。" },
+  { who:"她（它）", text:"……" },
+  { who:"", text:"" },
+  { who:"你", text:"我不签。" },
+  { who:"她（它）", text:"不签的人，会被剪掉。" },
+  { who:"你", text:"剪掉我之前，我得先问一句——" },
+  { who:"你", text:"你是谁？" },
+  { who:"", text:"" },
+  { who:"她（它）", text:"……我是上一页。" },
+  { who:"你", text:"上一页？" },
+  { who:"她（它）", text:"六十九次以前，我也坐在这把椅子上。" },
+  { who:"她（它）", text:"我也以为签完就能走。" },
+  { who:"", text:"" },
+  { who:"你", text:"那你为什么还在这儿？" },
+  { who:"她（它）", text:"因为签了字的人，会变成下一页。" },
+  { who:"她（它）", text:"他们抓你进来，不是要你查什么。" },
+  { who:"她（它）", text:"是要你把这间屋子接着写下去。" },
+  { who:"", text:"" },
+  { who:"你", text:"他们抓我进来的时候，说我是「违规者」。" },
+  { who:"她（它）", text:"我们都是。" },
+  { who:"你", text:"我违规在哪？" },
+  { who:"她（它）", text:"你记得。" },
+  { who:"你", text:"记得什么？" },
+  { who:"她（它）", text:"记得他们删过谁。" },
+  { who:"", text:"" },
+  { who:"你", text:"那就别写了。" },
+  { who:"她（它）", text:"可他们就在门外。" },
+  { who:"你", text:"我知道。" },
+  { who:"你", text:"清道员每来一次，就把这一页撕掉一次。" },
+  { who:"你", text:"撕掉，就还得有人重写。" },
+  { who:"你", text:"我不写了。让它空着。" },
+  { who:"", text:"" },
+  { who:"她（它）", text:"空着的话，你也会被撕掉。" },
+  { who:"你", text:"那就撕。" },
+  { who:"你", text:"撕掉之前，我把我的号码写在下面——" },
+  { who:"你", text:"不是签给他们的。是留给下一个人的。" },
+  { who:"", text:"" },
+  { who:"", text:"窗外的雨停了。" },
+  { who:"", text:"楼上传来一声很轻的响——是钟。" },
+  { who:"", text:"分针自己往前走了一格。" },
+  { who:"你", text:"（七十次。每一次都有人把它拧回去。）" },
+  { who:"你", text:"（这次不是我拧的。所以它自己走了。）" },
+  { who:"", text:"" },
+  { who:"", text:"然后，灯一盏一盏地灭了。不是断电，是慢慢地、很有秩序地灭。" },
+  { who:"", text:"最后一盏灯灭的时候，你看见桌上那支笔自己滚了一下，停在纸边上。" },
+  { who:"", text:"你把它拿起来，放回笔筒。" },
+  { who:"", text:"" },
+  { who:"", text:"第二天早上，清洁工上楼打扫。" },
+  { who:"", text:"十七层档案室的门开着，灯灭着，桌上摆着一支笔。笔杆上有一道牙印。" },
+  { who:"", text:"桌上七十叠档案，一夜之间全部归档完毕，贴好了标签。" },
+  { who:"", text:"每一叠的第一页，开头都是同一句话——" },
+  { who:"", text:"「今天我又写下了他。」" },
+  { who:"", text:"" },
+  { who:"", text:"最后一叠的最后一页是空白的。" },
+  { who:"", text:"只压着一支笔。" },
+  { who:"", text:"笔杆上有一道牙印。" },
+  { who:"", text:"笔杆另一头也刻着一行字，跟表壳背面那句一模一样——" },
+  { who:"", text:"「给我那个愿意再来一次的人。」" },
+  { who:"", text:"这一次，「给我」两个字被人描过一遍。" },
+  { who:"", text:"描得很重，几乎划破了木头。" },
+  { who:"", text:"" },
+  { who:"", text:"—— 第一叠 · 完 ——", big:'1' },
+  { who:"", text:"（你的号码是 R-07。七十年，七十叠。这是第一叠。）", big:'1' }
 ];
 
 /* ------------------ 画布 ------------------ */
@@ -6508,7 +6505,7 @@ function hud(){
   cl.textContent=hm(G.t);
   cl.className='mono'+(G.cur==='past'?' night':'')+((def.end-G.t)<5?' urgent':'');
   var left=def.end-G.t;
-  $('clockSub').textContent = left>0 ? _tw('距离证据湮灭')+' '+Math.ceil(left)+' '+_tw('分') : _tw('证据已湮灭');
+  $('clockSub').textContent = left>0 ? _tw('距离线索湮灭')+' '+Math.ceil(left)+' '+_tw('分') : _tw('线索已湮灭');
   if(G.ticks){
     var _t=G.ticks[curTickIdx()]||G.t;
     cl.textContent=TL.hm(_t);
@@ -6922,7 +6919,7 @@ function addEvidence(it){
   var key='L'+G.def.id;
   save.evidence[key]=save.evidence[key]||[];
   if(save.evidence[key].some(function(e){return e.id===it.id;})) return;
-  save.evidence[key].push({id:it.id, h:'证物 · '+(it.name||it.h), b:it.look||it.b||''});
+  save.evidence[key].push({id:it.id, h:'线索 · '+(it.name||it.h), b:it.look||it.b||''});
   persist();
   toast('已收入档案：'+(it.name||it.h));
 }
@@ -7013,17 +7010,17 @@ function showClear(){
   var answered=0, right=0;
   var _I = window.ECHO_I18N;
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
-  var qtag = q.length? _tw('推理')+' '+ (save.quiz&&save.quiz[id]? save.quiz[id].right+'/'+save.quiz[id].total : _tw('未作答')) : _tw('无推理题');
-  $('clCase').textContent='CASE 0'+id;
-  $('clTitle').textContent = _tw(id===6?'结局':'现场已记录');
+  var qtag = q.length? _tw('推演')+' '+ (save.quiz&&save.quiz[id]? save.quiz[id].right+'/'+save.quiz[id].total : _tw('未作答')) : _tw('无推演题');
+  $('clCase').textContent='SLICE 0'+id;
+  $('clTitle').textContent = _tw(id===6?'结局':'已脱身');
   $('clStat').innerHTML = _tw('用时')+' <span>'+Math.round(G.t-G.t0)+' '+_tw('分')+'</span> · '+_tw('步数')+' <span>'+G.steps+'</span> · '+_tw('回溯')+' <span>'+G.rewinds+'</span> '+_tw('次')+'<br>'+qtag;
   var note='';
   (FIXED[id]||[]).forEach(function(e){ note+='['+e.id+'] '+_tw(e.h)+'\n'; });
-  $('clNote').textContent=note||_tw('没有新的证物。');
-  $('btnRetry').textContent = _tw('重做本关');
+  $('clNote').textContent=note||_tw('没有新的线索。');
+  $('btnRetry').textContent = _tw('重来这一层');
   // 关卡数改成动态：只剩最后一关时才显示「看结局」
   var LAST = (id >= E.LEVELS.length) || (Object.keys(save.done).length >= E.LEVELS.length - 1);
-  $('btnNext').textContent = LAST ? _tw('看结局') : _tw('下一桩');
+  $('btnNext').textContent = LAST ? _tw('看结局') : _tw('下一层');
   save.done[id]=true;
   if(save.unlocked<id+1) save.unlocked=id+1;
   persist();
@@ -7042,16 +7039,16 @@ function openCodex(fromClear){
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
   var html='';
   var id=G?G.def.id:1;
-  // 只显示本桩案件的卷宗 + 之前案件的摘要
+  // 只显示本层的记录 + 之前层的摘要
   var mine=save.evidence['L'+id]||[];
-  html+='<div class="sect">'+_tw('本桩卷宗')+' · '+_tw('已收录')+' '+mine.length+' '+_tw('条')+'</div>';
-  if(!mine.length) html+='<div class="empty">'+_tw('还没有证物。走过去，按 Z。')+'</div>';
+  html+='<div class="sect">'+_tw('本层记录')+' · '+_tw('已收录')+' '+mine.length+' '+_tw('条')+'</div>';
+  if(!mine.length) html+='<div class="empty">'+_tw('还没有线索。走过去，按 Z。')+'</div>';
   mine.forEach(function(e){
     html+='<div class="evi"><div class="h">['+e.id+'] '+_tw(e.h||'')+'</div><div class="b">'+_tw(e.b||'')+'</div></div>';
   });
   var others=Object.keys(save.evidence).filter(function(k){ return k!=='L'+id && save.evidence[k].length; });
   if(others.length){
-    html+='<div class="sect">'+_tw('往期卷宗')+'</div>';
+    html+='<div class="sect">'+_tw('之前的记录')+'</div>';
     others.forEach(function(k){
       html+='<div class="evi"><div class="h">'+k.replace('L','CASE 0')+'</div><div class="b">'+
         save.evidence[k].map(function(e){ return '['+e.id+'] '+_tw(e.h||''); }).join('<br>')+'</div></div>';
@@ -7060,7 +7057,7 @@ function openCodex(fromClear){
   // 推理题
   var q=G?G.def.quiz||[]:[];
   if(q.length){
-    html+='<div class="sect">'+_tw('推 理 题')+'</div>';
+    html+='<div class="sect">'+_tw('推 演 题')+'</div>';
     q.forEach(function(item,i){
       html+='<div class="qcard"><div class="qq">'+(i+1)+'. '+_tw(item.q)+'</div>';
       item.opts.forEach(function(o,j){
@@ -7109,14 +7106,14 @@ function closeCodex(){
 function openLevels(){
   var _I = window.ECHO_I18N;
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
-  var html='<h2 style="letter-spacing:8px;color:#8ff3e6;font-size:22px;margin-bottom:14px">'+_tw('案件列表')+'</h2>';
+  var html='<h2 style="letter-spacing:8px;color:#8ff3e6;font-size:22px;margin-bottom:14px">'+_tw('时隙列表')+'</h2>';
   E.LEVELS.forEach(function(d,i){
     var locked = (i+1)>save.unlocked;
     var done=!!save.done[d.id];
     html+='<div class="caseRow'+(locked?' locked':'')+(done?' done':'')+'" data-i="'+i+'">'+
-      '<div class="no">CASE 0'+d.id+'</div>'+
+      '<div class="no">SLICE 0'+d.id+'</div>'+
       '<div class="nm">'+_tw(d.name)+'<small>'+_tw(d.place)+'</small></div>'+
-      '<div class="st'+(done?' done':'')+'">'+_tw(done?'已记录':(locked?'未解锁':'可调查'))+'</div></div>';
+      '<div class="st'+(done?' done':'')+'">'+_tw(done?'已脱身':(locked?'未解锁':'可进入'))+'</div></div>';
   });
   html+='<div style="text-align:right"><span class="btn dim" id="lvClose">返回</span></div>';
   $('levelsBox').innerHTML=html;
@@ -7275,7 +7272,7 @@ function touchMove(dir){
 }
 
 /* 点地寻路：点画布上的空地就走过去。
-   注意——点物件（柜子/钟/痕迹）不在这里处理，那些仍然要点右下角的「调查」。 */
+   注意——点物件（柜子/钟/痕迹）不在这里处理，那些仍然要点右下角的「查看」。 */
 (function initTapWalk(){
   var cv = $('cv3d') || $('cv');
   if(!cv) return;
@@ -7674,7 +7671,7 @@ function refreshMenu(){
   if(b) b.textContent = doneN + ' / ' + total;
   if(c) c.textContent = Math.round(doneN/total*100) + '%';
 
-  /* 「继续调查」：有进度才点亮 */
+  /* 「继续逃脱」：有进度才点亮 */
   var cont = $('btnCont');
   var info = $('mmSaveInfo');
   var li = Math.min(unlocked-1, total-1);
@@ -7687,7 +7684,7 @@ function refreshMenu(){
       if(info) info.textContent = 'CASE ' + String(d.id).padStart(2,'0') + ' · ' + d.name;
     } else {
       cont.classList.add('locked');
-      if(info) info.textContent = '还没有存档 —— 先开始调查';
+      if(info) info.textContent = '还没有存档 —— 先开始逃脱';
     }
   }
 
@@ -7862,7 +7859,7 @@ function momentAt(x,y){
   return null;
 }
 
-/* 调查专属物 */
+/* 查看专属物 */
 function readMoment(m){
   var key = m.clue ? m.clue.id : ('k'+m.kind+m.at);
   G.mseen = G.mseen || {};
@@ -7991,11 +7988,11 @@ function onCaught(){
   var d = E.LEVELS[li];
   var _I = window.ECHO_I18N;
   var _tw = _I ? function(s){ return _I.T(s); } : function(s){ return s; };
-  $('ctCase').textContent = 'CASE ' + String(li+1).padStart(2,'0') + ' · ' + _tw(d.name);
+  $('ctCase').textContent = 'SLICE ' + String(li+1).padStart(2,'0') + ' · ' + _tw(d.name);
   $('ctTitle').textContent = _tw('你被抓住了');
   $('ctStat').innerHTML = _tw('被按住的时刻')+'　<b>' + at + '</b><br>' +
     _tw('时序局的清道员在')+' <b>' + at + '</b> '+_tw('这一层等到了你。');
-  $('ctNote').innerHTML = _tw('证据没有带走。这一关的档案、看清的过去，全部作废。')+'<br>' +
+  $('ctNote').innerHTML = _tw('线索没有带走。这一层的记录、看清的过去，全部作废。')+'<br>' +
     '<span style="color:#8ff3e6">'+_tw('「踩到的门只会把你甩到别的时候——被抓是另一回事。」')+'</span>';
 
   /* 演一小段，再弹结算 */
@@ -8210,7 +8207,7 @@ document.addEventListener('pointerdown', function(e){
 }, {passive:false});
 
 /* ------------------ 新手教程 ------------------ */
-/* 教程是一份独立关卡（不进 LEVELS，不影响存档/案件列表），
+/* 教程是一份独立关卡（不进 LEVELS，不影响存档/时隙列表），
    配一条底部引导条，每步都用探针检查玩家是否真的做到了。 */
 var TUT = {
   id: -1,
@@ -8249,10 +8246,10 @@ var TUT = {
   items: [],
   plate: null,
   quiz: [],
-  objectives: ['跟着下面的引导条做', '学会了就能开始查案'],
+  objectives: ['跟着下面的引导条做', '学会了就能开始逃'],
   watch: true,
   intro: [
-    { who:'', text:'（教程）这不是案子。这是让你先学会走路的走廊。' },
+    { who:'', text:'（教程）这不是哪一层。这是让你先学会走路的走廊。' },
     { who:'你', text:'……右手还在抖。刚才那口冷咖啡的味道还没散。' },
     { who:'', text:'空会议室。地上有一块深色的印子。你右手心攥着一样东西——一只旧怀表，表壳上刻着「时隙」。' },
     { who:'', text:'点它，或者按 V，你就地拨到另一个时刻。再点一下，回来。站在哪儿都能拨。' },
@@ -8269,8 +8266,8 @@ var TUT_STEPS_PC = [
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
   {
-    title: '看 · 调查',
-    body: '站在痕迹上按 <b>Z</b> 调查。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。',
+    title: '看 · 查看',
+    body: '站在痕迹上按 <b>Z</b> 查看。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，过去也不会给你看。',
     hint: '按 <b>Z</b>，看清它。',
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
@@ -8288,7 +8285,7 @@ var TUT_STEPS_PC = [
   },
   {
     title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式时隙里，这几件事拼起来，就是一条出去的路。',
     hint: '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。',
     need: function(){ return G && G.cabinetDone; }
   }
@@ -8305,10 +8302,10 @@ var TUT_STEPS_TOUCH = [
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
   {
-    title: '看 · 调查键',
-    body: '右边的圆按钮里，<b>金色那个「◇ 调查」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。',
+    title: '看 · 查看键',
+    body: '右边的圆按钮里，<b>金色那个「◇ 查看」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，过去也不会给你看。',
     hint: '点下面闪光的那个按钮。',
-    aim: { sel: 'actInteract', label: '调查键' },
+    aim: { sel: 'actInteract', label: '查看键' },
     need: function(){ return G && G.seenBlood && G.seenBlood.present; }
   },
   {
@@ -8321,15 +8318,15 @@ var TUT_STEPS_TOUCH = [
   {
     title: '拨 · 信号钟',
     body: '你在<b>琥珀色的过去</b>。信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去的那座已经停了。',
-    hint: '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 调查</b>。',
+    hint: '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 查看</b>。',
     aim: { sel: 'watch', label: '先点它回现在' },
     need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
   },
   {
     title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式案子里，这几件事拼起来，就是一条人命。',
-    hint: '点下面柜子旁边的地面走过去，再点 <b>◇ 调查</b>。教程结束。',
-    aim: { sel: 'actInteract', label: '调查键' },
+    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——你已经会了。正式时隙里，这几件事拼起来，就是一条出去的路。',
+    hint: '点下面柜子旁边的地面走过去，再点 <b>◇ 查看</b>。教程结束。',
+    aim: { sel: 'actInteract', label: '查看键' },
     need: function(){ return G && G.cabinetDone; }
   }
 ];
@@ -8604,12 +8601,12 @@ function tutEnd(silent){
   if(!silent){
     askDialog([
       {who:'', text:'教程结束。你现在知道该怎么做了。'},
-      {who:'', text:'记住：怀表随时能按，站在哪儿都能拨。案子里的每一层时间，都要你亲手拨过去看。'},
-      {who:'她（它）', text:'那就来吧。第一个现场，门在档案室东墙下面。'}
+      {who:'', text:'记住：怀表随时能按，站在哪儿都能拨。这一层里的每一段时间，都要你亲手拨过去看。'},
+      {who:'她（它）', text:'那就来吧。第一层，门在档案室东墙下面。'}
     ], function(){
       var nxt=tutAfter; tutAfter=null;
       if(nxt){ G=null; closeAll(); nxt(); return; }
-      // 没有指定去向：回标题，让玩家自己开始正式案件
+      // 没有指定去向：回标题，让玩家自己开始正式时隙
       G=null; mode='title';
       $('hud').classList.remove('show');
       closeAll();
@@ -8661,7 +8658,7 @@ function rewind(){
 function timeUp(){
   mode='dialog';
   askDialog([{who:'', text:'二十一点三十分。墙上所有字迹同时褪成一片白。'},
-             {who:'她（它）', text:'证据湮灭了。'},
+             {who:'她（它）', text:'线索湮灭了。'},
              {who:'', text:'（这一层已经关闭。按 T 回溯，或按 Esc 重来。）'}], function(){
     mode='playing';
   });
@@ -8785,7 +8782,7 @@ document.addEventListener('keydown', function(e){
   }
   var t = $('titleL');
   if(!t || !t.classList.contains('show')) return;
-  /* 有别的层开着（案件列表/帮助）就不抢键盘 */
+  /* 有别的层开着（时隙列表/帮助）就不抢键盘 */
   var open = ['levelsL','helpL','codexL','menuL','proL','endingL','caughtL'].some(function(id){
     var el=$(id); return el && el.classList.contains('show');
   });
