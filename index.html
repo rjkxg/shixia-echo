@@ -7761,6 +7761,7 @@ function openLevels(){
 }
 function startLevel(i){
   closeAll();
+  tutCancel();          // 上一局若是教程（或中途退出），把 tut-on 清掉，否则 3D 被藏住
   newRun(i);
   var d=E.LEVELS[i];
   askDialog(d.intro.concat([]), function(){ mode='playing'; });
@@ -8326,6 +8327,7 @@ function refreshMenu(){
 
 function showMenu(){
   closeAll();
+  tutCancel();
   G = null;
   mode = 'title';
   $('hud').classList.remove('show');
@@ -9238,6 +9240,17 @@ function tutTick(){
     tutStep++;
     tutRender();
   }
+}
+
+/* 丢掉教程状态但不弹结束对话（用于中途退出：返回标题 / 直接开正式关卡）。
+   不清干净的话 body 上的 tut-on 会一直留着 → #cv3d opacity:0、#goalBox 隐藏，
+   进关之后整个画面全黑、什么都看不见。 */
+function tutCancel(){
+  tutOn=false; tutStep=0; tutShown=-1; tutAfter=null;
+  document.body.classList.remove('tut-on','tut-focus');
+  var _tt=$('tutTip'); if(_tt) _tt.classList.remove('show');
+  var _tb=$('tutBar'); if(_tb) _tb.classList.remove('show');
+  document.dispatchEvent(new Event('tut-stage-change'));
 }
 
 function tutEnd(silent){
