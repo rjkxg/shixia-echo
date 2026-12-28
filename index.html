@@ -9390,8 +9390,10 @@ bind('btnRetry', function(){ closeAll(); startLevel(G?G.li:0); });
 bind('btnPrologue', function(){
   closeAll(); G=null; mode='prologue';
   playPrologue(function(){
-    var b=document.getElementById('proSkip');
-    /* 看完/跳过都回标题，不直接开局 */
+    /* 看完 / 跳过都回标题，不直接开局。
+       以前这里只有一行注释没写代码 —— mode 被设成 playing 而 G 还是 null，
+       标题层又被关掉了，于是跳过之后卡在黑屏上什么都点不了。 */
+    showMenu();
   });
 });
 bind('btnRetryCaught', function(){
