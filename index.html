@@ -1853,7 +1853,7 @@ var LEVELS = [
      look:'一叠被捻得起了毛边的稿纸。第 11 页被撕走，剩下的页脚只印着一个小小的罗马数字：III。',
      carry:'稿纸边角硌着掌心。三稿——她到底改了多少次？'}
   ],
-  objectives:['先看清楚：你的门在两种格子之间的规律','让信号钟停在 17:20','用被灯照亮的光，读出墙上的刻痕'],
+  objectives:['机关要<b>同时</b>压住两块板——可你只有一个身体','过去那个还站着的你，也算一个','（提醒：你让他站着，但他站不了多久）'],
   intro:[
     {who:'', text:'（他们没让我看外面。手被反剪着，一路只听得见电梯的缆绳声。）'},
     {who:'', text:'铁栅门在我面前合上。等它再开，就是观澜大厦十七层。'},
@@ -1862,24 +1862,28 @@ var LEVELS = [
     {who:'', text:'门在身后合上。门牌上原先的房间号被刮掉了，只剩一行新字：R-07。'},
     {who:'你', text:'（连名字都省了。看来他们真不打算让我再出去。）'},
     {who:'', text:'二十点二十分。这里是我被关进来的第一层。'},
-    {who:'', text:'我抬头看墙。墙上有字，柜子里有纸——有人比我早被关进来过。'},
+    {who:'', text:'地上有两块压板。一块青色，在「现在」；一块琥珀色，在另一个时刻。'},
     {who:'她（它）', text:'——你已经进来了。'},
     {who:'你', text:'……这里几点了？'},
     {who:'她（它）', text:'对你来说，几点都还没到。'},
-    {who:'', text:'地板被一条看不见的扫描线切成一亮一暗。你的门只亮在单数格上。', tip:1}
+    {who:'', text:'两块板要同时被压住。可你只有一个身体。', tip:1},
+    {who:'她（它）', text:'（你能让他站住。暂时。要让这块板一直压着，得有人从后面把电送回来——那是很久以后的事。）'}
   ],
   outro:[
-    {who:'', text:'信号钟停住的那一秒，整间屋子的光都斜了一下。'},
+    {who:'', text:'两块板同时沉下去的时候，屋子里响了一声很轻的「咔」。'},
+    {who:'', text:'不是你按的。是那个还站在过去的你，替你把另一块压住了。'},
+    {who:'你', text:'（原来我不是一个人。'},
+    {who:'你', text:'（我是每一个我站过的时刻。）'},
     {who:'她（它）', text:'你已经看见了：这间屋子，被切成两层。'},
     {who:'她（它）', text:'琥珀色那层，是同一间屋子被撕掉的另一页。青色这层，才是你脚下。'},
     {who:'你', text:'那你是哪一个？'},
     {who:'她（它）', text:'……先别提这个。第一层的门快关了，清道员也快到了。'}
   ],
   quiz:[
-    {q:'门为什么每隔一格才亮？', opts:['门坏了','扫描线在切它：同一时刻只有一半的格子能承住它','有人在遥控','灯管在闪'], a:1,
-     ok:'门不是固定开在某一格里。它只在当前时刻被扫描线照亮的那一半格子上出现；拨到另一刻，亮暗就换过来。'},
-    {q:'台灯为什么不能关？', opts:['电池是新的','它要照亮某个「看不见的东西」，好让你找到门','只是装饰','坏了'], a:1,
-     ok:'灯被胶带固定在「常亮」。留下它的人要在灯灭以后仍然看见那道门——那不是给下一班巡检用的，是给下一位收容对象用的。'}
+    {q:'你明明只有一个人，怎么压住两块板？', opts:['压板是坏的','过去的你还没走——他仍站在另一块板上','用箱子压','两块板其实是同一块'], a:1,
+     ok:'时间不是一条只能往前走的线。你在「过去」站过的位置，会一直留在那一层。所以压住琥珀色板的是那个「还站在过去的你」。'},
+    {q:'为什么先拨过去、再拨回现在，中间不能乱走？', opts:['因为拨表有冷却','因为你一在「现在」挪动，就会覆盖掉过去那个你的位置','因为清道员会来','因为过去的板会消失'], a:1,
+     ok:'过去那一层的你，记录的是你最后一次站在过去的位置。拨回来以后不要乱走——脚一挪，过去那个你就换了地方，板子就空了。'}
   ]
 },
 /* ===== 2 ===== */
@@ -1915,7 +1919,7 @@ var LEVELS = [
      look:'一圈工业宽胶带。理论上什么也粘不住——除了常识。',
      carry:'胶带结实得不像话。'}
   ],
-  objectives:['让三只箱子拼成一条能走的路','弄清这一层的水来过几回'],
+  objectives:['水位阀被一只箱子压着','钟是全局的：在「现在」拧，整条河的水一起涨'],
   intro:[
     {who:'', text:'你把表拨向更早的一段时间。'},
     {who:'', text:'世界没有变黑，只是往上一翻——像书页被人从底下抽走了一张。'},
@@ -1923,28 +1927,31 @@ var LEVELS = [
     {who:'', text:'但是地板在反光。'},
     {who:'你', text:'（水？十七层哪来的水。）'},
     {who:'', text:'地下二层的水位到膝盖。走廊尽头是消防通道，楼下的铁栅已经落了锁。'},
+    {who:'', text:'一只箱子压在一只阀门上。水涨，箱子就浮起来；水落，它就压得更死。'},
     {who:'她（它）', text:'别下去。'},
-    {who:'', text:'这一层的门，亮在双数格上。', tip:1}
+    {who:'', text:'钟不归这一层管。你在「现在」拨它，这里的水会跟着动。', tip:1}
   ],
   outro:[
-    {who:'', text:'水停回它该在的高度。三只箱子稳稳地搭成三级台阶。'},
-    {who:'', text:'你踩上去，一步、两步、三步，走到了那一头。'},
-    {who:'你', text:'（水一直在上面。不是我走过去，是水把我送到了这一边。）'},
+    {who:'', text:'阀门泄了气。那只箱子被水顶到半空，慢慢地转了个身。'},
+    {who:'', text:'你踩着一格一格的水面走过去，走到了那一头。'},
+    {who:'你', text:'（我动的不是这一刻的水。我动的是整条河。）'},
     {who:'她（它）', text:'现在你懂了。'},
     {who:'你', text:'这一层被重做过一次。'},
     {who:'她（它）', text:'不是一次。是很多次。你只是刚刚开始看得见。'},
     {who:'', text:'水位表在墙上轻轻响了一声，然后彻底停了。'}
   ],
   quiz:[
-    {q:'同一只箱子，为什么换到另一刻会离开原来的格子？',
-     opts:['箱子自己会动','水位变了，箱子沿坡面滑到别的格子','你看错了','这层有两个一模一样的箱子'], a:1,
-     ok:'不是平白无故换了坐标。水位一变，箱子就沿坡面滑到新的格子；水一退，又落回别处。要推断它的位置，得先知道这一刻的水位。'},
+    {q:'钟明明只在「现在」那一层，为什么能改「过去」的水位？',
+     opts:['因为过去的钟坏了','因为时间是一条河：上游（现在）一拧闸，下游（过去）的水位跟着变','因为箱子自己会动','因为水是假的'],
+     a:1,
+     ok:'钟是这条时间轴上的同一个变量。你在「现在」拧它，改变的是整条河的水位——所以「过去」的箱子会跟着浮起来。你改的不是某一刻，是整条河。'},
+    {q:'为什么阀门必须在「过去」站上去按？',
+     opts:['因为过去更凉快','因为被箱子压住的那一刻在「过去」，箱子被顶开之后阀才露出来——而现在这一刻它已经被压死了','因为现在没有阀','因为要躲清道员'],
+     a:1,
+     ok:'同一个位置，在两个时刻是两种状态：过去箱子还压着、现在已经被顶开了（或者反过来）。你得找到「箱子正好被顶开」的那一层，站上去。'},
     {q:'上一班的人为什么把泵一直开着？',
      opts:['他忘了关','他想让水漫上来，把这一层的记录淹掉','泵坏了关不上','按规定就该一直开'], a:1,
-     ok:'规程是抽五十停五十。他故意不停——水漫到天花板，这一层的记录就断了。所以「第一回水」没有任何记载。'},
-    {q:'为什么必须回到「按规程」的那一刻，路才走得通？',
-     opts:['那一刻的灯最亮','水停在中间高度，三只箱子才正好拼成一级一级的台阶','那一刻门是开的','那一刻没有时序局的人'], a:1,
-     ok:'水一直在涨的时候，所有箱子都顶到天花板，谁也够不着；水退到底的时候，箱子全陷进泥里。只有按规程抽停的那一回，水停在中间——正好把三只箱子摆成三级台阶。'}
+     ok:'规程是抽五十停五十。他故意不停——水漫到天花板，这一层的记录就断了。所以「第一回水」没有任何记载。'}
   ]
 },
 /* ===== 3 ===== */
@@ -1966,14 +1973,14 @@ var LEVELS = [
     '###l###l##########l',
     '###################'
   ],
-  crates:[],
+  crates:[[10,6]],
   blood: [],
   fissures:[],
   doors:[[9,2]],
   clocks:[{at:[3,11],m:2},{at:[7,11],m:2},{at:[18,11],m:2}],
   cabinet:[6,4], plate:null,
   items:[],
-  objectives:['门禁不读时间，只读指纹','弄清三口钟在骗谁'],
+  objectives:['感光闸只在<b>暗</b>的时候认人','过去的东西推不动——只能借','走廊尽头有一台回流闸：把这一刻的电倒送回第一层'],
   intro:[
     {who:'', text:'你从消防通道往上走，扶着扶手，走到第十七层停下来喘了两口气。'},
     {who:'', text:'楼上的走廊比楼下冷。不是空调的冷，是那种从墙里渗上来的凉。'},
@@ -1983,26 +1990,36 @@ var LEVELS = [
     {who:'', text:'门禁在你身后合上了。'},
     {who:'', text:'扫描线扫过你的手背，停了一下，又走开了。'},
     {who:'你', text:'（它没认出我。）'},
-    {who:'', text:'走廊尽头亮着三口钟。三根分针，指着同一个点。'},
-    {who:'', text:'（三口钟指着同一个时间，正常吗？）', tip:1}
+    {who:'', text:'走廊尽头有一道闸。闸只在暗处才认人——可头顶那道缝一直亮着。'},
+    {who:'', text:'（得有个东西挡在光下面。可过去的东西推不动。）', tip:1}
   ],
   outro:[
-    {who:'她（它）', text:'指纹……比对通过。'},
+    {who:'', text:'闸在你脚下暗了一瞬，然后认了你。'},
+    {who:'', text:'门亮了，却只开一条缝，就卡住了。'},
+    {who:'她（它）', text:'你在这一层把光挡对了。上一层还欠着一口气。'},
+    {who:'', text:'你走到走廊尽头，把回流闸推了上去。'},
+    {who:'', text:'整层楼暗了一瞬。然后你听见很远的地方——楼下——一块铁板「咔」地落了地。'},
+    {who:'你', text:'（第一层那块压板……是<b>现在</b>才焊死的。）'},
+    {who:'她（它）', text:'对。不是因为你先压住了它。'},
+    {who:'她（它）', text:'是因为你<b>后来</b>把电送了回去。'},
+    {who:'你', text:'……那第一层的我，当初是怎么过去的？'},
+    {who:'她（它）', text:'他没过去。是你替他过去的。'},
     {who:'', text:'门开了。走廊尽头的灯一盏一盏亮起来，一路亮到你脚下。'},
     {who:'你', text:'我什么都没给。'},
-    {who:'她（它）', text:'不是你给的。'},
-    {who:'她（它）', text:'是有人在你之前，就用你的手按过了。'},
-    {who:'', text:'你把那只手翻过来看。掌纹和血印，一模一样。'},
-    {who:'你', text:'（可我从没来过这儿。）'},
-    {who:'她（它）', text:'你来过。只是那一次，不在你的记忆里。'}
+    {who:'她（它）', text:'不是你给的。这道闸要的从来不是钥匙——是有人肯站在光里，替它挡住。'},
+    {who:'她（它）', text:'还有，回去看看第一层。那块板，现在还在压着。'}
   ],
   quiz:[
-    {q:'门禁到底在读什么？', opts:['读时间——钟拨对了就开','读指纹——血印上的那枚，就是打开它的钥匙','读员工的工牌','什么都没读，是坏的'], a:1,
-     ok:'门禁不读时间，只读指纹。三口钟摆在那儿，是为了让收容对象以为「时间对了门就会开」。'},
-    {q:'三口钟为什么被拨成同一个点？', opts:['它们是坏了一起停在那儿','有人想让收容对象以为「时间对了就能出去」——而那个点正是门禁的出厂默认值','那是这层楼的下班时间','为了方便对表'], a:1,
-     ok:'17:20 是门禁的出厂默认值。把钟都拨到那里，是为了制造一个假前提：让收容对象以为门的问题是「时间」，而不是「身份」。一旦你去拨钟，就已经被引到错误的方向上了。'},
-    {q:'那为什么「把手按在血印上」门就开了？', opts:['因为你按着按着碰巧触发了系统','因为血印上那枚指纹就是你自己的——门记的是「还没签字的人」','因为老周修好了读卡器','因为门决定放你一马'], a:1,
-     ok:'血印上那枚指纹属于还没在收容页上签字的人。门认的不是你现在是谁，是「你曾经来过」。而它显示的欢迎语是「欢迎回来」——它认得的，是一个你自己都还没有的记忆。'}
+    {q:'为什么箱子必须在「现在」推，却在「过去」按闸？',
+     opts:['因为过去更暗','因为过去的东西推不动——只有「现在」能改，改完之后过去会跟着变','因为闸只在过去存在','因为现在是空的'],
+     a:1,
+     ok:'过去是已经不动的部分，改不了；「现在」才是你唯一能动手的那一处。你在现在推一格，过去那一层会自己长出同样的结果。这就是「先看，再为」。'},
+    {q:'这道闸为什么要在暗的时候才认人？',
+     opts:['它是坏的','光影本身是它的判据：亮着的时候它看不见「谁站在里面」，暗下来才认得出轮廓','它怕光','为了省电'], a:1,
+     ok:'感光闸读的不是身份，是轮廓。光太亮，什么都糊成一片；暗下来，站在里面的那个人才有形状。'},
+    {q:'三口钟为什么被拨成同一个点？',
+     opts:['它们是坏了一起停在那儿','有人想让收容对象以为「时间对了就能出去」——而那个点正是门禁的出厂默认值','那是这层楼的下班时间','为了方便对表'], a:1,
+     ok:'17:20 是门禁的出厂默认值。把钟都拨到那里，是为了制造一个假前提：让收容对象以为门的问题是「时间」，而不是「身份」。一旦你去拨钟，就已经被引到错误的方向上了。'}
   ]
 },
 /* ===== 4 ===== */
@@ -6081,6 +6098,361 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
 
 </script>
 <script>
+/* ==== inlined: src_mech.js ==== */
+/* =========================================================================
+   src_mech.js —— 「机关」= 世界状态判定（不是选择题）
+   --------------------------------------------------------------------
+   设计原则（学传送门）：
+     机关本身不动，动的是你对世界的理解。
+     你必须把世界摆成某个样子，机关才认。
+     判定输入只有：你在哪一层、你站在哪、过去的你站在哪、时钟是几、箱子在哪。
+     没有选项，没有「答对一句话」。
+
+   目前实现了三关（试玩版）：
+     L1  S1 双压板   —— 你有两个身体：现在的你 + 过去还站着的你
+     L2  S2 钟是全局 —— 现在的钟一拨，过去的水位（箱子）跟着动
+     L3  S3 自身遮光 —— 过去推不动的东西，只能在现在推；推完去过去用
+   ========================================================================= */
+(function (root) {
+  'use strict';
+
+  function same(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
+  function has(list, p) {
+    for (var i = 0; i < (list || []).length; i++) if (same(list[i], p)) return i;
+    return -1;
+  }
+
+  /* ---------------------------------------------------------------
+     跨关世界状态（后影响前）。由 index.html 把 save.world 的引用挂上来，
+     这样拨一次「回流闸」，它会被写进存档，重玩第一关时还在。
+     --------------------------------------------------------------- */
+  function W() {
+    if (!root.__ECHO_WORLD) root.__ECHO_WORLD = {};
+    return root.__ECHO_WORLD;
+  }
+  function setWorld(key, val) {
+    W()[key] = val;
+    if (typeof root.__ECHO_WORLD_PERSIST === 'function') root.__ECHO_WORLD_PERSIST();
+  }
+
+  /* ------------------------------------------------------------------
+     机关定义。li = 关卡索引（0 起），id 与 GATES 里的 id 保持一致，
+     这样 G.flags[id] 一置位，原有 clearCond / gateSolved 就能认。
+     ------------------------------------------------------------------ */
+  var MECHS = {
+    /* ---- L1 双压板 ---- */
+    0: {
+      id: 'G0',
+      kind: 'plates',
+      name: '双压板',
+      interactCells: [[12, 5]],
+      plateNow: [12, 5],       // 现在的压板
+      platePast: [3, 3],       // 过去的压板
+      /* 关键：这块琥珀压板能撑多久，取决于「后面那一关」有没有把电倒送回来。
+         backfeed = false 时，过去的你只是「暂时」站住；true 才焊死。 */
+      check: function (G) {
+        if (G.cur !== 'present') return false;
+        if (!same(G.pos.present, [12, 5])) return false;
+        var latched = !!W().backfeed;
+        if (latched) return true;            // 被第三层的回流闸焊死了，不用你还站着
+        return same(G.pos.past, [3, 3]);
+      },
+      goals: function (G) {
+        var latched = !!W().backfeed;
+        var pastOk = latched || same(G.pos.past, [3, 3]);
+        var nowOk = G.cur === 'present' && same(G.pos.present, [12, 5]);
+        return [
+          { ok: pastOk,
+            t: latched ? '琥珀色压板已被「回流」焊死' : '让「过去的你」站上琥珀色压板',
+            s: latched ? '第三层送回来的电，把它固定住了' : (pastOk ? '他还站在那儿（暂时）' : '拨到过去，走到 [3,3] 站定，别动') },
+          { ok: nowOk, t: '你本人站上青色压板', s: nowOk ? '两块板同时被压住了' : '再拨回现在，走到 [12,5] 按 Z' }
+        ];
+      },
+      hint: function (G) {
+        var latched = !!W().backfeed;
+        if (latched) {
+          if (G.cur !== 'present') return [{ who: '', text: '琥珀板已经被焊死了。<br>回「现在」，站上青色那块就行。' }];
+          return [{ who: '', text: '站上青色压板，按 Z。<br>（另一块不用你管了——第三层已经替你压好了。）' }];
+        }
+        if (!same(G.pos.past, [3, 3])) {
+          return [
+            { who: '', text: '压板要<b>同时</b>被压住。可你只有一个身体。' },
+            { who: '你', text: '（……不。我有两个。一个是现在的我，一个还站在过去。）' },
+            { who: '', text: '先拨到过去，走到琥珀色那块上<b>站定</b>；再拨回现在，别碰方向键。' },
+            { who: '她（它）', text: '（可这只是暂时的。你走了，他就散了。要让这块板一直压着，得有人从后面把电送回来。）' }
+          ];
+        }
+        if (G.cur !== 'present') {
+          return [{ who: '', text: '过去的你已经站在琥珀色板上了。现在你得回到「现在」那一层。' }];
+        }
+        return [{ who: '', text: '站到青色压板上，按 Z。' }];
+      },
+      success: '两块板同时沉下去。<br>你听见「咔」的一声——不是你按的，是<b>过去那个你</b>帮你按的。<br><b>「一个人，也能同时站在两个地方。」</b>'
+    },
+
+    /* ---- L2 钟是全局变量 ---- */
+    1: {
+      id: 'G1',
+      kind: 'valve',
+      name: '水位阀',
+      interactCells: [[8, 6]],
+      gpos: [8, 6],
+      needClock: 2,
+      check: function (G) {
+        return G.cur === 'past' &&
+          same(G.pos.past, [8, 6]) &&
+          (G.layers.present.clock >= 2);
+      },
+      goals: function (G) {
+        var clockOk = G.layers.present.clock >= 2;
+        var onPast = G.cur === 'past' && same(G.pos.past, [8, 6]);
+        return [
+          { ok: clockOk, t: '把水位拨上去（在「现在」拨钟 2 次）', s: clockOk ? '水把箱子顶上去了，阀露出来了' : ('现在水位 ' + G.layers.present.clock + ' / 2') },
+          { ok: onPast, t: '到「过去」那一层站上阀', s: onPast ? '阀在你脚下' : '拨到过去，走到 [8,6] 按 Z' }
+        ];
+      },
+      hint: function (G) {
+        if (G.layers.present.clock < 2) {
+          return [
+            { who: '', text: '阀被一只箱子压着。箱子浮在水上——水位不够，它就一直压在这儿。' },
+            { who: '你', text: '（钟是全局的。我在「现在」拧一下，水会在整条河上涨。）' },
+            { who: '', text: '回到「现在」，找一座钟按 Z，拧两次。' }
+          ];
+        }
+        if (G.cur !== 'past') {
+          return [{ who: '', text: '水位已经顶上去了，阀露出来了。<br>但它立在<b>琥珀色的过去</b>——你得拨过去。' }];
+        }
+        return [{ who: '', text: '站到阀上，按 Z。' }];
+      },
+      success: '阀门「咝」地泄了气。<br>你回头看了一眼那只被顶到半空的箱子——<br><b>「你改的不是此刻。是整条河。」</b>'
+    },
+
+    /* ---- L3 自身遮光（过去不能推，只能借） ---- */
+    2: {
+      id: 'G2',
+      kind: 'shadow',
+      name: '感光闸',
+      interactCells: [[10, 3]],
+      gpos: [10, 3],
+      gap: [10, 2],            // 光从这一格下来
+      backfeed: { cell: [16, 6] },   // 回流闸：把电倒送回第一层
+      check: function (G) {
+        if (G.cur !== 'past') return false;
+        if (!same(G.pos.past, [10, 3])) return false;
+        // 光缝被箱子挡住 = 感光闸转暗 = 认
+        return has(G.layers.past.crates, [10, 2]) >= 0;
+      },
+      goals: function (G) {
+        var blocked = has(G.layers.present.crates, [10, 2]) >= 0;
+        var onPast = G.cur === 'past' && same(G.pos.past, [10, 3]);
+        return [
+          { ok: blocked, t: '把箱子推到光缝下（[10,2]）', s: blocked ? '光被挡住了' : '在「现在」推箱子——过去推不动' },
+          { ok: onPast, t: '到「过去」站上感光闸', s: onPast ? '闸黑了，认了你' : '拨到过去，走到 [10,3] 按 Z' },
+          { ok: !!W().backfeed, t: '把电倒送回第一层（回流闸 [16,6]）', s: W().backfeed ? '第一层那块压板焊死了' : '感光闸认你之后，回流闸才通电' }
+        ];
+      },
+      /* 出关还要一件：回流闸必须拨过。不拨，这一层的门不放你走。 */
+      exitNeed: function () { return !!W().backfeed; },
+      exitHint: function () {
+        return [
+          { who: '', text: '感光闸认了你，门亮了。<br>可门只开一条缝，就卡住了。' },
+          { who: '她（它）', text: '你在这一层把光挡对了。上一层还欠着一口气。' },
+          { who: '', text: '走廊尽头有一台<b>回流闸</b>（[16,6]）。把这一刻的电倒着送回去——第一层那块板，才会一直压着。' }
+        ];
+      },
+      hint: function (G) {
+        if (G.cur === 'past' && has(G.layers.past.crates, [10, 2]) < 0) {
+          return [
+            { who: '', text: '感光闸只在<b>暗</b>的时候才认人。可这道光一直亮着。' },
+            { who: '你', text: '（得有个东西挡在光下面……过去的东西推不动。）' },
+            { who: '', text: '回「现在」，把箱子推到 [10,2]。过去那一层会跟着一起变。' }
+          ];
+        }
+        if (has(G.layers.present.crates, [10, 2]) < 0) {
+          return [{ who: '', text: '光缝还亮着。去「现在」把箱子推过来挡住它。<br>（提示：过去的东西推不动——只能借，不能改。）' }];
+        }
+        if (G.cur !== 'past') {
+          return [{ who: '', text: '光被挡住了，闸暗下去了。<br>可这道闸立在<b>过去</b>——拨过去，站上它。' }];
+        }
+        return [{ who: '', text: '站上感光闸，按 Z。' }];
+      },
+      success: '闸在你脚下暗了一瞬，然后认了你。<br>你忽然明白：这道闸从来不是让你去「开」它——<br><b>「它要的是有人肯站在光里，替它挡住。」</b>'
+    }
+  };
+
+  /* ------------------------------------------------------------------
+     同步：把机制带来的世界变化写回 G（幂等，每步都能调用）
+     ------------------------------------------------------------------ */
+  function sync(G) {
+    if (!G || !G.def || G.isTut) return;
+    var m = MECHS[G.li];
+    if (!m) return;
+
+    if (m.kind === 'valve') {
+      // 时钟 = 水位。够高时，压阀的箱子被顶开（两层的箱子一起动）
+      var base = [8, 4], pressed = [8, 6];
+      var pos = (G.layers.present.clock >= m.needClock) ? base : pressed;
+      ['present', 'past'].forEach(function (ln) {
+        var arr = G.layers[ln].crates;
+        if (!arr || !arr.length) return;
+        arr[0] = pos.slice();
+      });
+    }
+  }
+
+  /* 推完箱子之后：过去那一层的同一只箱子跟着走（过去只能借，不能改） */
+  function afterPush(G, ci) {
+    if (!G || !G.def) return;
+    var m = MECHS[G.li];
+    if (!m) return;
+    if (m.kind === 'shadow') {
+      var src = G.layers.present.crates[ci];
+      if (G.layers.past.crates[ci]) G.layers.past.crates[ci] = src.slice();
+    }
+  }
+
+  /* 玩家在机关格上按 Z 时调用。返回 null = 这个格子不是机关；否则给结果 */
+  function tryInteract(G) {
+    if (!G || !G.def || G.isTut) return null;
+    var m = MECHS[G.li];
+    if (!m) return null;
+    var p = G.pos[G.cur];
+
+    /* —— 跨关装置：L3 的「回流闸」。把电倒送回第一层 —— */
+    if (m.backfeed && same(m.backfeed.cell, p)) {
+      if (!(G.flags && G.flags[m.id])) {
+        return { id: 'BF', ok: false, lines: [
+          { who: '', text: '闸上没有电。得先让感光闸认了你，这条线才通。' }
+        ] };
+      }
+      if (W().backfeed) {
+        return { id: 'BF', ok: false, lines: [{ who: '', text: '回流闸已经推上去了。第一层那块板正压着。' }] };
+      }
+      setWorld('backfeed', true);
+      return { id: 'BF', ok: true, noClear: true, success:
+        '你把闸推上去。<br>整条走廊的灯暗了一瞬，又亮起来——<br>可你听见很远的地方，<b>楼下</b>，有一块铁板「咔」地落了下去。<br><b>「这一刻的电，倒着送回了第一层。」</b>' };
+    }
+
+    if (has(m.interactCells, p) < 0) return null;
+
+    if (G.flags && G.flags[m.id]) {
+      return { id: m.id, ok: false, lines: [{ who: '', text: '机关已经开了。这一层的门亮着。' }] };
+    }
+    if (m.check(G)) {
+      return { id: m.id, ok: true, success: m.success };
+    }
+    return { id: m.id, ok: false, lines: m.hint(G) };
+  }
+
+  /* 通关是否还要额外条件（L3：回流闸没拨就不放行） */
+  function exitOk(G) {
+    if (!G || !G.def) return true;
+    var m = MECHS[G.li];
+    if (!m || !m.exitNeed) return true;
+    return !!m.exitNeed(G);
+  }
+  function exitHint(G) {
+    var m = G && MECHS[G.li];
+    if (!m || !m.exitHint) return [{ who: '', text: '这一层还没走完。' }];
+    return m.exitHint(G);
+  }
+
+  /* 3D 环的亮度：0~1，越大越「就在等你」 */
+  function glow(G) {
+    if (!G || !G.def) return 0;
+    var m = MECHS[G.li];
+    if (!m) return 0;
+    if (G.flags && G.flags[m.id]) return 0.08;
+    var g = m.goals(G);
+    var n = 0;
+    for (var i = 0; i < g.length; i++) if (g[i].ok) n++;
+    return 0.18 + (n / g.length) * 0.55 + Math.sin((G.t || 0) * 3) * 0.05;
+  }
+
+  /* 2D 绘制：压板 / 阀 / 光缝 */
+  function draw2D(ctx, G, CS, anim) {
+    var m = MECHS[G.li];
+    if (!m) return;
+    var past = G.cur === 'past';
+    ctx.save();
+    function ring(cell, color, r, w) {
+      var cx = cell[0] * CS + CS / 2, cy = cell[1] * CS + CS / 2;
+      ctx.strokeStyle = color; ctx.lineWidth = w || 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+    }
+    function glowDot(cell, color, r, a) {
+      var cx = cell[0] * CS + CS / 2, cy = cell[1] * CS + CS / 2;
+      var rg = ctx.createRadialGradient(cx, cy, 1, cx, cy, r);
+      rg.addColorStop(0, color.replace('ALPHA', a));
+      rg.addColorStop(1, color.replace('ALPHA', 0));
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+    }
+    var pulse = 0.5 + 0.5 * Math.sin(anim * 3);
+
+    if (m.kind === 'plates') {
+      // 过去压板（琥珀）
+      ring(m.platePast, 'rgba(255,200,120,' + (0.35 + 0.35 * pulse) + ')', CS * 0.30, 2);
+      if (same(G.pos.past, m.platePast)) glowDot(m.platePast, 'rgba(255,200,120,ALPHA)', CS * 0.55, 0.55);
+      // 现在压板（青）
+      ring(m.plateNow, 'rgba(120,240,230,' + (0.35 + 0.35 * pulse) + ')', CS * 0.30, 2);
+      if (past && same(G.pos.past, m.platePast)) { /* 已经在上面画了 */ }
+    } else if (m.kind === 'valve') {
+      var clockOk = G.layers.present.clock >= m.needClock;
+      var col = clockOk ? 'rgba(150,255,240,' + (0.4 + 0.4 * pulse) + ')' : 'rgba(255,140,110,0.35)';
+      ring(m.gpos, col, CS * 0.28, 2);
+      if (clockOk) ring(m.gpos, 'rgba(150,255,240,' + (0.2 * pulse) + ')', CS * 0.42, 1.5);
+    } else if (m.kind === 'shadow') {
+      // 光缝
+      var gp = m.gap, cx = gp[0] * CS + CS / 2, cy = gp[1] * CS + CS / 2;
+      var blocked = has(G.layers[G.cur].crates, gp) >= 0;
+      var gcol = blocked ? 'rgba(90,90,110,0.5)' : 'rgba(255,235,150,' + (0.5 + 0.4 * pulse) + ')';
+      ctx.fillStyle = gcol;
+      ctx.beginPath(); ctx.moveTo(cx - CS * 0.22, cy - CS * 0.22); ctx.lineTo(cx + CS * 0.22, cy - CS * 0.22);
+      ctx.lineTo(cx, cy + CS * 0.18); ctx.closePath(); ctx.fill();
+      ring(m.gpos, blocked ? 'rgba(150,255,240,' + (0.4 + 0.4 * pulse) + ')' : 'rgba(120,240,230,0.18)', CS * 0.28, 2);
+
+      // 回流闸：只有感光闸开了才通电
+      if (m.backfeed) {
+        var bc = m.backfeed.cell;
+        var powered = !!(G.flags && G.flags[m.id]);
+        var done = !!W().backfeed;
+        var bx = bc[0] * CS + CS / 2, by = bc[1] * CS + CS / 2;
+        ctx.save();
+        ctx.strokeStyle = done ? 'rgba(150,255,240,0.85)'
+          : (powered ? 'rgba(255,214,120,' + (0.5 + 0.4 * pulse) + ')' : 'rgba(120,140,150,0.35)');
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - CS * 0.22, by - CS * 0.22, CS * 0.44, CS * 0.44);
+        if (powered || done) {
+          var rg2 = ctx.createRadialGradient(bx, by, 1, bx, by, CS * 0.6);
+          rg2.addColorStop(0, done ? 'rgba(150,255,240,0.4)' : 'rgba(255,214,120,' + (0.35 * pulse) + ')');
+          rg2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg2; ctx.beginPath(); ctx.arc(bx, by, CS * 0.6, 0, 7); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  function of(li) { return MECHS[li] || null; }
+
+  root.MECH = {
+    MECHS: MECHS,
+    of: of,
+    sync: sync,
+    afterPush: afterPush,
+    tryInteract: tryInteract,
+    exitOk: exitOk,
+    exitHint: exitHint,
+    world: W,
+    glow: glow,
+    draw2D: draw2D,
+    same: same
+  };
+})(window);
+
+</script>
+<script>
 /* =====================================================================
    第二段：剧情 & 游戏流程（依赖 DOM）
    ===================================================================== */
@@ -6103,7 +6475,12 @@ if(!save.done || typeof save.done!=='object') save.done={};
 if(!save.evidence || typeof save.evidence!=='object') save.evidence={};
 if(typeof save.unlocked!=='number' || save.unlocked<1) save.unlocked=1;
 if(typeof save.chapter!=='object' || !save.chapter) save.chapter={};
+/* 跨关世界状态（后影响前）：第三层拨的回流闸，存在这里，重玩第一层还在 */
+if(typeof save.world!=='object' || !save.world) save.world={};
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+/* 交给 src_mech.js：它读写同一个对象，改完自己 persist */
+window.__ECHO_WORLD = save.world;
+window.__ECHO_WORLD_PERSIST = persist;
 
 /* 每关的"固定证据"（通关后自动入库） */
 var FIXED = {
@@ -6566,26 +6943,31 @@ function drawObjects(){
     ctx.fillStyle= past?'rgba(255,200,140,0.4)':'rgba(110,240,230,0.4)';
     ctx.fillRect(px+CS*0.35,py+CS*0.42,CS*0.3,2);
   }
-  // 机关（逻辑闸）：只在它那一刻亮起来，亮的时候按 Z 才破得了
+  // 机关：新机制（世界状态判定）优先，没配机制的关卡退回旧的「定时亮圈」
   try{
-    var gd=levelGate();
-    if(gd && gd.gpos && !(G.flags && G.flags[gd.id])){
-      var gx=gd.gpos[0]*CS+CS/2, gy=gd.gpos[1]*CS+CS/2;
-      var gOn=(curTickIdx()===gd.at);
-      var gPulse=0.55+0.45*Math.sin(anim*3.4);
-      ctx.save();
-      if(gOn){
-        var rg=ctx.createRadialGradient(gx,gy,1,gx,gy,CS*0.75);
-        rg.addColorStop(0,'rgba(255,214,120,'+(0.45*gPulse)+')');
-        rg.addColorStop(1,'rgba(255,214,120,0)');
-        ctx.fillStyle=rg;
-        ctx.beginPath(); ctx.arc(gx,gy,CS*0.75,0,7); ctx.fill();
+    var mechM = window.MECH && window.MECH.of(G.li);
+    if(mechM){
+      window.MECH.draw2D(ctx, G, CS, anim);
+    } else {
+      var gd=levelGate();
+      if(gd && gd.gpos && !(G.flags && G.flags[gd.id])){
+        var gx=gd.gpos[0]*CS+CS/2, gy=gd.gpos[1]*CS+CS/2;
+        var gOn=(curTickIdx()===gd.at);
+        var gPulse=0.55+0.45*Math.sin(anim*3.4);
+        ctx.save();
+        if(gOn){
+          var rg=ctx.createRadialGradient(gx,gy,1,gx,gy,CS*0.75);
+          rg.addColorStop(0,'rgba(255,214,120,'+(0.45*gPulse)+')');
+          rg.addColorStop(1,'rgba(255,214,120,0)');
+          ctx.fillStyle=rg;
+          ctx.beginPath(); ctx.arc(gx,gy,CS*0.75,0,7); ctx.fill();
+        }
+        ctx.strokeStyle = gOn ? 'rgba(255,225,150,'+(0.55+0.4*gPulse)+')' : 'rgba(120,240,230,0.18)';
+        ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(gx,gy,CS*0.30,0,7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(gx,gy,CS*0.14,0,7); ctx.stroke();
+        ctx.restore();
       }
-      ctx.strokeStyle = gOn ? 'rgba(255,225,150,'+(0.55+0.4*gPulse)+')' : 'rgba(120,240,230,0.18)';
-      ctx.lineWidth=2;
-      ctx.beginPath(); ctx.arc(gx,gy,CS*0.30,0,7); ctx.stroke();
-      ctx.beginPath(); ctx.arc(gx,gy,CS*0.14,0,7); ctx.stroke();
-      ctx.restore();
     }
   }catch(e){}
 
@@ -6735,8 +7117,26 @@ function move(dir){
   var d=DIRV[dir], p=G.pos[G.cur];
   var nx=p[0]+d[0], ny=p[1]+d[1];
   var c=E.tile(G,nx,ny);
-  // 推箱子
-  if(E.crateAt(G,G.cur,nx,ny)>=0 && c!=='#'){ toast('箱子推不动——得先弄清楚它。'); return; }
+  // 推箱子：只有「现在」推得动。推的是同一只箱子，过去那一层跟着一起变。
+  var ci = E.crateAt(G, G.cur, nx, ny);
+  if(ci>=0 && c!=='#'){
+    if(G.cur!=='present'){ toast('过去的东西推不动——只能在「现在」动手。'); return; }
+    var bx=nx+d[0], by=ny+d[1];
+    // 箱子后面得是空地，且不是别的箱子
+    if(E.blocked(G,'present',bx,by) || E.crateAt(G,'present',bx,by)>=0){
+      toast('箱子后面抵着东西，推不动。'); return;
+    }
+    var tn0 = now();
+    if(tn0 - _playerMoveAt < PLAYER_STEP_MIN * 1000) return;
+    _playerMoveAt = tn0;
+    G.layers.present.crates[ci]=[bx,by];
+    if(G.layers.past.crates[ci]) G.layers.past.crates[ci]=[bx,by];
+    if(window.MECH && window.MECH.afterPush) window.MECH.afterPush(G, ci);
+    stepTime(0.25);
+    toast('箱子挪了一格。');
+    hud(); tutTick();
+    return;
+  }
   if(E.blocked(G,G.cur,nx,ny)){ return; }
   // 门禁：门是空间上的隔断，仍要穿过去才换层
   if(E.hasAt(G.def.doors,nx,ny)){
@@ -6809,6 +7209,7 @@ function jumpTo(idx, via){
   // 就地跳：位置保留（同一张地图，不会卡墙）
   var p=G.pos[G.cur];
   if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); }
+  if(window.MECH && window.MECH.sync) window.MECH.sync(G);
 
   E.spawnGate(G);
   stepTime(0.4);
@@ -6882,6 +7283,37 @@ function pocketSwitch(){
 function interact(){
   if(mode!=='playing'||!G) return;
   if(window.__ECHO3D && window.__ECHO3D.pulse) window.__ECHO3D.pulse('interact');
+  // —— 机关（世界状态判定）：不是选择题，是把世界摆对 ——
+  if(window.MECH){
+    var mr = window.MECH.tryInteract(G);
+    if(mr){
+      if(mr.ok){
+        if(mr.id !== 'BF'){        // 回流闸不是本关机关，不置 G.flags
+          G.flags = G.flags || {};
+          G.flags[mr.id] = true;
+        }
+        flashA = 0.6;
+        askDialog([{who:'', text:mr.success}], function(){
+          if(mode==='dialog') mode='playing';
+          // 机关开了，但本关还有跨关条件没满足 → 不放行，给提示
+          if(window.MECH && !window.MECH.exitOk(G)){
+            askDialog(window.MECH.exitHint(G), function(){
+              if(mode==='dialog') mode='playing';
+            });
+            return;
+          }
+          tryClear();
+          if(G && G.pendingClear){ G.pendingClear=false; showClear(); }
+        });
+      } else {
+        askDialog(mr.lines || [{who:'', text:'机关没有反应。'}], function(){
+          if(mode==='dialog') mode='playing';
+        });
+      }
+      hud();
+      return;
+    }
+  }
   var ln=G.cur, p=G.pos[ln];
   var x=p[0], y=p[1], d=DIRV[G.dir[ln]];
   var fx=x+d[0], fy=y+d[1];
@@ -6927,6 +7359,7 @@ function turnClock(ci){
   if(G.cur==='past'){ toast('过去的钟已经停了。得在「现在」拨。'); return; }
   G.layers.present.clock += 1;
   G.layers.past.clock = G.layers.present.clock;   // 两层共享
+  if(window.MECH && window.MECH.sync) window.MECH.sync(G);
   stepTime(0.25);
   var v=G.layers.present.clock;
   var mm=v%3, hh=Math.floor(v/3)%12;
@@ -7130,10 +7563,12 @@ function cabinetUnlocked(){
   if(!G) return false;
   return G.layers.present.clock>=1;
 }
-/* 通关条件：找到关键点 → 在那一刻破解本关机关 */
+/* 通关条件：找到关键点 → 在那一刻破解本关机关 → 本关的额外出口条件（跨关） */
 function clearCond(){
   if(!G) return false;
-  return gateSolved();
+  if(!gateSolved()) return false;
+  if(window.MECH && !window.MECH.exitOk(G)) return false;
+  return true;
 }
 /* 把通关条件画到屏幕上。每一项实时勾选，玩家不用猜。 */
 var GOAL_CACHE='';
@@ -7147,15 +7582,24 @@ function renderGoals(){
 
   var gd = levelGate();
   if(!gd){ box.style.display='none'; return; }
-  var miss = gateNeedMissing();
-  var gateOk = gateSolved();
-  var items=[
-    {ok: miss.length===0, t:'找到关键点',
-      s: miss.length ? ('还差 '+miss.length+' 处：去别的时刻问还在的人') : '关键点齐了'},
-    {ok: gateOk, t:'破解机关 · '+(gd.name||'机关'),
-      s: gateOk ? '机关开了，这一层放你走'
-                 : (miss.length ? '机关不认你的话' : '拨到机关亮的那一刻，站上去按 Z')}
-  ];
+  var items;
+  var mech = window.MECH && window.MECH.of(G.li);
+  if(mech){
+    // 机关是「世界状态」：目标栏直接反映世界现在摆得对不对
+    items = mech.goals(G).map(function(g, i){
+      return { ok: g.ok, t: (i===0?'① ':'② ') + g.t, s: g.s };
+    });
+  } else {
+    var miss = gateNeedMissing();
+    var gateOk = gateSolved();
+    items=[
+      {ok: miss.length===0, t:'找到关键点',
+        s: miss.length ? ('还差 '+miss.length+' 处：去别的时刻问还在的人') : '关键点齐了'},
+      {ok: gateOk, t:'破解机关 · '+(gd.name||'机关'),
+        s: gateOk ? '机关开了，这一层放你走'
+                   : (miss.length ? '机关不认你的话' : '拨到机关亮的那一刻，站上去按 Z')}
+    ];
+  }
 
   var sig=items.map(function(x){return x.ok?1:0}).join('')+'|'+items.map(function(x){return x.s}).join('|');
   if(sig===GOAL_CACHE) return;
@@ -8919,6 +9363,7 @@ bind('btnClearSave', function(){
     Object.keys(save).forEach(function(k){ delete save[k]; });
     save.unlocked = 1; save.done = {}; save.evidence = {};
     save.tutDone = false; save.prologueSeen = false;
+    save.world = {}; window.__ECHO_WORLD = save.world;
     persist();
     if(sub) sub.textContent = '已清除';
     if(el) el.classList.add('locked');
@@ -67636,12 +68081,18 @@ if (this.bloodMeshes && this.bloodMeshes.length) {
       const target = unlocked ? 0.30 + Math.sin(this.t * 4) * 0.12 : 0.09;
       this.cabinetGlow.material.opacity += (target - this.cabinetGlow.material.opacity) * Math.min(1, dt * 5);
     }
-    // 机关（逻辑闸）：只有拨到它那一刻才亮
+    // 机关：新机制（世界状态）按世界摆得有多对来亮；旧机关按「那一刻」亮
     if (this.gateLock) {
-      const on = (s.ti === this.gateLockAt);
-      const solved = !!(s.flags && s.flags[(window.GATES && window.GATES[(s.def.id || 0) - 1] || [{}])[0].id]);
-      this.gateLock.material.opacity = solved ? 0.12 : (on ? 0.55 + Math.sin(this.t * 4) * 0.25 : 0.16);
-      this.gateLock.rotation.z += dt * (on ? 1.6 : 0.4);
+      var mm = window.MECH && window.MECH.of((s.def.id || 0) - 1);
+      if (mm) {
+        this.gateLock.material.opacity = (window.MECH.glow ? window.MECH.glow(s) : 0.3);
+        this.gateLock.rotation.z += dt * 0.8;
+      } else {
+        const on = (s.ti === this.gateLockAt);
+        const solved = !!(s.flags && s.flags[(window.GATES && window.GATES[(s.def.id || 0) - 1] || [{}])[0].id]);
+        this.gateLock.material.opacity = solved ? 0.12 : (on ? 0.55 + Math.sin(this.t * 4) * 0.25 : 0.16);
+        this.gateLock.rotation.z += dt * (on ? 1.6 : 0.4);
+      }
     }
 
     // 瑙掕壊锛氳蛋鍚戠洰鏍囦綅缃紙杞窡闅忥紝鐪嬬潃涓嶅兊锛
