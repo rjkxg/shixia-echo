@@ -681,17 +681,9 @@ html.rot #levelsL .caseRow .st{ order:2 !important; margin-left:auto !important 
   transition:width .18s ease, height .18s ease, right .18s ease, top .18s ease,
              border-radius .18s ease, background .18s ease;
 }
-/* 教程阶段要讲网格规则，用原来的全屏；同时 3D 画面全程让开。
-   注意：只藏"看得见"的那一层，元素本身还在、还能接 pointer 事件，
-   否则触屏点地寻路（绑在 #cv3d 上）会失效。 */
-body.tut-on #cv{
-  right:0 !important; top:0 !important;
-  width:100vw !important; height:100vh !important;
-  border-radius:0; border:none; box-shadow:none; background:rgba(5,14,16,.62);
-  z-index:1;
-  transition:none;   /* 教程一进来就要满屏，别从小地图滑过去 */
-}
-body.tut-on #cv3d{ opacity:0 !important; pointer-events:auto; }
+/* 教程全程使用 3D 画面，不再显示 2D 网格小地图。 */
+body.tut-on #cv3d{ opacity:1 !important; pointer-events:auto; }
+body.tut-on #cv{ display:none !important; }
 /* 按 M 切成全屏速览时：盖在上面但半透明 */
 body.cv-full #cv{
   right:0 !important; top:0 !important;
@@ -2428,6 +2420,9 @@ function createState(li){
     pos:{present:d.spawn.slice(), past:d.spawn.slice()},
     dir:{present:'right', past:'left'},
     layers:{present:emptyLayer(), past:emptyLayer()},
+    /* 逻辑坐标仍用于机关/碰撞；freePos 是画面中的连续坐标 */
+    freePos:{present:d.spawn.slice(), past:d.spawn.slice()},
+    freeMoving:false,
     gates:[], mode:'run', steps:0, rewinds:0
   };
   S.layers.present.crates=clone(d.crates||[]);
@@ -4452,270 +4447,253 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   /* 玩家从「怎么拿到怀表」开始，一路被卷入。 */
   var PROLOGUE = [
     { scene: '一九九七年，夏。市立档案馆。', bg: 'archive' },
-    { who: '', text: '雨下了一整个下午。你把自行车锁在档案馆侧门的铁栏杆上，链条咔哒一声。' },
-    { who: '', text: '父亲上周住院，抽屉里有七张过期的借阅卡。他让你替他跑一趟。' },
-    { who: '你', text: '（地下三层。爸说过，别去。他说这话的时候，头都没抬。）' },
-    { who: '你', text: '（那时候我以为他是在说电梯坏了。）' },
-    { who: '', text: '电梯是老式的，铁栅门，得自己拉。你按下「3」。' },
-    { who: '', text: '它往下走。B1……B2……' },
-    { who: '你', text: '（地下三层不该叫「B3」。这栋楼只有两层地下。）' },
-    { who: '', text: '指示灯不再跳了。电梯停住，门自己滑开。' },
+    { who: '', text: '雨下了一整天，鞋帮全湿透了。你把二八大杠锁在档案馆侧门的铁栏杆上，锁芯咔哒一响。' },
+    { who: '', text: '爸上周住的院，走前翻出七张早过期的借阅卡，让你抽空替他还掉。' },
+    { who: '你', text: '（地下三层。他说别往那儿去，连头都没抬。）' },
+    { who: '你', text: '（当时我还以为是电梯老卡壳。）' },
+    { who: '', text: '货梯还是拉栅门的老款式，锈味很重。你拉上门，按了「3」。' },
+    { who: '', text: '轿厢往下沉。B1……B2……' },
+    { who: '你', text: '（怪了，这楼哪来的地下三层？）' },
+    { who: '', text: '楼层灯灭了一瞬，轿厢停稳，栅门自己往旁边滑开了。' },
 
     /* ───── 走廊：先让玩家意识到「这里不正常」 ───── */
     { scene: '', bg: 'archive' },
-    { who: '', text: '走廊很长。灯管在头顶一闪一闪，闪的时候能看见地面上有一道浅印——像有东西被拖过。' },
-    { who: '', text: '两边的架子上全是档案盒。白炽灯下，有些盒子上落了灰，有些没有。' },
-    { who: '你', text: '（落灰的和不落灰的，是按什么排的？）' },
-    { who: '', text: '你随手抽了一个不落灰的。' },
-    { who: '', text: '标签上写着：「一九九七年 · 七十七号 · 已结」。' },
-    { who: '你', text: '（七十七号？一九九七年才过了半年。）' },
-    { who: '', text: '你把盒子翻过来。背面还有一行小字：' },
-    { who: '', text: '「对象：周。已连人带记录一并移除。经办：R-07。」' },
-    { who: '你', text: '（周是我妈的姓。）' },
-    { who: '你', text: '（不对。我妈姓陈。）' },
-    { who: '你', text: '（……我妈姓什么来着？）' },
-    { who: '', text: '你想不起来。你非常确定你曾经知道。' },
+    { who: '', text: '外头是条很长的走廊。顶上日光灯管嗡嗡发抖，明暗交替间，水磨石地上拖着一道浅浅的刮痕。' },
+    { who: '', text: '靠墙摆满铁皮架，全是牛皮纸档案盒。大部分落了厚灰，中间却夹着几个干干净净的。' },
+    { who: '你', text: '（刚翻过？）' },
+    { who: '', text: '你顺手抽了一个没落灰的。' },
+    { who: '', text: '脊背贴着白条：「一九九七 · 〇七七 · 已核销」。' },
+    { who: '你', text: '（才七月，怎么就排到七十七号了。）' },
+    { who: '', text: '翻到盒底，底下用复写纸印了一行小字：' },
+    { who: '', text: '「对象：周。人员及关联记录一并清除。经办：R-07。」' },
+    { who: '你', text: '（周……我妈好像姓周。）' },
+    { who: '你', text: '（等等，不对，我妈姓陈吧？）' },
+    { who: '你', text: '（……我妈到底姓什么？）' },
+    { who: '', text: '喉咙发干。那个字明明就在嘴边打转，偏偏怎么都抓不出来。' },
 
     /* ───── 你自己的名字 ───── */
-    { who: '', text: '你在另一个不落灰的盒子上看见了自己的名字。' },
-    { who: '', text: '不是「周」什么。是完整的一行。' },
-    { who: '', text: '标签比别的都新。墨还没完全干。' },
+    { who: '', text: '手一松，目光扫过旁边另一个干净盒子——上面印着你的名字。' },
+    { who: '', text: '姓和名，整整齐齐三个字。' },
+    { who: '', text: '纸条新得发亮，蓝黑墨水还有点洇。' },
     { who: '你', text: '……' },
-    { who: '', text: '你伸手去拿，指尖刚碰到纸边，走廊尽头的灯灭了。' },
-    { who: '', text: '只有一扇门后面还有光。那扇门没有编号。' },
+    { who: '', text: '指尖刚搭上盒盖，走廊尽头的灯管啪一声全灭了。' },
+    { who: '', text: '只剩最里头一扇没挂牌的木门，门缝漏出一点昏黄的光。' },
 
     /* ───── 屋子：为什么是你 ───── */
     { scene: '', bg: 'room' },
-    { who: '', text: '门后是间很小的屋子。一张转椅，一张桌子，桌上什么都没有。' },
-    { who: '', text: '老人坐在椅子上，膝盖上摊着一只铜壳怀表。他不看你，看表。' },
-    { who: '??', text: '……又来一个。' },
-    { who: '你', text: '我来还书。地下三层怎么走？' },
-    { who: '老人', text: '（笑了一声）地下三层？那儿三十年前就封了。' },
-    { who: '你', text: '那这是什么地方？' },
-    { who: '老人', text: '这是你父亲来的地方。' },
-    { who: '你', text: '……你认识他？' },
-    { who: '老人', text: '他来过十七次。每次都问同一个问题。' },
-    { who: '老人', text: '「我还能不能改」。' },
-    { who: '你', text: '（改什么？）' },
-    { who: '老人', text: '他没说。我也没问。干我们这行的，不问。' },
+    { who: '', text: '屋子小得转不开身。一张掉漆木桌，一把转椅，别无他物。' },
+    { who: '', text: '一个老头窝在椅背里，膝头摊着块铜壳怀表。听见动静，他连眼皮都没抬。' },
+    { who: '??', text: '……又摸进来一个。' },
+    { who: '你', text: '大爷，我来还借阅卡。这儿是地下几层？' },
+    { who: '老人', text: '（哼笑一声）还卡？地下三层三十年前就砌死了。' },
+    { who: '你', text: '那我怎么下来的？' },
+    { who: '老人', text: '顺着你爸走熟的那条道呗。' },
+    { who: '你', text: '……您认识我爸？' },
+    { who: '老人', text: '来过十七回，回回坐你现在站的那块地砖上，问同一句废话。' },
+    { who: '老人', text: '「还有没有得改」。' },
+    { who: '你', text: '改什么？' },
+    { who: '老人', text: '他嘴紧，我也懒得打听。干守库这行的，问多了活不长。' },
 
     /* ───── 关键：怀表为什么认人 ───── */
     { scene: '', bg: 'room' },
-    { who: '', text: '老人把怀表举起来，对着灯看了一眼。表针在走——不是顺时针。' },
-    { who: '你', text: '这表……在走反的。' },
-    { who: '老人', text: '它不走反。是这间屋子在倒着长。' },
+    { who: '', text: '老头拎起铜表对着灯泡晃了晃。秒针一跳一跳，往反方向走。' },
+    { who: '你', text: '表坏了？倒着走。' },
+    { who: '老人', text: '表好着呢，倒着长的是这间屋子。' },
     { who: '你', text: '什么意思？' },
-    { who: '老人', text: '你出去以后，这里会比现在旧一点。' },
-    { who: '老人', text: '等我死了，这里会回到今天的样子。' },
-    { who: '老人', text: '所以你别问我「今年是哪一年」——这问题在这儿没意义。' },
+    { who: '老人', text: '等你出门，这桌上的漆会比现在多掉两块。' },
+    { who: '老人', text: '等哪天我咽气了，这屋子反而又回到今儿这副模样。' },
+    { who: '老人', text: '少操心今年哪年，在这扇门里头，日历当擦桌纸都嫌硬。' },
 
-    { who: '', text: '他把表翻过来，用指甲刮了刮表壳背面。' },
-    { who: '老人', text: '你知道这东西为什么不是谁拿到都能用吗？' },
-    { who: '你', text: '……不知道。' },
-    { who: '老人', text: '它认的是「流过」多少。' },
-    { who: '老人', text: '同一段时间，得在你手上过一遍、过十遍、过够数。' },
-    { who: '老人', text: '过不够的人拿着它，就是个铁的。' },
-    { who: '你', text: '那要过多少遍才算够？' },
-    { who: '老人', text: '看你肯付多少。' },
-    { who: '老人', text: '你父亲付了十七遍。' },
+    { who: '', text: '他把怀表翻过来，大拇指摩挲着磨平的铜底。' },
+    { who: '老人', text: '知道这破铜疙瘩为什么挑主子不？' },
+    { who: '你', text: '不知道。' },
+    { who: '老人', text: '得拿人去焐。' },
+    { who: '老人', text: '同一段钟点，得在你身上来回滚个十几遍，滚熟了才认主。' },
+    { who: '老人', text: '外行捡去了，拿去修表铺当废铁都没人收。' },
+    { who: '你', text: '要滚多少遍？' },
+    { who: '老人', text: '看命硬不硬。' },
+    { who: '老人', text: '你爸硬扛了十七遍。' },
 
     { scene: '', bg: 'room' },
-    { who: '你', text: '……十七遍什么？' },
-    { who: '老人', text: '十七遍同一个晚上。' },
-    { who: '老人', text: '同一分钟，来回走。走了十七次。' },
-    { who: '老人', text: '第十七次的时候，这只表是热的。' },
-    { who: '你', text: '（他说「热」这个字的时候，语气变了。）' },
-    { who: '老人', text: '然后他们把他删了。' },
-    { who: '你', text: '删了？' },
-    { who: '老人', text: '连人带记录，一起。' },
-    { who: '老人', text: '档案上写的是「已结」。' },
-    { who: '你', text: '（他上周还在住院。是他让我来还书的。）' },
-    { who: '你', text: '（删一个人，要多久？）' },
-    { who: '老人', text: '你下楼的时候他还在。你到这儿，他就不在了。' },
-    { who: '', text: '你想起了刚才那个盒子。' },
+    { who: '你', text: '十七遍……什么？' },
+    { who: '老人', text: '同一个晚上，同一分钟，来来回回趟了十七趟。' },
+    { who: '老人', text: '第十七趟出来，表壳烫得能贴鸡蛋。' },
+    { who: '你', text: '（提到「烫」字，他声音压低了半截。）' },
+    { who: '老人', text: '紧接着，上头就把他销户了。' },
+    { who: '你', text: '销户？' },
+    { who: '老人', text: '连人带户口带照片，抹得干干净净。' },
+    { who: '老人', text: '盒子里盖个章，叫「已核销」。' },
+    { who: '你', text: '胡说……他上周还在医院打点滴，卡都是他塞给我的。' },
+    { who: '你', text: '哪有这么快就没了的？' },
+    { who: '老人', text: '你进电梯那会儿他还在。门一开，外头就没这号人了。' },
+    { who: '', text: '你想起外头那个牛皮纸盒。' },
     { who: '', text: '「经办：R-07」。' },
 
     { scene: '', bg: 'room' },
-    { who: '你', text: '……他被删了，那他付的那十七遍呢？' },
-    { who: '老人', text: '（他停了一下，第一次正眼看你。）' },
-    { who: '老人', text: '你问对了。' },
-    { who: '老人', text: '人删了，账不能删。账得挂在什么东西上。' },
-    { who: '老人', text: '他把它挂在这只表里了。' },
-    { who: '你', text: '那为什么这表现在还是热的？' },
-    { who: '老人', text: '因为账挂在表里，可它认的血没断。' },
-    { who: '老人', text: '（他把表递到你面前，还没给你。）' },
-    { who: '老人', text: '你现在摸摸看。' },
+    { who: '你', text: '人抹掉了，那他趟的那十七遍呢？' },
+    { who: '老人', text: '（他头一回抬起眼皮，直勾勾盯着你。）' },
+    { who: '老人', text: '小子机灵。' },
+    { who: '老人', text: '人好抹，账抹不平。那股劲总得找个地儿落脚。' },
+    { who: '老人', text: '他全押进这只表里了。' },
+    { who: '你', text: '所以它还热着？' },
+    { who: '老人', text: '押得死，血脉又没断。' },
+    { who: '老人', text: '（他托着表递到你鼻尖底下，没松手。）' },
+    { who: '老人', text: '伸手试试。' },
 
     { scene: '', bg: 'room' },
-    { who: '', text: '你伸出手。表壳碰到指尖的一瞬间——' },
-    { who: '', text: '不是温的。是烫的。' },
-    { who: '', text: '烫得像它还被人攥在手里。' },
-    { who: '你', text: '（它在认我。）' },
-    { who: '老人', text: '对。你父亲那十七遍，本来就是给你的。' },
-    { who: '老人', text: '他一直在改的，不是他自己那件事。' },
-    { who: '你', text: '……那是谁的事？' },
-    { who: '老人', text: '你自己回去看。' },
-    { who: '老人', text: '我要是说了，你就不是「自己」看明白的了。' },
+    { who: '', text: '指肚刚挨上铜壳，你猛地缩了一下手——' },
+    { who: '', text: '滚烫，像刚被人死死攥出汗来。' },
+    { who: '', text: '表壳贴着皮肉，隐隐在震。' },
+    { who: '你', text: '（……它在认我。）' },
+    { who: '老人', text: '成了。你爸那十七遍，原本就是替你焐的。' },
+    { who: '老人', text: '他费那么大劲，压根没想救自己。' },
+    { who: '你', text: '那他想改什么？' },
+    { who: '老人', text: '自个儿回去翻吧。' },
+    { who: '老人', text: '我嘴碎说漏了，等会儿你到了地方，反而认不出来。' },
 
-    /* ───── 组织 + 三件事 ───── */
+    /* ───── 组织 + 规矩 ───── */
     { scene: '', bg: 'room' },
-    { who: '老人', text: '有人管我们叫「回溯派」。我们只想看看事情本来是什么样。' },
-    { who: '你', text: '本来是什么样？' },
-    { who: '老人', text: '本来是你没推过那扇门的样子。' },
-    { who: '你', text: '我听不懂。' },
-    { who: '老人', text: '听不懂最好。听懂的人，都已经被删了。' },
-    { who: '老人', text: '也有另一批人，他们不这么想。' },
-    { who: '老人', text: '他们叫「时序局」，官方名目是历史连续性管理局。' },
-    { who: '老人', text: '他们的活儿，专门是把看回去的人从每一条时间线里删干净。' },
-    { who: '你', text: '删掉？' },
-    { who: '老人', text: '像从没出生。' },
-    { who: '老人', text: '你父亲的照片还在你家相册里，对吧？' },
-    { who: '你', text: '在啊。' },
-    { who: '老人', text: '最后一页是什么？' },
+    { who: '老人', text: '外头管我们这帮老骨头叫「回溯派」，说白了就是群爱翻旧账的犟种。' },
+    { who: '你', text: '翻什么旧账？' },
+    { who: '老人', text: '翻你还没推开那扇门之前的账。' },
+    { who: '你', text: '听不懂。' },
+    { who: '老人', text: '装糊涂好，明白人都进盒子里了。' },
+    { who: '老人', text: '跟我们对着干的叫「时序局」，挂牌叫历史连续性管理局。' },
+    { who: '老人', text: '专门抓爱回头看的人，抓着一个，从头到尾刮干净一个。' },
+    { who: '你', text: '刮干净？' },
+    { who: '老人', text: '就像这世上从没生过他。' },
+    { who: '老人', text: '家里相册还在吧？' },
+    { who: '你', text: '在。' },
+    { who: '老人', text: '最后那页，放的什么？' },
     { who: '你', text: '……' },
-    { who: '你', text: '（是空的。明明我记得那里有张合影。）' },
-    { who: '老人', text: '你记得。这就够了。' },
-    { who: '老人', text: '真被删干净的东西，不会留下「明明」这两个字。' },
+    { who: '你', text: '（塑料膜底下是空的。可我记得那儿明明插着张全家福。）' },
+    { who: '老人', text: '还能想起「明明」俩字，说明没刮透。' },
+    { who: '老人', text: '真刮透了，你连那页该有东西都想不起来。' },
 
     { scene: '', bg: 'room' },
-    { who: '', text: '走廊那头传来金属摩擦声。不是脚步声，是更硬的东西在拖地。' },
-    { who: '', text: '老人的手抖了一下。怀表在掌心里滑了半圈。' },
-    { who: '老人', text: '他们来了。' },
-    { who: '你', text: '他们是谁？' },
-    { who: '老人', text: '清道员。这条街上今晚有两次时间扰动。' },
-    { who: '老人', text: '一次是你进来。另一次——' },
-    { who: '', text: '他没说完。' },
+    { who: '', text: '走廊那头响起一阵刺耳的摩擦声，像铁棍贴着地砖拖过来。' },
+    { who: '', text: '老头手一抖，怀表差点滑出掌心。' },
+    { who: '老人', text: '坏了，来得真快。' },
+    { who: '你', text: '谁来了？' },
+    { who: '老人', text: '清道员。今晚这条街动了两次钟点。' },
+    { who: '老人', text: '头一次是你下来。第二次——' },
+    { who: '', text: '他咽了回去，一把揪住你的袖口。' },
 
     { scene: '', bg: 'room' },
-    { who: '老人', text: '表给你。记住三件事：' },
-    { who: '老人', text: '一，表能拨到这条时间线上的任何一分钟，但不是无代价的。' },
-    { who: '老人', text: '二，你每跳一次，他们就知道你在附近。跳得越勤，锁得越快。' },
-    { who: '老人', text: '三，别在一刻里站太久。站着不动的人最好找。' },
-    { who: '老人', text: '……还有三条毛病。你迟早会撞上，不如我先说了。' },
-    { who: '老人', text: '一，这表只认「你站过的地方」。你在哪儿站过，那儿就一直有个人站着——直到你回去把他踩掉。' },
-    { who: '你', text: '……一直？' },
-    { who: '老人', text: '所以别乱走。你以为你在挪脚，其实你在拆桥。' },
-    { who: '老人', text: '二，墙上的钟是同一条河上的闸。上游拧一下，下游的水位跟着动——下游还以为是自己涨的。' },
-    { who: '老人', text: '三，过去的东西推不动。只能借。' },
-    { who: '你', text: '借？' },
-    { who: '老人', text: '在「现在」动手，让「过去」替你长出结果。' },
-    { who: '你', text: '等等——你怎么办？' },
-    { who: '老人', text: '我早就是旧账了。走你的。' },
-    { who: '你', text: '我连你叫什么都不知道！' },
-    { who: '老人', text: '……不用知道。' },
-    { who: '老人', text: '你要是记得我，就是我又欠了一笔。' },
+    { who: '老人', text: '拿好表！废话不多说，保命的几条记死：' },
+    { who: '老人', text: '表能带你往回翻，但翻得越勤、站着发呆越久，他们锁你就越快。' },
+    { who: '老人', text: '还有，这破表认地界——你在「过去」哪块砖上站过，你的人影就钉在那儿，除非你回去挪脚。' },
+    { who: '你', text: '人影会一直站着？' },
+    { who: '老人', text: '对，用好了能替你压东西，乱走就把后路拆了。' },
+    { who: '老人', text: '墙上的钟管着整条线，在「现在」拨它，过去那边也跟着变；至于箱子什么的，过去推不动，要动只能在「现在」动手！' },
+    { who: '你', text: '等等——那您呢？' },
+    { who: '老人', text: '我早烂在账本里了。滚吧！' },
+    { who: '你', text: '大爷，您姓什么啊！' },
+    { who: '老人', text: '别问！' },
+    { who: '老人', text: '记住我名字，回头他们查起来又多算我一笔！' },
 
     { scene: '', bg: 'room' },
-    { who: '', text: '他把表按进你手心。' },
-    { who: '', text: '表壳背面刻着一行小字。铜太旧了，横竖都糊在一起。' },
-    { who: '你', text: '（只认得出最前面一个「给」。）' },
-    { who: '老人', text: '那行字你以后会看清的。' },
-    { who: '老人', text: '不是现在。' },
-    { who: '', text: '门被撞开的一瞬，你听见表盖「咔」地合上——' },
-    { who: '', text: '世界在你眼前翻了一页。' },
+    { who: '', text: '他把怀表狠狠拍进你手心。' },
+    { who: '', text: '你瞥了一眼表背，旧铜壳上刻着一排小字，磨得糊成一团。' },
+    { who: '你', text: '（勉强认得出打头一个「给」。）' },
+    { who: '老人', text: '别瞅了，眼下看不明白，以后自会看清。' },
+    { who: '', text: '木门砰地被人踹开。表盖在掌心里咔哒合拢——' },
+    { who: '', text: '眼前猛地一白。' },
 
     /* ───── 二十三年后：为什么「在这里」 ───── */
     { scene: '二十三年后。你四十岁。', bg: 'scene' },
-    { who: '', text: '这二十三年，你过得像个正常人。' },
-    { who: '', text: '上了一所不好不坏的学校。做了份不好不坏的档案管理员工作。' },
-    { who: '', text: '你后来明白，这行是你自己挑的——你下意识想离档案近一点。' },
-    { who: '你', text: '（我一直觉得自己忘了一件很重要的事。）' },
-    { who: '你', text: '（去体检的时候，医生问我有没有家族病史。我答不上来。）' },
-    { who: '你', text: '（我甚至想不起我父亲长什么样。）' },
-    { who: '', text: '相册还在。最后那页永远是空的。' },
+    { who: '', text: '这二十三年，你过得挺平常。' },
+    { who: '', text: '念了个普普通通的大专，进单位干了档案整理。' },
+    { who: '', text: '后来想想，挑这行八成是因为放不下——总想离那些纸盒子近点。' },
+    { who: '你', text: '（体检表上填家族病史，我盯着那一栏发了半天呆。）' },
+    { who: '你', text: '（我甚至记不清我爸长什么样了。）' },
+    { who: '', text: '家里相册还在，最后一页的塑料膜早就发脆发黄，里头一直空着。' },
 
     { scene: '', bg: 'scene' },
-    { who: '', text: '这二十三年，你把表从口袋里拿出来过三次。' },
-    { who: '', text: '第一次，是父亲走的那天。你站在最后面，没有拨。' },
-    { who: '', text: '第二次，自己的婚礼。你也没有拨。' },
-    { who: '你', text: '（我怕。）' },
-    { who: '你', text: '（不是怕改坏什么。是怕拨过去以后发现，我根本不知道该改哪一分钟。）' },
-    { who: '', text: '第三次，是今晚。二十三年来第一次，你拨了。' },
-    { who: '', text: '——因为今晚这个死者，你认识。' },
+    { who: '', text: '二十三年，这只铜表你只掏出来过三回。' },
+    { who: '', text: '头一回是老房子拆迁，收拾衣柜翻出那本空相册。你攥了一宿，没拨。' },
+    { who: '', text: '第二回是自己结婚那天晚上。你还是没拨。' },
+    { who: '你', text: '（真拧下去，万一发现根本不知道该回哪一分钟，反倒彻底死了心。）' },
+    { who: '', text: '第三回是今晚。二十三年来头一次，你扣开了表盖。' },
+    { who: '', text: '因为今晚出事的人，你认得。' },
 
     { scene: '今晚。观澜大厦。', bg: 'scene' },
     { who: '', text: '他叫陈放。' },
-    { who: '', text: '九七年那间地下室里，他也在。门被撞开的那一瞬，你最后看见的是他冲进来的脸。' },
-    { who: '', text: '这二十三年，他每个月给你打一个电话。' },
-    { who: '', text: '每次只说一句：「今年还没到时候。」' },
-    { who: '', text: '上周他打来，说的不是这句。' },
-    { who: '陈放', text: '到时候了。' },
-    { who: '陈放', text: '观澜大厦，十七层。今晚八点。' },
-    { who: '陈放', text: '你要是不来，还得再等七十年。' },
-    { who: '你', text: '……谁说的？' },
-    { who: '陈放', text: '你父亲。' },
-    { who: '', text: '他挂了。' },
+    { who: '', text: '九七年那个地下室，门被踹开那一瞬，冲在最前头的人就是他。' },
+    { who: '', text: '这二十三年，他每月给你来一通电话。' },
+    { who: '', text: '每次响两声就挂，只扔下一句：「还早。」' },
+    { who: '', text: '上周那通电话，换词了。' },
+    { who: '陈放', text: '到点了。' },
+    { who: '陈放', text: '观澜大厦十七层，今晚八点。' },
+    { who: '陈放', text: '错过这回，你得再等七十年。' },
+    { who: '你', text: '谁定的？' },
+    { who: '陈放', text: '你爸。' },
+    { who: '', text: '电话断了，听筒里只剩忙音。' },
 
     { scene: '', bg: 'scene' },
-    { who: '', text: '挂了以后你才想起来，这二十三年，他从没多说过一个字。' },
-    { who: '', text: '你回拨过去。空号。' },
-    { who: '', text: '通讯录里那个名字也没了。翻遍手机，只剩刚才这一通来电。' },
-    { who: '你', text: '（像有人把它从所有地方一起擦掉了。）' },
-    { who: '', text: '和父亲一样。' },
-    { who: '你', text: '（他不是死了。他是被「结掉」了。）' },
-    { who: '', text: '表在口袋里，开始发烫。它认得这条路。' },
-    { who: '', text: '它不是要你救人。它是要你把账走完。' },
+    { who: '', text: '你赶紧回拨。空号。' },
+    { who: '', text: '翻通讯录，陈放两个字没了，聊天记录也没了，只剩通话列表里一串孤零零的号码。' },
+    { who: '你', text: '（跟当年一模一样，连根拔了。）' },
+    { who: '', text: '陈放也被「核销」了。' },
+    { who: '', text: '口袋里的怀表忽然发烫，隔着布料烤得大腿生疼。' },
+    { who: '', text: '它认得观澜大厦的路。' },
 
-    { who: '时序局 · 广播', text: '编号 R-07，档案调阅许可已撤销。听见请停在原地等待回收。' },
-    { who: '你', text: '（编号 R-07。他们连编号都给我编好了。）' },
-    { who: '你', text: '（……不对。）' },
-    { who: '你', text: '（我父亲那个盒子上，经办写的就是 R-07。）' },
-    { who: '你', text: '（二十三年前，我还是个十七岁的孩子。）' },
-    { who: '你', text: '（那当时是谁签的字？）' },
-    { who: '你', text: '（父亲流过十七遍，被删了。陈放也走到了尽头，也被删了。）' },
-    { who: '你', text: '（同一个编号，同一种收场。那下一个是谁。）' },
-    { who: '', text: '你低头看表。表壳背面那行字，还是只认得出一个「给」。' },
-    { who: '你', text: '（听见了。所以我更得快点。）' },
-    { who: '', text: '你把表翻到掌心。它还是烫的。' },
-    { who: '你', text: '（先看，再为。没看清的东西，另一层不会给我看。）' },
-    { who: '你', text: '（那就一层一层看过去。）' }
+    { who: '时序局 · 广播', text: '编号 R-07，调阅许可已失效。请原地配合核销，切勿移动。' },
+    { who: '你', text: '（R-07……连编号都给我分好了。）' },
+    { who: '你', text: '（等等。）' },
+    { who: '你', text: '（九七年我爸那个盒子上，经办写的就是 R-07。）' },
+    { who: '你', text: '（那年我才十七，怎么可能是我签的字？）' },
+    { who: '你', text: '（爸没了，陈放也没了，全挂在同一个号底下。）' },
+    { who: '', text: '你摊开掌心。铜表烫得发红，背面上那排字还是只能看清一个「给」。' },
+    { who: '你', text: '（行，广播听见了。那我得赶在他们前头。）' },
+    { who: '', text: '你合拢手指，推开了十七层的防火门。' }
   ];
 
   /* ------------------ 反派组织 ------------------ */
   var ORGANIZATION = {
     name: '时序局',
     full: '历史连续性管理局',
-    motto: '一段历史，只能有一种写法。',
-    desc: '官方名目是「历史连续性管理局」，挂在内务系统的某个不起眼的部门下面。' +
-          '他们的工作是确保过去只发生过一次——凡是回头看过的人，都要从所有时间线上被删干净。',
+    motto: '旧账归档，历史唯一。',
+    desc: '对外挂名「历史连续性管理局」，归在内务口子一个查无此人的二级部门底下。' +
+          '专门处理擅自回溯的人——抓到之后连人带档案一起核销，让所有时间线上都查无此人。',
     ranks: [
-      { k: 'agent', name: '清道员', desc: '基层执行者。带着一只能嗅到时间扰动的怀表。' },
-      { k: 'lead', name: '组长', desc: '负责一个片区。会封锁整条街区的时刻。' },
-      { k: 'chief', name: '裁缝', desc: '只在传说里。据说他能把一条时间线整个剪掉。' }
+      { k: 'agent', name: '清道员', desc: '外勤人员。人手一块嗅表，专追时间扰动。' },
+      { k: 'lead', name: '组长', desc: '管一片街区，有权直接封掉整段钟点。' },
+      { k: 'chief', name: '裁缝', desc: '只见于内部备忘录。据说能把整条分叉时间线直接剪掉。' }
     ],
     /* 组织内部的行话，散在对话里出现 */
     lore: [
-      { k: '旧账', t: '被回溯派翻出来看过的时间。时序局的备案里，「旧账」是动词也是罪名。' },
-      { k: '翻页', t: '跳转的行话。老人说「翻一页」，不说「跳一次」。' },
-      { k: '对缝', t: '把两条时间线的接缝抹平。清道员的考核科目，也是他们审讯的手段。' },
-      { k: '剪', t: '删除一条时间线。裁缝才有的权限。被剪掉的人不会死，只是从来没存在过。' },
-      { k: '磨合', t: '把同一段时间在身上过足够多遍，直到表认你。这一行没人告诉过你具体要几遍——每个人不一样。' },
-      { k: '账', t: '人可以被删，涉及时段的那笔「记录」不能凭空消失，得挂在什么东西上继续走。挂在表里叫「带走」，挂进时隙里叫「收容」。' },
-      { k: '签字', t: '谁把一笔账挂出去，谁就得签。这个签名会跟着那笔账走一辈子——甚至更久。' }
+      { k: '旧账', t: '被人翻回头看过的钟点。在时序局眼里，动了旧账就是违纪。' },
+      { k: '翻页', t: '回溯派管时间跳转叫「翻页」，听着顺耳点。' },
+      { k: '对缝', t: '把两条时间线的接茬抹平。既是外勤考核项，也是审人时的手段。' },
+      { k: '剪', t: '彻底删掉一条线，只有裁缝有权限。被剪的人连死讯都不会有，直接查无此人。' },
+      { k: '焐表', t: '把同一段钟点在自己身上反复过，过到怀表认主。要过几遍没准数，全看人。' },
+      { k: '账', t: '人能核销，人经手的那段记录销不掉，总得找东西挂着。挂在表里叫「带走」，压进时隙里叫「收容」。' },
+      { k: '签字', t: '经手哪笔账就得签哪笔字。签上去之后，这名字就跟这笔账绑死了。' }
     ],
     /* 内部备忘录：越往后越冷 */
     memos: [
-      '记事：R 系列编号已回收至 06。07 号在逃。',
-      '记事：本季度共剪除时间线 4 条。涉及的 11 名无关人员已完成对缝。',
-      '记事：请不要在走廊里讨论已剪的时隙。墙会记。',
-      '记事：裁缝先生本周巡察。所有人把怀表停在自己的时刻，不许走快。'
+      '备忘：R 系编号已回收至 06，07 号在逃。',
+      '备忘：本季剪除分叉线 4 条，涉及无关人员 11 名，已完成对缝。',
+      '备忘：严禁在走廊议论已剪时段。墙面录音未关。',
+      '备忘：裁缝本周下片区巡检。全体配表调回各自标准刻，严禁走快。'
     ],
     /* 追捕台词：按热度分档随机播 */
     lines: {
       low: [
-        '时序局 · 广播：检测到轻微时间扰动。附近人员请注意避让。',
-        '时序局 · 广播：有人在看旧账。请回到自己的时刻。',
-        '时序局 · 广播：例行巡查中。请保持原位。'
+        '时序局 · 广播：监测到低强度时间扰动，片区人员请勿靠近。',
+        '时序局 · 广播：有未备案人员调阅旧账，请立即返回原时段。',
+        '时序局 · 广播：例行清点进行中，请原地等候。'
       ],
       mid: [
-        '时序局 · 清道员：找到你了。别动。',
-        '时序局 · 广播：扰动源已锁定在一个街区内。正在收拢。',
-        '时序局 · 清道员：你这只表跑得挺勤的。'
+        '时序局 · 清道员：看见你了，站住。',
+        '时序局 · 广播：扰动源已缩小至单个街区，正在合围。',
+        '时序局 · 清道员：你这表拨得够勤的啊。'
       ],
       high: [
-        '时序局 · 清道员：最后通牒。停下来，我们可以让你少痛一点。',
-        '时序局 · 广播：全时段封锁启动。任何跳转都将被记录。',
-        '时序局 · 裁缝：我看见你了。'
+        '时序局 · 清道员：别跑了，配合核销省点事。',
+        '时序局 · 广播：全时段封控已启动，所有跳转均在记录中。',
+        '时序局 · 裁缝：找到你了。'
       ]
     }
   };
@@ -4737,7 +4715,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     /* 跳到一个「有掩护」的刻度，热度会掉 */
     coverRelief: 34,
     /* 被抓后怎么处理 */
-    caughtText: '时序局 · 清道员：收工了。'
+    caughtText: '时序局 · 清道员：行了，收队。'
   };
 
   function heatStage(v) {
@@ -4761,7 +4739,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   var ENGRAVING = {
     text: '给我那个愿意再来一次的人',
     partial: '给',
-    note: '铜太旧了，横竖都糊在一起。只认得出最前面一个「给」。'
+    note: '铜壳磨太久了，字全糊在一起，勉强只认得出打头一个「给」。'
   };
 
   root.STORY = {
@@ -6182,31 +6160,31 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         var nowOk = G.cur === 'present' && same(G.pos.present, [12, 5]);
         return [
           { ok: pastOk,
-            t: latched ? '琥珀板已被回流焊死' : '让「上一刻的你」替你踩住琥珀板',
-            s: latched ? '第三层把电送回来了' : (pastOk ? '他还站在那儿——别挪脚' : '拨到过去，走到 [3,3] 站定') },
-          { ok: nowOk, t: '你本人站上青色板', s: nowOk ? '两块同时沉下去了' : '拨回现在，走到 [12,5] 按 Z' }
+            t: latched ? '琥珀板已焊死' : '让「过去」的你踩住琥珀板',
+            s: latched ? '三层回流过来的电把板锁住了' : (pastOk ? '人影钉在那儿了，别回过去乱走' : '切到过去，走到 [3,3] 站稳') },
+          { ok: nowOk, t: '切回「现在」踩青色板', s: nowOk ? '两块板同时压到底了' : '切回现在，走到 [12,5] 按 Z' }
         ];
       },
       hint: function (G) {
         var latched = !!W().backfeed;
         if (latched) {
-          if (G.cur !== 'present') return [{ who: '', text: '琥珀板已经被焊死了。<br>回「现在」，站上青色那块就行。' }];
-          return [{ who: '', text: '站上青色压板，按 Z。<br>（另一块不用你管了——第三层已经替你压好了。）' }];
+          if (G.cur !== 'present') return [{ who: '', text: '琥珀板已经焊死了，不用再管。<br>切回「现在」，直接踩青色那块。' }];
+          return [{ who: '', text: '踩上青色压板按 Z 就行。<br>（另一块已经被第三层送回来的电锁死了。）' }];
         }
         if (!same(G.pos.past, [3, 3])) {
           return [
-            { who: '', text: '压板要同时沉。你只有一具身体。' },
-            { who: '你', text: '（……不。我有两个。一个在这儿，一个还站在我刚走过的那一刻。）' },
-            { who: '', text: '先拨到过去，走到琥珀色那块上<b>站定</b>；再拨回来，回来以后一步都别挪。' },
-            { who: '她（它）', text: '（你让他站住了。可你一走，他就散。要让这块板一直压着，得有人从后面把电送回来。）' }
+            { who: '', text: '两块板得一块儿压下去，可你就一个人。' },
+            { who: '你', text: '（老头说过，我在「过去」站过哪儿，人影就钉在哪儿。）' },
+            { who: '', text: '先拨表切去「过去」，站到琥珀压板 [3,3] 上，再直接拨回「现在」。' },
+            { who: '她（它）', text: '这样能顶一阵。真要让它彻底压死，得等后面有人把电倒送回来。' }
           ];
         }
         if (G.cur !== 'present') {
-          return [{ who: '', text: '过去的你已经站在琥珀色板上了。现在你得回到「现在」那一层。' }];
+          return [{ who: '', text: '这边踩稳了。直接拨表回「现在」，别再挪步。' }];
         }
-        return [{ who: '', text: '站到青色压板上，按 Z。' }];
+        return [{ who: '', text: '站到青色压板 [12,5] 上，按 Z。' }];
       },
-      success: '两块板同时沉下去，「咔」的一声——不是你按的，是上一刻那个你替你按的。<br><b>「一个人，也能同时站在两个地方。」</b>'
+      success: '脚底下的铁板咔哒一沉，门锁跟着弹开了。<br>回头看了一眼空荡荡的屋子——刚才替你压住另一边的，是几秒前站在那儿的你自己。'
     },
 
     /* ---- L2 钟是全局变量 ---- */
@@ -6226,24 +6204,24 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         var clockOk = G.layers.present.clock >= 2;
         var onPast = G.cur === 'past' && same(G.pos.past, [8, 6]);
         return [
-          { ok: clockOk, t: '把水位拧上去（回「现在」拨钟 2 次）', s: clockOk ? '水把箱子顶开了，阀露出来了' : ('现在水位 ' + G.layers.present.clock + ' / 2') },
-          { ok: onPast, t: '到「过去」那层踩上阀', s: onPast ? '阀在你脚下' : '拨到过去，走到 [8,6] 按 Z' }
+          { ok: clockOk, t: '涨水顶开箱子（在「现在」拨钟 2 次）', s: clockOk ? '箱子浮起来了，阀露在底下' : ('当前拨动 ' + G.layers.present.clock + ' / 2 次') },
+          { ok: onPast, t: '切去「过去」踩上水位阀', s: onPast ? '正好踩在阀上' : '切到过去，走到 [8,6] 按 Z' }
         ];
       },
       hint: function (G) {
         if (G.layers.present.clock < 2) {
           return [
-            { who: '', text: '阀被一只箱子压死了。箱子浮在水上——水位不够，它就一直压在这儿。' },
-            { who: '你', text: '（钟是同一条河上的闸。我在「现在」拧一下，下游的水会跟着涨。）' },
-            { who: '', text: '回「现在」，找一座钟按 Z，拧两次。' }
+            { who: '', text: '阀门被一只湿木箱死死压在底下。水太浅，箱子浮不起来。' },
+            { who: '你', text: '（墙上的钟两层通着，在「现在」拨它，这边的水也会涨。）' },
+            { who: '', text: '切回「现在」，找口墙钟按 Z 拨两次。' }
           ];
         }
         if (G.cur !== 'past') {
-          return [{ who: '', text: '水位顶上去了，阀露出来了。<br>但它立在<b>琥珀色的过去</b>——你得拨过去。' }];
+          return [{ who: '', text: '水位够高了，箱子已经被顶偏。<br>阀门在<b>过去</b>那一层，拨表过去踩它。' }];
         }
-        return [{ who: '', text: '站到阀上，按 Z。' }];
+        return [{ who: '', text: '站到阀门 [8,6] 上，按 Z。' }];
       },
-      success: '阀门「咝」地泄了气。<br>你回头看了一眼那只被顶到半空的箱子——<br><b>「你改的不是此刻，是整条河。」</b>'
+      success: '阀门咝地泄出一长串气，锈轮跟着转了半圈。<br>那只大木箱在水面上慢悠悠打了个旋，挡路的死结松开了。'
     },
 
     /* ---- L3 自身遮光（过去不能推，只能借） ---- */
@@ -6265,37 +6243,37 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         var blocked = has(G.layers.present.crates, [10, 2]) >= 0;
         var onPast = G.cur === 'past' && same(G.pos.past, [10, 3]);
         return [
-          { ok: blocked, t: '把箱子推到光缝底下（[10,2]）', s: blocked ? '光被挡住了' : '回「现在」推——过去推不动' },
-          { ok: onPast, t: '到「过去」踩上感光闸', s: onPast ? '闸黑了，认了你' : '拨到过去，走到 [10,3] 按 Z' },
-          { ok: !!W().backfeed, t: '把电倒送回第一层（回流闸 [16,6]）', s: W().backfeed ? '第一层那块板焊死了' : '感光闸认你之后才通电' }
+          { ok: blocked, t: '把箱子推到光缝下（[10,2]）', s: blocked ? '顶上的光被挡严了' : '在「现在」推——过去那边推不动' },
+          { ok: onPast, t: '切去「过去」踩上感光闸', s: onPast ? '闸口转暗，通了' : '切到过去，走到 [10,3] 按 Z' },
+          { ok: !!W().backfeed, t: '拉下回流闸（[16,6]）', s: W().backfeed ? '电送回第一层了' : '感光闸通了才有电' }
         ];
       },
       /* 出关还要一件：回流闸必须拨过。不拨，这一层的门不放你走。 */
       exitNeed: function () { return !!W().backfeed; },
       exitHint: function () {
         return [
-          { who: '', text: '感光闸认了你，门亮了——却只开一条缝，就卡住了。' },
-          { who: '她（它）', text: '你在这一层把光挡对了。上一层还欠着一口气。' },
-          { who: '', text: '走廊尽头有一台<b>回流闸</b>（[16,6]）。把这一刻的电倒着送回去——第一层那块板，才会一直压着。' }
+          { who: '', text: '门灯绿了，门却只弹开一条窄缝，死活推不动。' },
+          { who: '她（它）', text: '这层过了，楼下还欠着一口电。' },
+          { who: '', text: '走廊尽头 [16,6] 有台<b>回流闸</b>。把这儿的电倒送回去，第一层那块压板才算彻底落稳。' }
         ];
       },
       hint: function (G) {
         if (G.cur === 'past' && has(G.layers.past.crates, [10, 2]) < 0) {
           return [
-            { who: '', text: '感光闸只在<b>暗</b>的时候才认人。可这道光一直亮着。' },
-            { who: '你', text: '（得有个东西挡在光下面……过去的东西推不动。）' },
-            { who: '', text: '回「现在」，把箱子推到 [10,2]。过去那一层会自己长出同样的结果。' }
+            { who: '', text: '感光闸被头顶的光照着，一直红灯。只有挡住那道光缝它才认人。' },
+            { who: '你', text: '（过去的东西纹丝不动，得回「现在」把箱子推过来。）' },
+            { who: '', text: '切回「现在」，把箱子推到 [10,2]。过去这边的箱子会跟着挪过去。' }
           ];
         }
         if (has(G.layers.present.crates, [10, 2]) < 0) {
-          return [{ who: '', text: '光缝还亮着。回「现在」把箱子推过来挡住它。<br>（过去的东西推不动——只能借，不能改。）' }];
+          return [{ who: '', text: '光缝还亮着。在「现在」把箱子推到 [10,2] 挡住光。<br>（过去那层推不动，只能在这边动。）' }];
         }
         if (G.cur !== 'past') {
-          return [{ who: '', text: '光被挡住了，闸暗下去了。<br>可这道闸立在<b>过去</b>——拨过去，站上它。' }];
+          return [{ who: '', text: '光挡住了，感应器暗下去了。<br>切去<b>过去</b>那一层，站上闸口。' }];
         }
-        return [{ who: '', text: '站上感光闸，按 Z。' }];
+        return [{ who: '', text: '站上感光闸 [10,3]，按 Z。' }];
       },
-      success: '闸在你脚下暗了一瞬，然后认了你。<br>你忽然明白：这道闸从来不是让你去「开」它——<br><b>「它要的是有人肯站在光里，替它挡住。」</b>'
+      success: '感应灯由红转暗，闸机咔哒松开。<br>走廊顶灯晃了两下，阴影刚好把你整个人罩在里头。'
     }
   };
 
@@ -6341,22 +6319,22 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     if (m.backfeed && same(m.backfeed.cell, p)) {
       if (!(G.flags && G.flags[m.id])) {
         return { id: 'BF', ok: false, lines: [
-          { who: '', text: '闸上没有电。得先让感光闸认了你，这条线才通。' },
-          { who: '你', text: '（这台闸在等前面那道闸先松口。）' }
+          { who: '', text: '闸盒是冷的，没电。得先让前面的感光闸通电才行。' },
+          { who: '你', text: '（线路串着，前面不通这儿也没反应。）' }
         ] };
       }
       if (W().backfeed) {
-        return { id: 'BF', ok: false, lines: [{ who: '', text: '回流闸已经推上去了。第一层那块板正压着。' }] };
+        return { id: 'BF', ok: false, lines: [{ who: '', text: '回流闸已经拉上去了，电流表指针稳着，楼下那块板死死压着呢。' }] };
       }
       setWorld('backfeed', true);
       return { id: 'BF', ok: true, noClear: true, success:
-        '你把闸推上去。<br>整条走廊的灯暗了一瞬，又亮起来——<br>可你听见很远的地方，<b>楼下</b>，有一块铁板「咔」地落了下去。<br>你明明早就走过那一层了。<br><b>「这一刻的电，倒着送回了第一层。」</b>' };
+        '你用力把闸刀推到底。<br>整条走廊的日光灯闪灭了一拍，紧接着楼底下很远的地方传来一声沉闷的「哐当」——像块重铁板落死了。<br>你明明早从第一层上来了，可那股电，偏偏顺着线倒灌回了刚才。' };
     }
 
     if (has(m.interactCells, p) < 0) return null;
 
     if (G.flags && G.flags[m.id]) {
-      return { id: m.id, ok: false, lines: [{ who: '', text: '机关已经开了。这一层的门亮着。' }] };
+      return { id: m.id, ok: false, lines: [{ who: '', text: '机关已经开了，门灯正亮着。' }] };
     }
     if (m.check(G)) {
       return { id: m.id, ok: true, success: m.success };
@@ -6373,7 +6351,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
   }
   function exitHint(G) {
     var m = G && MECHS[G.li];
-    if (!m || !m.exitHint) return [{ who: '', text: '这一层还没走完。' }];
+    if (!m || !m.exitHint) return [{ who: '', text: '这层还没处理完。' }];
     return m.exitHint(G);
   }
 
@@ -6608,6 +6586,7 @@ function resize(){
 }
 // 小地图 ↔ 全屏速览
 function toggleMinimap(){
+  if(tutOn) return;
   document.body.classList.toggle('cv-full');
   var on=document.body.classList.contains('cv-full');
   if(G) showHint(on ? '地图全屏（按 M 收回右上角）' : '');
@@ -6721,6 +6700,7 @@ function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
   ctx.restore();
   if(!G){ drawTitleBg(); syncTouch(); requestAnimationFrame(draw); return; }
+  if(mode==='playing') freeMove(0.016);
   var lx=0, ly=0;
   if(shakeT>0){ shakeT-=0.016; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
   ctx.save(); ctx.translate(lx,ly);
@@ -7128,13 +7108,123 @@ function stepTime(m){
 
 /* 主角移动速度上限：每走一格最少间隔多少秒 —— 和清道员 SWEEPER.stepTime 对齐，
    谁也不能更快。按住方向键也会被节流到这个上限。 */
-var PLAYER_STEP_MIN = 0.62;
+var PLAYER_STEP_MIN = 0.22;
+var FREE_MOVE_SPEED = 3.6; // 格/秒；逻辑格只负责碰撞和机关，画面连续移动
+var FREE_MOVE_RADIUS = 0.24;
 var _playerMoveAt = 0;
+var MOVE_KEYS = Object.create(null);
+
+function moveCell(x,y){ return [Math.floor(x+0.5), Math.floor(y+0.5)]; }
+
+/* 相机朝向 → 连续移动基向量：fwd / right 都是单位向量 */
+function moveBasis(){
+  var S=window.__ECHO3D;
+  if(S && S.cam){
+    var y=S.cam.yaw||0;
+    return {fx:-Math.sin(y), fz:-Math.cos(y), rx:Math.cos(y), rz:-Math.sin(y)};
+  }
+  return {fx:0, fz:-1, rx:1, rz:0};
+}
+
+/* 连续坐标能否站立：用玩家四角采样，格子中心在整数坐标上 */
+function canStandFree(ln,x,y){
+  var r=FREE_MOVE_RADIUS, xs=[x-r,x+r], ys=[y-r,y+r];
+  for(var i=0;i<2;i++){
+    for(var j=0;j<2;j++){
+      var c=moveCell(xs[i],ys[j]);
+      if(E.blocked(G,ln,c[0],c[1])) return false;
+    }
+  }
+  return true;
+}
+
+/* 被箱子挡住时：在「现在」把箱子往同一方向推一格（节流与旧逻辑一致） */
+function tryPushCrate(ln,dx,dy){
+  if(G.cur!=='present') return false;
+  var fp=G.freePos[ln]||G.pos[ln];
+  var cc=moveCell(fp[0]+dx*0.5, fp[1]+dy*0.5);
+  var ci=E.crateAt(G,'present',cc[0],cc[1]);
+  if(ci<0) return false;
+  var bx=cc[0]+dx, by=cc[1]+dy;
+  if(E.blocked(G,'present',bx,by) || E.crateAt(G,'present',bx,by)>=0) return false;
+  var tn=now();
+  if(tn-_playerMoveAt < PLAYER_STEP_MIN*1000) return false;
+  _playerMoveAt=tn;
+  G.layers.present.crates[ci]=[bx,by];
+  if(G.layers.past.crates[ci]) G.layers.past.crates[ci]=[bx,by];
+  if(window.MECH && window.MECH.afterPush) window.MECH.afterPush(G,ci);
+  stepTime(0.25);
+  toast('箱子挪了一格。');
+  hud(); tutTick();
+  return true;
+}
+
+function freeMove(dt){
+  if(mode!=='playing'||!G) return;
+  var ln=G.cur;
+  var fp=G.freePos[ln] || (G.freePos[ln]=G.pos[ln].slice());
+  var vx=0, vy=0;
+
+  var f=MOVE_KEYS.w||MOVE_KEYS.arrowup;
+  var b=MOVE_KEYS.s||MOVE_KEYS.arrowdown;
+  var l=MOVE_KEYS.a||MOVE_KEYS.arrowleft;
+  var r=MOVE_KEYS.d||MOVE_KEYS.arrowright;
+
+  if(f||b||l||r){
+    /* 键盘：相对镜头的连续方向，按两个键就是斜着走 */
+    if(autoWalk) stopAutoWalk();
+    var kx=(r?1:0)-(l?1:0), ky=(b?1:0)-(f?1:0);
+    var B=moveBasis();
+    vx=B.rx*kx - B.fx*ky;
+    vy=B.rz*kx - B.fz*ky;
+  } else if(autoWalk){
+    /* 点地：沿 BFS 的下一格中心连续走过去，最后停到目标格中心 */
+    var tx=autoWalk.to[0], ty=autoWalk.to[1];
+    var ax=tx-fp[0], ay=ty-fp[1], ad=Math.hypot(ax,ay);
+    var stepNow=FREE_MOVE_SPEED*dt;
+    if(ad<=stepNow){
+      fp[0]=tx; fp[1]=ty; G.pos[ln]=[tx,ty];
+      stopAutoWalk(); G.freeMoving=false; hud(); tutTick(); return;
+    }
+    var c=moveCell(fp[0],fp[1]);
+    if(c[0]===tx && c[1]===ty){
+      vx=ax/ad; vy=ay/ad;
+    } else {
+      var d=bfsFirstStep(c, [tx,ty]);
+      if(d===null){ stopAutoWalk(); G.freeMoving=false; return; }
+      var dv=DIRV_LOCAL[d];
+      vx=dv[0]; vy=dv[1];
+    }
+  }
+  if(!vx && !vy){ G.freeMoving=false; return; }
+
+  var len=Math.hypot(vx,vy)||1; vx/=len; vy/=len;
+  var step=FREE_MOVE_SPEED*dt;
+  var nx=fp[0]+vx*step, ny=fp[1]+vy*step;
+
+  var moved=false;
+  if(canStandFree(ln,nx,fp[1])){ fp[0]=nx; moved=true; }
+  else if(!autoWalk && Math.abs(vx)>0.01){ tryPushCrate(ln, vx>0?1:-1, 0); }
+  if(canStandFree(ln,fp[0],ny)){ fp[1]=ny; moved=true; }
+  else if(!autoWalk && Math.abs(vy)>0.01){ tryPushCrate(ln, 0, vy>0?1:-1); }
+
+  G.freePos[ln]=fp; G.freeMoving=moved;
+
+  G.dir[ln]=Math.abs(vx)>=Math.abs(vy)?(vx>0?'right':'left'):(vy>0?'down':'up');
+  var cell=moveCell(fp[0],fp[1]), old=G.pos[ln];
+  if(cell[0]!==old[0]||cell[1]!==old[1]){
+    G.pos[ln]=cell;
+    stepTime(0.08); hud(); tutTick();
+  }
+
+  /* 门禁：走进门所在的格子就换层 */
+  if(moved && E.hasAt(G.def.doors, cell[0], cell[1])) enterOther(true);
+}
 
 function move(dir){
   if(mode!=='playing'||!G) return;
   G.dir[G.cur]=dir;
-  var d=DIRV[dir], p=G.pos[G.cur];
+  var d=DIRV[dir] || DIRV_LOCAL[DIRNAME.indexOf(dir)], p=G.pos[G.cur];
   var nx=p[0]+d[0], ny=p[1]+d[1];
   var c=E.tile(G,nx,ny);
   // 推箱子：只有「现在」推得动。推的是同一只箱子，过去那一层跟着一起变。
@@ -7151,6 +7241,7 @@ function move(dir){
     _playerMoveAt = tn0;
     G.layers.present.crates[ci]=[bx,by];
     if(G.layers.past.crates[ci]) G.layers.past.crates[ci]=[bx,by];
+    G.freePos[G.cur]=[nx,ny];
     if(window.MECH && window.MECH.afterPush) window.MECH.afterPush(G, ci);
     stepTime(0.25);
     toast('箱子挪了一格。');
@@ -7167,6 +7258,7 @@ function move(dir){
   if(tn - _playerMoveAt < PLAYER_STEP_MIN * 1000) return;
   _playerMoveAt = tn;
   p[0]=nx; p[1]=ny;
+  if(G.freePos && G.freePos[G.cur]) G.freePos[G.cur]=[nx,ny];
   stepTime(0.25);
   hud();
   tutTick();
@@ -7189,6 +7281,7 @@ function curTickIdx(){
 /* 跳到第 idx 刻。via: 'watch' | 'door' | 'force' */
 function jumpTo(idx, via){
   if(mode!=='playing'||!G) return;
+  stopAutoWalk(); G.freeMoving=false;
   var T=ticks();
   if(idx<0||idx>=T.length) return;
   if(idx===curTickIdx() && via!=='door'){
@@ -7228,7 +7321,7 @@ function jumpTo(idx, via){
   G.cur = (idx < base) ? 'past' : 'present';
   // 就地跳：位置保留（同一张地图，不会卡墙）
   var p=G.pos[G.cur];
-  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); }
+  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); if(G.freePos) G.freePos[G.cur]=G.pos[G.cur].slice(); }
   if(window.MECH && window.MECH.sync) window.MECH.sync(G);
 
   E.spawnGate(G);
@@ -7252,6 +7345,7 @@ function jumpTo(idx, via){
      · 被清道员抓住 → 这一关直接结束，回结算界面，只能重开。 */
 function enterOther(byForce, via){
   if(!G) return;
+  stopAutoWalk(); G.freeMoving=false;
   var T=ticks();
   if(!T || T.length<2) return;
   var from=curTickIdx();
@@ -7276,7 +7370,7 @@ function enterOther(byForce, via){
   var base=(typeof G.baseIdx==='number')? G.baseIdx : 0;
   G.cur=(idx<base)? 'past' : 'present';
   var p=G.pos[G.cur];
-  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); }
+  if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); if(G.freePos) G.freePos[G.cur]=G.pos[G.cur].slice(); }
 
   E.spawnGate(G);
   hud(); syncWatch(); tutTick();
@@ -7570,6 +7664,7 @@ function addEvidence(it){
 
 /* ------------------ 关卡流程 ------------------ */
 function closeAll(){
+  if(typeof stopAutoWalk==='function') stopAutoWalk();
   ['titleL','levelsL','helpL','menuL','codexL','clearL','dialogL','endingL','caughtL'].forEach(function(id){ $(id).classList.remove('show'); });
   $('hud').classList.remove('show');
   /* 切界面时把这些浮层文字也收掉，别让上一屏的提示/弹字留在新界面上 */
@@ -7884,32 +7979,19 @@ function bfsFirstStep(from, to){
   return null;
 }
 
-/* 自动走：一路 BFS 到目标格为止 */
-var autoWalk = null;      // { to:[x,y], timer:0 }
+/* 自动走：只设目标，由 freeMove 沿连续坐标走过去 */
+var autoWalk = null;      // { to:[x,y] }
 function stopAutoWalk(){
-  if(autoWalk && autoWalk.timer){ clearInterval(autoWalk.timer); }
   autoWalk = null;
 }
 function startAutoWalk(to){
   stopAutoWalk();
   if(mode!=='playing' || !G) return;
-  var here = G.pos[G.cur];
+  var fp = G.freePos[G.cur] || G.pos[G.cur];
+  var here = moveCell(fp[0], fp[1]);
   if(here[0]===to[0] && here[1]===to[1]) return;
   if(E.blocked(G, G.cur, to[0], to[1])){ toast('那儿走不过去。'); return; }
-  autoWalk = { to: to.slice(), timer: 0 };
-  var tick = function(){
-    if(!autoWalk || mode!=='playing' || !G){ stopAutoWalk(); return; }
-    var p = G.pos[G.cur];
-    if(p[0]===autoWalk.to[0] && p[1]===autoWalk.to[1]){ stopAutoWalk(); return; }
-    var d = bfsFirstStep(p, autoWalk.to);
-    if(d===null){ stopAutoWalk(); return; }       // 走不通了（可能被时刻切换影响）
-    move(DIRNAME[d]);
-    if(!G){ stopAutoWalk(); return; }
-    var np = G.pos[G.cur];
-    if(np[0]===autoWalk.to[0] && np[1]===autoWalk.to[1]) stopAutoWalk();
-  };
-  tick();                                          // 立刻走第一步，手感不延迟
-  if(autoWalk) autoWalk.timer = setInterval(tick, Math.round(PLAYER_STEP_MIN * 1000) + 20);
+  autoWalk = { to: to.slice() };
 }
 
 function touchMove(dir){
@@ -8835,7 +8917,7 @@ function syncTouch(){
   var ht = (IS_TOUCH || FORCE_TOUCH);
   if(document.body.classList.contains('hastouch')!==ht) document.body.classList.toggle('hastouch', ht);
 }
-window.addEventListener('resize', function(){ syncTouch(); recheckRotate(); });
+window.addEventListener('resize', function(){ syncTouch(); recheckRotate(); resizeSoon(); });
 if(IS_TOUCH || FORCE_TOUCH){
   if(IS_TOUCH) document.body.classList.add('hastouch');
   window.addEventListener('orientationchange', recheckRotate);
@@ -8935,7 +9017,7 @@ var TUT_STEPS_PC = [
   {
     title: '走 · 移动',
     body: '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——W 永远是你看到的前方。',
-    hint: '按 <b>W</b> 往上走一格，踩到那道拖痕上。',
+    hint: '按 <b>W</b> 往前走，踩到那道拖痕上。',
     need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
   },
   {
@@ -9181,6 +9263,7 @@ function tutStart(cb){
   tutAfter = (typeof cb==='function') ? cb : null;
   tutOn=true; tutStep=0; tutShown=-1;
   var _t0 = tutStepsOf(true)[0]; if(_t0) _t0.lead = '';
+  document.body.classList.remove('cv-full');
   document.body.classList.add('tut-on');
   document.dispatchEvent(new Event('tut-stage-change'));
   closeAll();
@@ -9314,11 +9397,15 @@ window.addEventListener('keydown', function(e){
   if(e.key==='m'||e.key==='M'){ e.preventDefault(); toggleMinimap(); return; }
   if(e.key==='h'||e.key==='H'){ e.preventDefault(); if(mode==='playing') mode='paused'; if(mode==='title'){ $('titleL').classList.remove('show'); } $('helpL').classList.add('show'); return; }
   if(mode!=='playing') return;
-  if(KEY[e.key]){ e.preventDefault(); move(resolveDir(KEY[e.key])); return; }
+  if(KEY[e.key]){ e.preventDefault(); MOVE_KEYS[String(e.key).toLowerCase()]=true; return; }
   if(e.key==='z'||e.key==='Z'||e.key===' '){ e.preventDefault(); interact(); return; }
   if(e.key==='v'||e.key==='V'){ e.preventDefault(); pocketSwitch(); return; }
   if(e.key==='x'||e.key==='X'){ waitMinute(); return; }
   if(e.key==='t'||e.key==='T'){ rewind(); return; }
+});
+document.addEventListener('keyup', function(e){
+  var k=String(e.key||'').toLowerCase();
+  if(k==='w'||k==='a'||k==='s'||k==='d'||k.indexOf('arrow')===0) MOVE_KEYS[k]=false;
 });
 function rewind(){
   if(!G) return;
@@ -9501,7 +9588,7 @@ document.addEventListener('mouseover', function(e){
 });
 
 /* 供浏览器控制台/自动化测试使用 */
-var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move,
+var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move, freeMove:freeMove,
   interact:interact, save:save, E:E, rewind:rewind, closeDialog:closeDialog,
   openCodex:openCodex, setMode:function(m){ mode=m; },
   jumpTo:jumpTo, ticks:ticks, actorAt:actorAt, tryGate:tryGate, talkTo:talkTo };
@@ -67298,8 +67385,8 @@ const TILE = 1.0;       // 一格 = 1 米
 const WALL_H = 2.6;
 
 const PALETTE = {
-  present: { floor: 0x123335, floorLit: 0x2f8f8a, wall: 0x18292b, wallLit: 0x1f4a48, accent: 0x4fe3d6 },
-  past:    { floor: 0x2a2013, floorLit: 0x8a6326, wall: 0x1f1a13, wallLit: 0x4a3a1c, accent: 0xe0a545 },
+  present: { floor: 0x163d42, floorLit: 0x2f8f8a, wall: 0x07191d, wallLit: 0x123238, accent: 0x4fe3d6 },
+  past:    { floor: 0x49331d, floorLit: 0x8a6326, wall: 0x1d140b, wallLit: 0x362414, accent: 0xe0a545 },
 };
 
 /* ---------- 鏉愯川姹狅細涓ゅ眰 脳 浜?鏆?脳 鍦版澘/澧?---------- */
@@ -67449,9 +67536,14 @@ pitch: 0.62,       // 淇锛堣秺澶ц秺淇锛?
   }
 
   resize() {
-    const r = this.canvas.parentElement.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(r.width));
-    const h = Math.max(240, Math.floor(r.height));
+    /* 旋转手机布局时，parent.getBoundingClientRect() 返回的是屏幕尺寸，
+       但 WebGL canvas 的布局尺寸仍是旋转前的尺寸。必须读 canvas 自身
+       的 clientWidth/clientHeight，否则相机比例会横竖颠倒，画面被裁掉。 */
+    const r = this.canvas.getBoundingClientRect();
+    const w0 = this.canvas.clientWidth || this.canvas.offsetWidth || r.width;
+    const h0 = this.canvas.clientHeight || this.canvas.offsetHeight || r.height;
+    const w = Math.max(1, Math.floor(w0 || 320));
+    const h = Math.max(1, Math.floor(h0 || 240));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
@@ -67815,27 +67907,26 @@ if (this.sweeperRoot) this.sweeperRoot.visible = false;
       }
     }
 
+    /* 地面不再按地图格子铺砖：每一层只铺一整块纯色地板。
+       墙体仍按地图边界生成；机关/光照需要时再单独叠加效果。 */
+    const floorNow = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, H), this.mats.present.floor);
+    floorNow.position.set(0, -0.06, 0);
+    this.root.add(floorNow);
+    const floorPast = new THREE.Mesh(new THREE.BoxGeometry(W, 0.12, H), this.mats.past.floor);
+    floorPast.position.set(0, -0.015, 0);
+    this.root.add(floorPast);
+
     for (let x = 0; x < W; x++) {
       for (let y = 0; y < H; y++) {
-        if (solid[x][y]) {
-          // 澧欙細鐜板湪灞傚疄浣擄紝杩囧幓灞傚崐閫忔槑璐村湪澶栦晶
-          const w = new THREE.Mesh(this.wallGeo, this.mats.present.wall);
-          w.position.set(ox + x, WALL_H / 2, oz + y);
-          this.root.add(w);
-          const wp = new THREE.Mesh(this.wallGeo, this.mats.past.wall);
-          wp.position.set(ox + x, WALL_H / 2, oz + y);
-          wp.scale.set(1.02, 1.0, 1.02);
-          this.root.add(wp);
-        } else {
-          const m = lit[x][y] ? this.mats.present.floorLit : this.mats.present.floor;
-          const f = new THREE.Mesh(this.floorGeo, m);
-          f.position.set(ox + x, -0.06, oz + y);
-          this.root.add(f);
-          const mp = lit[x][y] ? this.mats.past.floorLit : this.mats.past.floor;
-          const fp = new THREE.Mesh(this.floorGeo, mp);
-          fp.position.set(ox + x, -0.02, oz + y);
-          this.root.add(fp);
-        }
+        if (!solid[x][y]) continue;
+        // 墙：现在层实体，过去层半透明残影
+        const w = new THREE.Mesh(this.wallGeo, this.mats.present.wall);
+        w.position.set(ox + x, WALL_H / 2, oz + y);
+        this.root.add(w);
+        const wp = new THREE.Mesh(this.wallGeo, this.mats.past.wall);
+        wp.position.set(ox + x, WALL_H / 2, oz + y);
+        wp.scale.set(1.02, 1.0, 1.02);
+        this.root.add(wp);
       }
     }
     this.clockGroup.clear();
@@ -68085,8 +68176,9 @@ if (!s) {
       return;
     }
 
-    const px = this.ox + s.pos[s.cur][0];
-    const pz = this.oz + s.pos[s.cur][1];
+    const fp = (s.freePos && s.freePos[s.cur]) || s.pos[s.cur];
+    const px = this.ox + fp[0];
+    const pz = this.oz + fp[1];
 
     // 鈹€鈹€ 鐗╀欢鍚屾 鈹€鈹€
     // 琛€杩癸細娌＄湅杩囩殑鏆椼€佺湅杩囩殑浜€備袱灞傚悇鑷銆
@@ -68145,8 +68237,8 @@ this.player.position.x += (px - this.player.position.x) * Math.min(1, dt * 12);
       g.position.z = this.player.position.z;
 
       // 鈹€鈹€ 鏈濆悜锛氭寜銆岃蛋鍚戝摢涓€鏍笺€嶈浆韬紝涓嶆槸姘歌繙鑳屽鐩告満 鈹€鈹€
-      const gx = s.pos[s.cur][0], gy = s.pos[s.cur][1];
-      const walkingNow = (this.lastGX !== undefined) && (this.lastGX !== gx || this.lastGY !== gy);
+      const gx = fp[0], gy = fp[1];
+      const walkingNow = !!s.freeMoving || ((this.lastGX !== undefined) && (this.lastGX !== gx || this.lastGY !== gy));
 
       if (walkingNow) {
         // 鐢ㄤ綅绉诲樊鎺ㄥ嚭缃戞牸鏂瑰悜锛氭寜鍝釜閿氨寰€鍝竟杞韩
