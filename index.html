@@ -4904,7 +4904,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
      清道员：会在时间轴上逼近
      --------------------------------------------------------------- */
   var CHASER = {
-    spawnAfter: 6,
+    spawnAfter: 8,
     moveEvery: 9.0,
     stepRange: 2,
     catchRadius: 0,
@@ -4956,8 +4956,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         被抓的唯一条件：清道员和玩家占【同一格 · 同一层】。
      ===================================================================== */
   var SWEEPER = {
-    minDelay: 22,        // 开局后最短多少秒才可能从门里进来
-    maxDelay: 70,        // 最长等多久
+    minDelay: 45,        // 开局后最短多少秒才可能从门里进来
+    maxDelay: 95,        // 最长等多久
     stepTime: 0.62,      // 走一格要多久（玩家差不多）
     repathTime: 0.35     // 每次重算路径的间隔（秒）
   };
@@ -5051,7 +5051,8 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
       stepT: 0,                     // 这格走了多久
       repath: 0,
       faceX: 0, faceY: 1,
-      caughtHere: false
+      caughtHere: false,
+      grace: 0                       // 切换时间后的短暂保护：不追、不抓
     };
   }
 
@@ -5062,6 +5063,10 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     if (!w) w = S.sweeper = makeSweeper(S);
     var res = { spawned: false, moved: false, same: false, near: false };
     if (w.stopped || S.caughtEnd) return res;   // 已经抓到/这一关结束了，别再动
+    if (w.grace > 0) {
+      w.grace -= dt;
+      if (w.grace > 0) return res;              // 切换时间后的短暂保护：不追、不抓
+    }
     if (!w.on) {
       w.wait += dt;
       if (w.wait >= w.delay) {
@@ -5074,11 +5079,14 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     }
     var cur = S.cur;
     var p = S.pos[cur];
-    // 玩家换层了（去了过去）。清道员只在「现在」层走，
-    // 这样它不会"隔层抓人"——只有同层同格才判被抓。
+    // 玩家不在清道员所在的层：它留在原层原地，不追、不抓。
     if (w.layer !== cur) {
       res.same = false;
-      // 仍然让它沿着路径走（其它层也能看见它）
+      res.near = false;
+      w.path = null;
+      w.stepT = 0;
+      w.repath = 0;
+      return res;
     }
     var target = [p[0], p[1]];
     // 定时重算路径（玩家会动）
@@ -7319,6 +7327,7 @@ function jumpTo(idx, via){
   // 层映射：基准刻（本关 present 对应的那一刻）及之后算「现在」，之前算「过去」
   var base = (typeof G.baseIdx==='number')? G.baseIdx : 0;
   G.cur = (idx < base) ? 'past' : 'present';
+  if(G.sweeper) G.sweeper.grace = 2.5;
   // 就地跳：位置保留（同一张地图，不会卡墙）
   var p=G.pos[G.cur];
   if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); if(G.freePos) G.freePos[G.cur]=G.pos[G.cur].slice(); }
@@ -7369,6 +7378,7 @@ function enterOther(byForce, via){
   G.t=T[idx];
   var base=(typeof G.baseIdx==='number')? G.baseIdx : 0;
   G.cur=(idx<base)? 'past' : 'present';
+  if(G.sweeper) G.sweeper.grace = 2.5;
   var p=G.pos[G.cur];
   if(E.blocked(G,G.cur,p[0],p[1])){ G.pos[G.cur]=G.def.spawn.slice(); if(G.freePos) G.freePos[G.cur]=G.pos[G.cur].slice(); }
 
@@ -68278,7 +68288,7 @@ const other = s.cur === 'present' ? 'past' : 'present';
     // 目标节点：有 GLB 就把 sweeperRoot 当主体（胶囊占位藏掉），没有就退回胶囊占位
     const node = this.sweeperModel ? this.sweeperRoot : this.sweeperMesh;
     if (node) {
-      if (sw && sw.on) {
+      if (sw && sw.on && sw.layer === s.cur) {
         node.visible = true;
         const wx = this.ox + sw.x, wz = this.oz + sw.y;
         if (!this._swInit) {
@@ -68302,7 +68312,7 @@ const other = s.cur === 'present' ? 'past' : 'present';
 
     // 清道员动画：走 / 待机（grab 由 pulse('caught') 触发）
     if (this.anim_sweeper) {
-      if (sw && sw.on && !s.sweeperCaught) {
+      if (sw && sw.on && sw.layer === s.cur && !s.sweeperCaught) {
         if (this._swGX !== sw.x || this._swGY !== sw.y) {
           this._swGX = sw.x; this._swGY = sw.y; this._swMoveT = 1.0;
         }
