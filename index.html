@@ -675,14 +675,11 @@ html.rot #levelsL .caseRow .st{ order:2 !important; margin-left:auto !important 
 /* 2D 网格：默认缩在右上角当小地图。顶部 HUD 高约 130px，所以往下让开 */
 #cv{
   position:fixed; right:14px; top:142px; z-index:6; pointer-events:none;
-  width:320px; height:220px; background:rgba(5,14,16,.62);
+  width:216px; height:148px; background:rgba(5,14,16,.62);
   border:1px solid rgba(120,240,230,.22); border-radius:8px;
   box-shadow:0 6px 20px rgba(0,0,0,.45);
   transition:width .18s ease, height .18s ease, right .18s ease, top .18s ease,
              border-radius .18s ease, background .18s ease;
-}
-@media (max-width:600px){
-  #cv{ width:260px; height:178px; }
 }
 /* 教程全程使用 3D 画面，不再显示 2D 网格小地图。 */
 body.tut-on #cv3d{ opacity:1 !important; pointer-events:auto; }
