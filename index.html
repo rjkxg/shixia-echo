@@ -702,7 +702,7 @@ body.hastouch #touch{display:block !important}
   z-index:1;touch-action:none;-webkit-user-select:none;user-select:none;
   background:transparent;pointer-events:auto}
 body.hastouch #acts{z-index:3}
-#lookPad span{position:absolute;right:14px;top:12px;font-size:11px;opacity:.28;
+#lookPad span{position:absolute;left:14px;bottom:14px;font-size:11px;opacity:.3;
   color:#cfe;letter-spacing:1px;pointer-events:none;
   transition:opacity .25s}
 #lookPad.touched span{opacity:0}
@@ -1502,6 +1502,43 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
     width:38px;height:38px;font-size:16px}
 }
 
+/* ══════════════════════════════════════════════════════════════
+   手机操作优化（第四轮）
+   1. 触屏上 #watch 被 body.hastouch #watch{display:none} 压住，补 .show 规则；
+   2. 去掉动作区里重复的「换时刻」，怀表按钮独立放在动作区上方；
+   3. 视角归位键挪到怀表左侧，避免和怀表/动作键叠在一起；
+   4. 视角拖动区不再抢 pointer，画布统一处理「点地走路 / 拖动转视角」。
+   ══════════════════════════════════════════════════════════════ */
+#watch .wk{
+  display:none; position:absolute; left:0; right:0; top:-17px; text-align:center;
+  font-size:10px; letter-spacing:.12em; color:rgba(255,205,120,.9);
+  text-shadow:0 1px 4px #000; pointer-events:none; white-space:nowrap;
+}
+body.hastouch #watch.show{ display:grid !important; }
+body.hastouch #watch{ bottom:160px !important; }
+body.hastouch #watch .wh{ display:none !important; }
+body.hastouch #watch .wk{ display:block !important; }
+body.hastouch #lookPad{ pointer-events:none !important; }
+body.hastouch #camReset{ right:126px !important; bottom:160px !important; }
+#tapMark{
+  position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px;
+  border-radius:50%; border:2px solid rgba(140,235,225,.9);
+  box-shadow:0 0 12px rgba(120,240,230,.55); pointer-events:none;
+  opacity:0; z-index:35;
+}
+#tapMark.show{ animation:tapring .45s ease-out; }
+@keyframes tapring{
+  0%{ opacity:.95; transform:scale(.65); }
+  100%{ opacity:0; transform:scale(1.5); }
+}
+@media (max-width:820px){
+  body.hastouch #watch{ bottom:150px !important; }
+  body.hastouch #camReset{ right:122px !important; bottom:150px !important; }
+}
+@media (max-height:430px) and (orientation:landscape){
+  body.hastouch #watch{ bottom:120px !important; right:12px !important; width:64px !important; height:64px !important; }
+  body.hastouch #camReset{ right:84px !important; bottom:120px !important; width:38px !important; height:38px !important; }
+}
 </style>
 </head>
 <body>
@@ -1544,29 +1581,30 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   </svg>
   <span class="wripple"></span>
   <span class="wh">时隙怀表</span>
+  <span class="wk">换时刻</span>
   <span class="wl" id="watchLbl">现在</span>
 </div>
 
 <!-- 触屏控件 -->
 <div id="touch">
-  <div id="lookPad"><span>拖动转视角</span></div>
+  <div id="lookPad"><span>点地走路 · 拖动转视角</span></div>
   <div id="acts">
     <div class="tb tbMain" id="actInteract" data-k="interact"><b>◇</b>查看</div>
     <div class="tb" data-k="wait"><b>⋯</b>等待</div>
     <div class="tb" data-k="codex"><b>▤</b>档案</div>
-    <div class="tb tbWatch" data-k="watch"><b>◷</b>换时刻</div>
     <div class="tb" data-k="rewind"><b>↺</b>回溯</div>
   </div>
   <div id="camReset" title="视角归位">⟲</div>
 </div>
+<div id="tapMark"></div>
 <div id="tutTip">
   <div id="tutScrim"></div>
   <div id="tutBubble">
     <span class="tb-step">STEP 1/6</span>
     <span class="tb-lead" style="display:none"></span>
     <span class="tb-title">走 · 点地面</span>
-    <span class="tb-body">按住<b>左下角那个圆盘</b>，往想走的方向拖。</span>
-    <span class="tb-hint">点上面那道拖痕，人物会自己走过去。</span>
+    <span class="tb-body">点一下地面，人就自己走过去。<br>拖动屏幕可以转视角。</span>
+    <span class="tb-hint">先走到下方三个开关前。</span>
   </div>
   <div id="tutArrow"><div class="ring"></div><div class="point"></div></div>
 </div>
@@ -7994,11 +8032,22 @@ function screenToTile(cx, cy){
   var S3 = window.__ECHO3D;
   if(S3 && S3.camera && window.THREE && S3.scene){
     try{
-      var rect = (S3.renderer && S3.renderer.domElement)
-        ? S3.renderer.domElement.getBoundingClientRect()
-        : {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
-      var nx = ((cx - rect.left) / rect.width)  * 2 - 1;
-      var ny = -((cy - rect.top) / rect.height) * 2 + 1;
+      var el = S3.renderer && S3.renderer.domElement;
+      var cw = el ? (el.clientWidth || el.width || window.innerWidth) : window.innerWidth;
+      var ch = el ? (el.clientHeight || el.height || window.innerHeight) : window.innerHeight;
+      var lx = cx, ly = cy;
+      if(document.documentElement.classList.contains('rot')){
+        /* html.rot：body 宽=屏高、高=屏宽，顺时针转 90°。
+           屏幕坐标 (cx,cy) → body 内坐标 (cy, 屏宽-cx)。 */
+        lx = cy;
+        ly = window.innerWidth - cx;
+      } else if(el){
+        var rect = el.getBoundingClientRect();
+        lx = cx - rect.left;
+        ly = cy - rect.top;
+      }
+      var nx = (lx / cw) * 2 - 1;
+      var ny = -(ly / ch) * 2 + 1;
       var rc = new THREE.Raycaster();
       rc.setFromCamera(new THREE.Vector2(nx, ny), S3.camera);
       var plane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
@@ -8049,12 +8098,23 @@ function stopAutoWalk(){
 }
 function startAutoWalk(to){
   stopAutoWalk();
-  if(mode!=='playing' || !G) return;
+  if(mode!=='playing' || !G) return false;
   var fp = G.freePos[G.cur] || G.pos[G.cur];
   var here = moveCell(fp[0], fp[1]);
-  if(here[0]===to[0] && here[1]===to[1]) return;
-  if(E.blocked(G, G.cur, to[0], to[1])){ toast('那儿走不过去。'); return; }
+  if(here[0]===to[0] && here[1]===to[1]) return false;
+  if(E.blocked(G, G.cur, to[0], to[1])){ toast('那儿走不过去。'); return false; }
   autoWalk = { to: to.slice() };
+  return true;
+}
+/* 点地成功时在落点闪一圈，告诉玩家“听到了” */
+function showTapMark(cx, cy){
+  var el = $('tapMark'); if(!el) return;
+  var rot = document.documentElement.classList.contains('rot');
+  el.style.left = (rot ? cy : cx) + 'px';
+  el.style.top  = (rot ? (window.innerWidth - cx) : cy) + 'px';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
 }
 
 function touchMove(dir){
@@ -8085,12 +8145,15 @@ function touchMove(dir){
   cv.addEventListener('pointerup', function(e){
     if(downId === null || e.pointerId !== downId) return;
     var id = downId; downId = null;
-    if(id !== null && moved > 18) return;        // 手指划过屏幕 = 想转视角，不算点地
+    if(id !== null && moved > 18){ var lp1=$('lookPad'); if(lp1) lp1.classList.add('touched'); return; }        // 手指划过屏幕 = 想转视角，不算点地
     if(Date.now() - downT > 700) return;         // 长按不算
     if(mode!=='playing' || !G) return;
     var t = screenToTile(e.clientX, e.clientY);
     if(!t) return;
-    startAutoWalk(t);
+    if(startAutoWalk(t)){
+      showTapMark(e.clientX, e.clientY);
+      var lp2=$('lookPad'); if(lp2) lp2.classList.add('touched');
+    }
   }, {passive:true});
 
   cv.addEventListener('pointercancel', function(){ downId = null; }, {passive:true});
@@ -9128,7 +9191,7 @@ var TUT_STEPS_PC = [
 var TUT_STEPS_TOUCH = [
   {
     title: '走 · 点地面',
-    body: '<b>点一下地面</b>，人就自己走过去。<br>先走到下方三个开关前。',
+    body: '<b>点一下地面</b>，人就自己走过去。<br>拖动屏幕可以转视角，先走到下方三个开关前。',
     hint: '点下面开关旁边的地面。',
     aim: { sel: 'cv3d', pos: 'mid', label: '点这里的地面' },
     need: function(){ return G && G.pos[G.cur][1] >= 9; }
@@ -68753,8 +68816,14 @@ this.lampNow.position.set(px, 1.8, pz);
 
     el.addEventListener('pointermove', e => {
       if (!drag) return;
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const sdx = e.clientX - drag.x, sdy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY;
+      let dx = sdx, dy = sdy;
+      /* 竖屏强制横屏时 body 整体转了 90°：屏幕位移要换回 body/游戏坐标 */
+      if (document.documentElement.classList.contains('rot')) {
+        dx = sdy;
+        dy = -sdx;
+      }
       if (drag.btn === 0) {
         c.yaw -= dx * 0.006;
         c.pitch = Math.max(0.08, Math.min(1.45, c.pitch + dy * 0.005));
