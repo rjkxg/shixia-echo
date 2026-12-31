@@ -7333,6 +7333,7 @@ function curTickIdx(){
 /* 跳到第 idx 刻。via: 'watch' | 'door' | 'force' */
 function jumpTo(idx, via){
   if(mode!=='playing'||!G) return;
+  if(via==='watch' && window.__ECHO3D && window.__ECHO3D.pulse) window.__ECHO3D.pulse('watch');
   stopAutoWalk(); G.freeMoving=false;
   var T=ticks();
   if(idx<0||idx>=T.length) return;
@@ -8902,6 +8903,7 @@ function watchPulse(){
   w.classList.remove('gop');
   void w.offsetWidth;
   w.classList.add('gop');
+  if(window.__ECHO3D && window.__ECHO3D.pulse) window.__ECHO3D.pulse('watch');
 }
 /* 竖屏提示：只在真机触屏时出现
    之前只看 innerHeight > innerWidth 且只在 resize / orientationchange 时算一次，
@@ -67812,9 +67814,19 @@ this.player.visible = false;
 
     this.playerBones = {};
     inst.traverse(o => {
-      if (/^(upperarm|forearm|thigh|shin|spine|head|neck|hand)/.test(o.name)) {
-        this.playerBones[o.name] = o;
-      }
+      const n = o.name;
+      if (!/^(L_|R_)?(Upperarm|Forearm|Hand|Head|Neck|Spine|Thigh|Shin|Calf)/i.test(n)) return;
+      this.playerBones[n] = o;
+      const side = /^L_/.test(n) ? 'L' : (/^R_/.test(n) ? 'R' : '');
+      let key = '';
+      if (/Upperarm/i.test(n)) key = 'upperarm' + (side ? '_' + side : '');
+      else if (/Forearm/i.test(n)) key = 'forearm' + (side ? '_' + side : '');
+      else if (/Thigh/i.test(n)) key = 'thigh' + (side ? '_' + side : '');
+      else if (/Shin|Calf/i.test(n)) key = 'shin' + (side ? '_' + side : '');
+      else if (/Head/i.test(n)) key = 'head';
+      else if (/Neck/i.test(n)) key = 'neck';
+      else if (/Spine/i.test(n)) key = 'spine';
+      if (key) this.playerBones[key] = o;
     });
     this.walkPhase = 0;
     this.setupAnim('player', inst, this.anims['char_you']);
@@ -68244,11 +68256,32 @@ const g = new THREE.Group();
    * interact / caught / grab 是一次性动作，由 pulse() 触发并锁住，播完自己回待机。 */
   setupAnim(who, root, clips) {
     if (!clips || !clips.length || !THREE.AnimationMixer) return;
+    /* 主角没有现成的看表片段：用右臂/头部骨骼合成一段短暂的抬手看表动作。 */
+    if (who === 'player' && !clips.some(c => c.name === 'watch')) {
+      const B = this.playerBones || {};
+      const spec = [
+        ['R_Upperarm', [-0.95, 0, -0.35]],
+        ['R_Forearm', [-1.35, 0, 0]],
+        ['R_Hand', [-0.25, 0, 0]],
+        ['Head', [0.22, 0, 0]]
+      ];
+      const tracks = [];
+      spec.forEach(([name, euler]) => {
+        const bone = B[name];
+        if (!bone) return;
+        const q0 = bone.quaternion.clone();
+        const q1 = q0.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(euler[0], euler[1], euler[2])));
+        const times = [0, 0.55, 1.2];
+        const vals = [q0.x, q0.y, q0.z, q0.w, q1.x, q1.y, q1.z, q1.w, q0.x, q0.y, q0.z, q0.w];
+        tracks.push(new THREE.QuaternionKeyframeTrack(name + '.quaternion', times, vals));
+      });
+      if (tracks.length) clips.push(new THREE.AnimationClip('watch', 1.2, tracks));
+    }
     const mixer = new THREE.AnimationMixer(root);
     const acts = {};
     clips.forEach(c => { acts[c.name] = mixer.clipAction(c); });
     mixer.addEventListener('finished', (e) => {
-      if (who === 'player' && e.action === acts['interact']) this.pLock = null;
+      if (who === 'player' && (e.action === acts['interact'] || e.action === acts['watch'])) this.pLock = null;
       // caught / grab 停在最后一帧，不自动回待机
     });
     this['anim_' + who] = { mixer, acts, cur: null };
@@ -68288,6 +68321,16 @@ const g = new THREE.Group();
     if (kind === 'caught') {
       if (this.anim_player) { this.pLock = 'caught'; this.playAnim('player', 'caught', { once: true, restart: true, fade: 0.12 }); }
       if (this.anim_sweeper) { this.sLock = 'grab'; this.playAnim('sweeper', 'grab', { once: true, restart: true, fade: 0.1 }); }
+      return;
+    }
+    if (kind === 'watch' && this.anim_player) {
+      if (this.anim_player.acts['watch']) {
+        this.pLock = 'watch';
+        this.playAnim('player', 'watch', { once: true, restart: true, fade: 0.12 });
+      } else {
+        this.pLock = 'interact';
+        this.playAnim('player', 'interact', { once: true, restart: true, fade: 0.15 });
+      }
       return;
     }
     if (kind === 'interact' && this.anim_player) {
