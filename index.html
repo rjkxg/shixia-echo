@@ -6555,6 +6555,8 @@ if(typeof save.unlocked!=='number' || save.unlocked<1) save.unlocked=1;
 if(typeof save.chapter!=='object' || !save.chapter) save.chapter={};
 /* 跨关世界状态（后影响前）：第三层拨的回流闸，存在这里，重玩第一层还在 */
 if(typeof save.world!=='object' || !save.world) save.world={};
+/* 每关被抓次数：同一关被抓满 3 次才放开文字提示 */
+if(typeof save.caught!=='object' || !save.caught) save.caught={};
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
 /* 交给 src_mech.js：它读写同一个对象，改完自己 persist */
 window.__ECHO_WORLD = save.world;
@@ -7754,7 +7756,14 @@ $('dialogL').addEventListener('click', function(ev){
 
 /* ------------------ 提示 & 弹字 ------------------ */
 var hintT=0, toastT=0;
-function showHint(s,ms){ var h=$('hint'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000); }
+function showHint(s,ms){
+  /* 同一关被抓满 3 次之前，不弹文字提示；教程不受影响 */
+  if(G && !G.isTut){
+    var n = (save.caught && save.caught[G.li]) || 0;
+    if(n < 3) return;
+  }
+  var h=$('hint'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000);
+}
 function toast(s){ var t=$('toast'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); t.textContent=s; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2200); }
 
 /* ------------------ 证据 ------------------ */
@@ -7982,6 +7991,7 @@ function openLevels(){
 function startLevel(i){
   closeAll();
   tutCancel();          // 上一局若是教程（或中途退出），把 tut-on 清掉，否则 3D 被藏住
+  var _hint = $('hint'); if(_hint) _hint.classList.remove('show');
   newRun(i);
   var d=E.LEVELS[i];
   askDialog(d.intro.concat([]), function(){ mode='playing'; });
@@ -8865,6 +8875,12 @@ function onCaught(){
   if(G.heat){ G.heat.caught = true; }
 
   G.caughtCount = (G.caughtCount||0) + 1;
+  if(li >= 0 && !G.isTut){
+    save.caught = save.caught || {};
+    save.caught[li] = (save.caught[li]||0) + 1;
+    persist();
+  }
+  var _hintEl = $('hint'); if(_hintEl) _hintEl.classList.remove('show');
 
   /* 结算面板 */
   var d = E.LEVELS[li];
@@ -9695,6 +9711,7 @@ bind('btnClearSave', function(){
     save.unlocked = 1; save.done = {}; save.evidence = {};
     save.tutDone = false; save.prologueSeen = false;
     save.world = {}; window.__ECHO_WORLD = save.world;
+    save.caught = {};
     persist();
     if(sub) sub.textContent = '已清除';
     if(el) el.classList.add('locked');
