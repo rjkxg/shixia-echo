@@ -6193,7 +6193,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
           return [
             { who: '', text: '箱子底下的地锚咬死了，在「现在」推不动。' },
             { who: '你', text: '（地锚的泄压阀在「过去」那头。拨到更早的时刻，找到它，把锁松开。）' },
-            { who: '', text: '拨表到过去，找到泄压阀 [8,2]，按 Z。' }
+            { who: '', text: G.cur === 'past' ? '泄压阀在 [8,2]，按 Z 松开地锚。' : '拨表到过去，找到泄压阀 [8,2]，按 Z。' }
           ];
         }
         if (has(G.layers.past.crates, [3, 3]) < 0) {
@@ -6427,12 +6427,15 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     var pulse = 0.5 + 0.5 * Math.sin(anim * 3);
 
     if (m.kind === 'plates') {
-      // 过去压板（琥珀）
+      // 过去压板（琥珀）：箱子压住时亮
       ring(m.platePast, 'rgba(255,200,120,' + (0.35 + 0.35 * pulse) + ')', CS * 0.30, 2);
-      if (same(G.pos.past, m.platePast)) glowDot(m.platePast, 'rgba(255,200,120,ALPHA)', CS * 0.55, 0.55);
+      if (has(G.layers.past.crates, m.platePast) >= 0) glowDot(m.platePast, 'rgba(255,200,120,ALPHA)', CS * 0.55, 0.55);
       // 现在压板（青）
       ring(m.plateNow, 'rgba(120,240,230,' + (0.35 + 0.35 * pulse) + ')', CS * 0.30, 2);
-      if (past && same(G.pos.past, m.platePast)) { /* 已经在上面画了 */ }
+      if (m.lockCell) {
+        var unlocked = !!(G.flags && G.flags.L1LOCK);
+        ring(m.lockCell, unlocked ? 'rgba(150,255,240,0.35)' : 'rgba(255,190,110,' + (0.4 + 0.4 * pulse) + ')', CS * 0.24, 2);
+      }
     } else if (m.kind === 'valve') {
       var clockOk = G.layers.present.clock >= m.needClock;
       var col = clockOk ? 'rgba(150,255,240,' + (0.4 + 0.4 * pulse) + ')' : 'rgba(255,140,110,0.35)';
