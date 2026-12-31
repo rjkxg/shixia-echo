@@ -44,7 +44,7 @@ h1,h2,h3{font-weight:600;margin:0}
 #hud{position:fixed;top:0;left:0;right:0;padding:10px 14px;display:none;z-index:10;pointer-events:none}
 #hud.show{display:flex;align-items:flex-start;gap:16px;justify-content:space-between}
 #lvlTag{color:#7fe0d6;letter-spacing:4px;font-size:15px;text-shadow:0 0 10px rgba(80,255,230,.3)}
-#objTag{color:#9ec8c4;font-size:12px;margin-top:4px;max-width:44vw;line-height:1.75;letter-spacing:1px}
+#objTag{color:#9ec8c4;font-size:12px;margin-top:4px;max-width:44vw;line-height:1.75;letter-spacing:1px;display:none!important}
 #objTag .q{color:#5c8c8e}
 #objTag .q.done{color:#86e6b0;text-decoration:line-through;opacity:.7}
 #right{text-align:right}
@@ -204,7 +204,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
 #tlPanel.show ~ #keysHint{color:#9fd8da;text-shadow:0 0 8px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,1)}
 #keysHint b{color:#79bfc0;font-weight:600}
 /* 通关条件清单：左下角常驻，不挡 3D 也不挡小地图 */
-#goalBox{position:fixed;left:14px;bottom:96px;z-index:9;min-width:196px;max-width:290px;
+#goalBox{position:fixed;left:14px;bottom:96px;z-index:9;min-width:196px;max-width:290px;display:none!important;
   background:rgba(10,20,22,.82);border:1px solid #23545a;border-left:3px solid #4fd0d8;
   padding:8px 11px 9px;border-radius:3px;pointer-events:none;
   font-size:12px;line-height:1.62;color:#bfe9ea;letter-spacing:.5px;
@@ -1893,7 +1893,7 @@ var LEVELS = [
     {who:'你', text:'（他们不是带我来的。他们只是把我丢进来，然后等着看。）'},
     {who:'', text:'门在身后合上。门牌上原先的房间号被刮掉了，只剩一行新字：R-07。'},
     {who:'你', text:'（连名字都省了。）'},
-    {who:'', text:'二十点二十分。屏幕左下角亮起两行字——那是这一层要你做的事，做到了会自己打勾。'},
+    {who:'', text:'二十点二十分。墙上亮着几行旧刻痕——不是说明书，只是以前的人留下的记号。'},
     {who:'', text:'地上有两块压板。一块青色，在「现在」；一块琥珀色，在另一个时刻。'},
     {who:'她（它）', text:'——你已经进来了。'},
     {who:'你', text:'……这里几点了？'},
@@ -6555,8 +6555,6 @@ if(typeof save.unlocked!=='number' || save.unlocked<1) save.unlocked=1;
 if(typeof save.chapter!=='object' || !save.chapter) save.chapter={};
 /* 跨关世界状态（后影响前）：第三层拨的回流闸，存在这里，重玩第一层还在 */
 if(typeof save.world!=='object' || !save.world) save.world={};
-/* 每关被抓次数：同一关被抓满 3 次才放开文字提示 */
-if(typeof save.caught!=='object' || !save.caught) save.caught={};
 function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
 /* 交给 src_mech.js：它读写同一个对象，改完自己 persist */
 window.__ECHO_WORLD = save.world;
@@ -7756,14 +7754,7 @@ $('dialogL').addEventListener('click', function(ev){
 
 /* ------------------ 提示 & 弹字 ------------------ */
 var hintT=0, toastT=0;
-function showHint(s,ms){
-  /* 同一关被抓满 3 次之前，不弹文字提示；教程不受影响 */
-  if(G && !G.isTut){
-    var n = (save.caught && save.caught[G.li]) || 0;
-    if(n < 3) return;
-  }
-  var h=$('hint'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000);
-}
+function showHint(s,ms){ var h=$('hint'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); h.textContent=s; h.classList.add('show'); clearTimeout(hintT); hintT=setTimeout(function(){h.classList.remove('show');}, ms||3000); }
 function toast(s){ var t=$('toast'); if(window.ECHO_I18N) s=window.ECHO_I18N.T(s); t.textContent=s; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');},2200); }
 
 /* ------------------ 证据 ------------------ */
@@ -7991,7 +7982,6 @@ function openLevels(){
 function startLevel(i){
   closeAll();
   tutCancel();          // 上一局若是教程（或中途退出），把 tut-on 清掉，否则 3D 被藏住
-  var _hint = $('hint'); if(_hint) _hint.classList.remove('show');
   newRun(i);
   var d=E.LEVELS[i];
   askDialog(d.intro.concat([]), function(){ mode='playing'; });
@@ -8875,12 +8865,6 @@ function onCaught(){
   if(G.heat){ G.heat.caught = true; }
 
   G.caughtCount = (G.caughtCount||0) + 1;
-  if(li >= 0 && !G.isTut){
-    save.caught = save.caught || {};
-    save.caught[li] = (save.caught[li]||0) + 1;
-    persist();
-  }
-  var _hintEl = $('hint'); if(_hintEl) _hintEl.classList.remove('show');
 
   /* 结算面板 */
   var d = E.LEVELS[li];
@@ -9711,7 +9695,6 @@ bind('btnClearSave', function(){
     save.unlocked = 1; save.done = {}; save.evidence = {};
     save.tutDone = false; save.prologueSeen = false;
     save.world = {}; window.__ECHO_WORLD = save.world;
-    save.caught = {};
     persist();
     if(sub) sub.textContent = '已清除';
     if(el) el.classList.add('locked');
@@ -67615,6 +67598,20 @@ const PALETTE = {
   past:    { floor: 0x49331d, floorLit: 0x8a6326, wall: 0x1d140b, wallLit: 0x362414, accent: 0xe0a545 },
 };
 
+/* 墙面暗示：不直接写通关步骤，只留几句刻痕/符记。 */
+const WALL_HINTS = {
+  1: { accent: '#ffd28a', lines: ['▣ 地锚咬箱', '◉ 阀在早处', '◐ 两板同沉'] },
+  2: { accent: '#7ff0e6', lines: ['◷ 钟是闸', '≈ 水随钟涨', '▣ 箱自浮'] },
+  3: { accent: '#ffd28a', lines: ['☀ 光缝遮住', '◐ 暗处认人', '↺ 电可倒流'] },
+  4: { accent: '#7ff0e6', lines: ['◷ 两钟差二', '◷ 一钟差一', '→ 17:20'] },
+  5: { accent: '#ffd28a', lines: ['▤ 同一间屋', '↺ 第二次', '◐◐ 光叠光'] },
+  6: { accent: '#7ff0e6', lines: ['⏱ 最后八分钟', '✎ 别签下自己'] },
+  7: { accent: '#ffd28a', lines: ['第七十一次', '✎ 她还没签的那一刻'] },
+  8: { accent: '#7ff0e6', lines: ['▤ 最后一页', '✎ 写的不是你'] },
+  9: { accent: '#ffd28a', lines: ['▤ 门后不是外面', '↺ 是你写的下一叠'] },
+  10:{ accent: '#7ff0e6', lines: ['✎ 第七十一次', '? 由你决定'] },
+};
+
 /* ---------- 鏉愯川姹狅細涓ゅ眰 脳 浜?鏆?脳 鍦版澘/澧?---------- */
 function makeMaterials() {
   const mk = (color, opacity, emissive) => new THREE.MeshStandardMaterial({
@@ -68033,6 +68030,47 @@ if (this.clockFallback) this.clockFallback.visible = false;
 
   /* 鍏冲崱閲岀殑鐗╀欢锛氳杩?/ 绠卞瓙 / 妗ｆ鏌?/ 閽熷骇 / 瑁傞殭 / 闂ㄧ
    * 涔嬪墠 3D 灞傚彧鐢讳簡鍦版澘鍜屽锛屽叧閿墿浠跺叏闈?2D 瑕嗙洊灞傦紝3D 瑙嗚閲屽暐閮界湅涓嶈銆?*/
+  /* 墙面暗示贴图：深色底板 + 发光刻字，不参与碰撞。 */
+  wallHintTexture(lines, accent) {
+    this._hintTex = this._hintTex || {};
+    const key = accent + '|' + lines.join('|');
+    if (this._hintTex[key]) return this._hintTex[key];
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 384;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 512, 384);
+    g.fillStyle = 'rgba(4,15,17,0.86)';
+    g.fillRect(6, 6, 500, 372);
+    g.strokeStyle = accent; g.lineWidth = 4; g.strokeRect(6, 6, 500, 372);
+    g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1; g.strokeRect(18, 18, 476, 348);
+    let size = lines.length <= 2 ? 46 : 36;
+    const font = s => '700 ' + s + 'px "Microsoft YaHei","Noto Sans SC","Segoe UI Symbol",sans-serif';
+    while (size > 20) {
+      g.font = font(size);
+      let w = 0;
+      lines.forEach(l => { w = Math.max(w, g.measureText(l).width); });
+      if (w <= 440) break;
+      size -= 2;
+    }
+    g.font = font(size);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lh = lines.length <= 2 ? 82 : 74;
+    const y0 = 192 - (lines.length - 1) * lh / 2;
+    lines.forEach((line, i) => {
+      g.save();
+      g.shadowColor = accent; g.shadowBlur = 12;
+      g.fillStyle = accent;
+      g.fillText(line, 256, y0 + i * lh);
+      g.restore();
+    });
+    const tex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    this._hintTex[key] = tex;
+    return tex;
+  }
+
   buildProps(def) {
     if (this.propGroup) { this.scene.remove(this.propGroup); }
     const G = new THREE.Group();
@@ -68041,6 +68079,7 @@ if (this.clockFallback) this.clockFallback.visible = false;
     this.bloodMeshes = [];
     this.crateMeshes = [];
     this.cabinetMesh = null;
+    this.wallHintMeshes = [];
 
     const ox = this.ox, oz = this.oz;
 
@@ -68225,6 +68264,32 @@ const fissMat = new THREE.MeshBasicMaterial({ color: 0xff5a3c, transparent: true
         this.gateLockAt = g0.at;
       }
     } catch (e) {}
+
+    /* 墙面暗示：把原来左下角的通关清单换成墙上的刻痕/符记。 */
+    const hint = WALL_HINTS[def.id];
+    if (hint) {
+      const tex = this.wallHintTexture(hint.lines, hint.accent);
+      const cells = [[4, 0], [12, 0], [5, 0], [11, 0], [3, 0], [13, 0],
+                     [0, 5], [MW - 1, 5], [0, 7], [MW - 1, 7], [0, 3], [MW - 1, 3]];
+      let placed = 0;
+      for (let i = 0; i < cells.length && placed < 2; i++) {
+        const hx = cells[i][0], hy = cells[i][1];
+        if (hx < 0 || hy < 0 || hx >= MW || hy >= MH) continue;
+        if (!isWall(hx, hy)) continue;
+        const dir = openDir(hx, hy);
+        if (!dir) continue;
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.78, 0.585),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })
+        );
+        mesh.position.set(ox + hx + dir[0] * 0.505, 1.55, oz + hy + dir[1] * 0.505);
+        mesh.rotation.y = Math.atan2(dir[0], dir[1]);
+        mesh.renderOrder = 6;
+        G.add(mesh);
+        this.wallHintMeshes.push(mesh);
+        placed++;
+      }
+    }
   }
 
   /* 鎶婅鑹叉憜鍒扮綉鏍煎潗鏍?(gx, gy) 涓婏紝骞舵妸鐩告満瑙嗙偣瀵归綈杩囧幓 */
