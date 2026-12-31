@@ -1833,6 +1833,7 @@ var LEVELS = [
     '###################'
   ],
   crates:[[10,4]],
+  lockCell:[8,2],
   blood: [],
   fissures:[],
   doors:[[14,1],[9,10]],
@@ -1846,7 +1847,7 @@ var LEVELS = [
      look:'一叠被捻得起了毛边的稿纸。第 11 页被撕走，剩下的页脚只印着一个小小的罗马数字：III。',
      carry:'稿纸边角硌着掌心。三稿——她到底改了多少次？'}
   ],
-  objectives:['两块压板要同时沉——你只有一具身体','箱子在两层是同一只','让它替你压住另一层'],
+  objectives:['箱子被地锚锁在「现在」，推不动','去「过去」找到泄压阀，把地锚松开','把箱子推到琥珀板，再踩青色板'],
   intro:[
     {who:'', text:'（他们没让我看外面。手被反剪着，一路只听得见电梯的缆绳声。）'},
     {who:'', text:'铁栅门在我面前合上。等它再开，就是观澜大厦十七层。'},
@@ -1860,11 +1861,13 @@ var LEVELS = [
     {who:'你', text:'……这里几点了？'},
     {who:'她（它）', text:'对你来说，几点都还没到。'},
     {who:'', text:'两块板要同时沉下去，门才开。可你只有一具身体。', tip:1},
-    {who:'你', text:'（箱子在两层是同一只。在「现在」推它，过去那层也会跟着挪。）'},
-    {who:'她（它）', text:'（把箱子推到琥珀板上，让它替你压住。暂时。要让这块板一直压着，得有人从后面把电送回来——那是很久以后的事。）'}
+    {who:'', text:'墙边那只箱子被地锚咬死了。在「现在」推不动。'},
+    {who:'你', text:'（地锚的泄压阀在「过去」那头。得先拨到更早的时刻，把锁松开。）'},
+    {who:'她（它）', text:'（松开地锚，箱子在两层就是同一只。在「现在」推它，过去那层也会跟着挪。把箱子推到琥珀板上，让它替你压住。暂时。要让这块板一直压着，得有人从后面把电送回来——那是很久以后的事。）'}
   ],
   outro:[
     {who:'', text:'两块板同时沉下去，「咔」的一声，很轻。'},
+    {who:'', text:'你先在更早的时刻松开地锚，再回现在把箱子推上琥珀板。'},
     {who:'', text:'不是你按的。是那只箱子替你压住了另一层。'},
     {who:'你', text:'（我只有一具身体。可这间屋子有两层。'},
     {who:'你', text:'（东西在两层是同一只。我在现在推它，过去那层也跟着挪。）'},
@@ -6146,12 +6149,13 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
      这样 G.flags[id] 一置位，原有 clearCond / gateSolved 就能认。
      ------------------------------------------------------------------ */
   var MECHS = {
-    /* ---- L1 双压板（箱子压板） ---- */
+    /* ---- L1 双压板（地锚箱子） ---- */
     0: {
       id: 'G0',
       kind: 'plates',
-      name: '双压板',
+      name: '地锚双压板',
       interactCells: [[12, 5]],
+      lockCell: [8, 2],        // 过去层的泄压阀：解开箱子的地锚
       plateNow: [12, 5],       // 现在的压板
       platePast: [3, 3],       // 过去的压板
       /* 关键：这块琥珀压板能撑多久，取决于「后面那一关」有没有把电倒送回来。
@@ -6161,13 +6165,18 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
         if (!same(G.pos.present, [12, 5])) return false;
         var latched = !!W().backfeed;
         if (latched) return true;
+        if (!(G.flags && G.flags.L1LOCK)) return false;
         return has(G.layers.past.crates, [3, 3]) >= 0;
       },
       goals: function (G) {
         var latched = !!W().backfeed;
+        var unlocked = latched || !!(G.flags && G.flags.L1LOCK);
         var pastOk = latched || has(G.layers.past.crates, [3, 3]) >= 0;
         var nowOk = G.cur === 'present' && same(G.pos.present, [12, 5]);
         return [
+          { ok: unlocked,
+            t: latched ? '琥珀板已焊死' : '解开箱子的地锚',
+            s: latched ? '三层回流过来的电把板锁住了' : (unlocked ? '地锚松开了，箱子能推动了' : '拨到过去，找到 [8,2] 的泄压阀按 Z') },
           { ok: pastOk,
             t: latched ? '琥珀板已焊死' : '把箱子推到琥珀板上',
             s: latched ? '三层回流过来的电把板锁住了' : (pastOk ? '箱子压住了琥珀板' : '在「现在」推箱子，把箱子推到 [3,3]') },
@@ -6180,12 +6189,18 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
           if (G.cur !== 'present') return [{ who: '', text: '琥珀板已经焊死了，不用再管。<br>切回「现在」，直接踩青色那块。' }];
           return [{ who: '', text: '踩上青色压板按 Z 就行。<br>（另一块已经被第三层送回来的电锁死了。）' }];
         }
+        if (!(G.flags && G.flags.L1LOCK)) {
+          return [
+            { who: '', text: '箱子底下的地锚咬死了，在「现在」推不动。' },
+            { who: '你', text: '（地锚的泄压阀在「过去」那头。拨到更早的时刻，找到它，把锁松开。）' },
+            { who: '', text: '拨表到过去，找到泄压阀 [8,2]，按 Z。' }
+          ];
+        }
         if (has(G.layers.past.crates, [3, 3]) < 0) {
           return [
-            { who: '', text: '两块板得一块儿压下去，可你就一个人。' },
+            { who: '', text: '地锚松开了，箱子能推动了。' },
             { who: '你', text: '（箱子在两层是同一只。在「现在」推它，过去那层也会跟着挪。）' },
-            { who: '', text: '在「现在」把箱子推到琥珀压板 [3,3] 上，让它替你压住。' },
-            { who: '她（它）', text: '这样能顶一阵。真要让它彻底压死，得等后面有人把电倒送回来。' }
+            { who: '', text: '在「现在」把箱子推到琥珀压板 [3,3] 上，让它替你压住。' }
           ];
         }
         if (G.cur !== 'present') {
@@ -6323,6 +6338,21 @@ if(typeof module!=='undefined'&&module.exports) module.exports=ECHO;
     var m = MECHS[G.li];
     if (!m) return null;
     var p = G.pos[G.cur];
+
+    /* —— L1：过去层的泄压阀，松开箱子的地锚 —— */
+    if (m.lockCell && same(m.lockCell, p)) {
+      if (G.cur !== 'past') {
+        return { id: 'L1LOCK', ok: false, lines: [
+          { who: '', text: '地锚的泄压阀只在「过去」那头有。拨到更早的时刻，再找它。' }
+        ] };
+      }
+      if (G.flags && G.flags.L1LOCK) {
+        return { id: 'L1LOCK', ok: false, lines: [{ who: '', text: '泄压阀已经松开了，箱子能推动了。' }] };
+      }
+      G.flags = G.flags || {};
+      G.flags.L1LOCK = true;
+      return { id: 'L1LOCK', ok: true, noClear: true, success: '你扳下泄压阀。隔着十五分钟，那口箱子底下的地锚「嗒」地松开了。' };
+    }
 
     /* —— 跨关装置：L3 的「回流闸」。把电倒送回第一层 —— */
     if (m.backfeed && same(m.backfeed.cell, p)) {
@@ -7151,6 +7181,14 @@ function canStandFree(ln,x,y){
 /* 被箱子挡住时：在「现在」把箱子往同一方向推一格（节流与旧逻辑一致） */
 function tryPushCrate(ln,dx,dy){
   if(G.cur!=='present') return false;
+  if(G.li===0 && !(G.flags && G.flags.L1LOCK)){
+    var tnl=now();
+    if(!G._l1LockToastAt || tnl-G._l1LockToastAt>1200){
+      G._l1LockToastAt=tnl;
+      toast('箱子被地锚锁住了，推不动。去「过去」找泄压阀。');
+    }
+    return false;
+  }
   var fp=G.freePos[ln]||G.pos[ln];
   var cc=moveCell(fp[0]+dx*0.5, fp[1]+dy*0.5);
   var ci=E.crateAt(G,'present',cc[0],cc[1]);
@@ -7241,6 +7279,7 @@ function move(dir){
   var ci = E.crateAt(G, G.cur, nx, ny);
   if(ci>=0 && c!=='#'){
     if(G.cur!=='present'){ toast('过去的东西推不动——只能在「现在」动手。'); return; }
+    if(G.li===0 && !(G.flags && G.flags.L1LOCK)){ toast('箱子被地锚锁住了，推不动。去「过去」找泄压阀。'); return; }
     var bx=nx+d[0], by=ny+d[1];
     // 箱子后面得是空地，且不是别的箱子
     if(E.blocked(G,'present',bx,by) || E.crateAt(G,'present',bx,by)>=0){
@@ -67885,6 +67924,18 @@ if (this.clockFallback) this.clockFallback.visible = false;
       G.add(lamp);
       this.tutLampMeshes.push(bulb);
     });
+
+    /* L1 地锚泄压阀：过去层可交互的实物标记 */
+    if (def.lockCell) {
+      const [vx, vy] = def.lockCell;
+      const valveMat = new THREE.MeshStandardMaterial({ color: 0xc98a3a, roughness: 0.5, metalness: 0.4, emissive: 0x3a2208, emissiveIntensity: 0.4 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.5, 0.22), valveMat);
+      box.position.set(ox + vx, 0.9, oz + vy);
+      G.add(box);
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 16), valveMat);
+      wheel.position.set(ox + vx, 0.9, oz + vy - 0.13);
+      G.add(wheel);
+    }
 
     /* 场景装饰：靠墙的柱子/台子。只贴在墙格内侧，不占可走格、不参与碰撞。 */
     const map = def.map || [];
