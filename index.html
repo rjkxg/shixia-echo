@@ -690,6 +690,14 @@ body.cv-full #cv{
   width:100vw !important; height:100vh !important;
   border-radius:0; border:none; background:rgba(5,14,16,.55); z-index:40;
 }
+/* WebGL 不可用：2D 全屏兜底。铺在底层（z-index 0），不盖住 HUD 和触屏按钮。 */
+body.no-gl #cv3d{ display:none !important; }
+body.no-gl #cv{
+  left:0 !important; top:0 !important; right:0 !important; bottom:0 !important;
+  width:100% !important; height:100% !important;
+  z-index:0 !important; border:none !important; border-radius:0 !important;
+  background:#060d0e !important; pointer-events:auto !important; transition:none !important;
+}
 /* 小地图太小的时候藏掉上面的标注字，免得糊成一团 */
 body:not(.tut-on):not(.cv-full) #cv{ image-rendering:pixelated }
 body.mode-title #cv3d,body.mode-dialog #cv3d{opacity:.55}
@@ -6754,6 +6762,10 @@ function newRun(li){
   closeAll();
   $('hud').classList.add('show');
   syncWatch();
+  if(window.__ECHO_NO_GL && !window.__noGlToastShown){
+    window.__noGlToastShown = true;
+    toast('此浏览器不支持 3D，已切换为 2D 模式。');
+  }
 
   // 关卡前剧情（每关只播一次）
   var br = BRIEF[G.li];
@@ -8061,7 +8073,26 @@ function screenToTile(cx, cy){
       }
     }catch(_){}
   }
-  /* 兜底：按当前相机朝向做一次粗略反投影（够用，只给没 3D 的场合） */
+  /* 兜底：没有 3D（WebGL 不可用）时，按 2D 画布的缩放反算格子。 */
+  try {
+    var c2 = $('cv');
+    var mw = G.def && G.def.map && G.def.map[0] ? G.def.map[0].length : 0;
+    var mh = G.def && G.def.map ? G.def.map.length : 0;
+    if (!c2 || !mw || !mh) return null;
+    var cw = c2.clientWidth || c2.width || window.innerWidth;
+    var ch = c2.clientHeight || c2.height || window.innerHeight;
+    var s = Math.min(cw / (mw * 48), ch / (mh * 48));
+    var lx = cx, ly = cy;
+    if (document.documentElement.classList.contains('rot')) {
+      lx = cy;
+      ly = window.innerWidth - cx;
+    }
+    var ox = (cw - mw * 48 * s) / 2;
+    var oy = (ch - mh * 48 * s) / 2;
+    var gx = Math.floor((lx - ox) / (48 * s));
+    var gy = Math.floor((ly - oy) / (48 * s));
+    if (gx >= 0 && gy >= 0 && gx < mw && gy < mh) return [gx, gy];
+  } catch (e) {}
   return null;
 }
 
@@ -8130,37 +8161,39 @@ function touchMove(dir){
 /* 点地寻路：点画布上的空地就走过去。
    注意——点物件（柜子/钟/痕迹）不在这里处理，那些仍然要点右下角的「查看」。 */
 (function initTapWalk(){
-  var cv = $('cv3d') || $('cv');
-  if(!cv) return;
+  var els = [$('cv3d'), $('cv')];
   var downX = 0, downY = 0, downT = 0, downId = null, moved = 0;
+  function bindTap(cv){
+    if(!cv) return;
+    cv.addEventListener('pointerdown', function(e){
+      if(!(IS_TOUCH || FORCE_TOUCH)) return;      // 电脑端保持原有拖拽转视角
+      if(mode!=='playing' || !G) return;
+      downX = e.clientX; downY = e.clientY; downT = Date.now();
+      downId = e.pointerId; moved = 0;
+    }, {passive:true});
 
-  cv.addEventListener('pointerdown', function(e){
-    if(!(IS_TOUCH || FORCE_TOUCH)) return;      // 电脑端保持原有拖拽转视角
-    if(mode!=='playing' || !G) return;
-    downX = e.clientX; downY = e.clientY; downT = Date.now();
-    downId = e.pointerId; moved = 0;
-  }, {passive:true});
+    cv.addEventListener('pointermove', function(e){
+      if(downId === null || e.pointerId !== downId) return;
+      moved = Math.max(moved, Math.abs(e.clientX-downX) + Math.abs(e.clientY-downY));
+    }, {passive:true});
 
-  cv.addEventListener('pointermove', function(e){
-    if(downId === null || e.pointerId !== downId) return;
-    moved = Math.max(moved, Math.abs(e.clientX-downX) + Math.abs(e.clientY-downY));
-  }, {passive:true});
+    cv.addEventListener('pointerup', function(e){
+      if(downId === null || e.pointerId !== downId) return;
+      var id = downId; downId = null;
+      if(id !== null && moved > 18){ var lp1=$('lookPad'); if(lp1) lp1.classList.add('touched'); return; }        // 手指划过屏幕 = 想转视角，不算点地
+      if(Date.now() - downT > 700) return;         // 长按不算
+      if(mode!=='playing' || !G) return;
+      var t = screenToTile(e.clientX, e.clientY);
+      if(!t) return;
+      if(startAutoWalk(t)){
+        showTapMark(e.clientX, e.clientY);
+        var lp2=$('lookPad'); if(lp2) lp2.classList.add('touched');
+      }
+    }, {passive:true});
 
-  cv.addEventListener('pointerup', function(e){
-    if(downId === null || e.pointerId !== downId) return;
-    var id = downId; downId = null;
-    if(id !== null && moved > 18){ var lp1=$('lookPad'); if(lp1) lp1.classList.add('touched'); return; }        // 手指划过屏幕 = 想转视角，不算点地
-    if(Date.now() - downT > 700) return;         // 长按不算
-    if(mode!=='playing' || !G) return;
-    var t = screenToTile(e.clientX, e.clientY);
-    if(!t) return;
-    if(startAutoWalk(t)){
-      showTapMark(e.clientX, e.clientY);
-      var lp2=$('lookPad'); if(lp2) lp2.classList.add('touched');
-    }
-  }, {passive:true});
-
-  cv.addEventListener('pointercancel', function(){ downId = null; }, {passive:true});
+    cv.addEventListener('pointercancel', function(){ downId = null; }, {passive:true});
+  }
+  for(var i=0;i<els.length;i++) bindTap(els[i]);
 })();
 
 /* 右半屏拖动 = 转视角（明日之后 / 和平精英 同款）
@@ -9800,7 +9833,7 @@ document.addEventListener('mouseover', function(e){
 var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move, freeMove:freeMove, tutTick:tutTick, tutTimerTick:tutTimerTick,
   interact:interact, save:save, E:E, rewind:rewind, closeDialog:closeDialog,
   openCodex:openCodex, setMode:function(m){ mode=m; },
-  jumpTo:jumpTo, ticks:ticks, actorAt:actorAt, tryGate:tryGate, talkTo:talkTo };
+  jumpTo:jumpTo, ticks:ticks, actorAt:actorAt, tryGate:tryGate, talkTo:talkTo, screenToTile:screenToTile };
 Object.defineProperty(API,'LEVELS',{get:function(){return LEVELS;}});
 API.momentAt = momentAt;
 API.activeMoments = activeMoments;
@@ -68971,12 +69004,29 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
   if (!window.ECHO3D) { console.warn('[3D] ECHO3D 未载入'); return; }
 
   var S = null;
+  function fallback2D(reason) {
+    console.warn('[3D] 切 2D 兜底：', reason);
+    window.__ECHO_NO_GL = true;
+    window.__3dErr = reason;
+    document.body.classList.add('no-gl');
+    cv3d.style.display = 'none';
+    var cv2 = document.getElementById('cv');
+    if (cv2) {
+      cv2.style.pointerEvents = 'auto';
+      /* 旋转布局下 body 宽高是屏高×屏宽，直接用 vw/vh 会错位；交给 body.no-gl 的 width/height:100% 铺满。 */
+    }
+  }
+  function webglAvailable() {
+    try {
+      var c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+    } catch (e) { return false; }
+  }
+  if (!webglAvailable()) { fallback2D('WebGL 不可用'); return; }
   try {
     S = new window.ECHO3D.Scene3D(cv3d);
   } catch (e) {
-    console.warn('[3D] init failed:', e);
-    cv3d.style.display = 'none';
-    window.__3dErr = 'init: ' + (e && e.message);
+    fallback2D('init: ' + (e && e.message));
     return;
   }
   window.__ECHO3D = S;
