@@ -67538,7 +67538,7 @@ this.scene.add(this.dynamic);
 this.cam = {
       yaw: 0,            // 姘村钩瑙?
 pitch: 0.62,       // 淇锛堣秺澶ц秺淇锛?
-      dist: 5.0,         // 璺濈
+      dist: 3.9,         // 璺濈
       tx: 0, ty: 1.1, tz: 0,
       follow: true,      // 鏄惁鑷姩璺熼殢瑙掕壊
     recenter: false,   // 鏄惁姝ｅ湪鎶婇暅澶存媺鍥炶鑹茶儗鍚庯紙鐜╁鎸?R / 鍙屽嚮瑙﹀彂锛?
@@ -67783,6 +67783,59 @@ if (this.clockFallback) this.clockFallback.visible = false;
     this.cabinetMesh = null;
 
     const ox = this.ox, oz = this.oz;
+
+    /* 场景装饰：靠墙的柱子/台子。只贴在墙格内侧，不占可走格、不参与碰撞。 */
+    const map = def.map || [];
+    const MW = (map[0] || '').length, MH = map.length;
+    const isWall = (x, y) => (x < 0 || y < 0 || x >= MW || y >= MH) ? true : (map[y][x] === '#' || map[y][x] === 'M');
+    const keySet = new Set();
+    (def.doors || []).forEach(q => keySet.add(q[0] + ',' + q[1]));
+    (def.clocks || []).forEach(c => keySet.add(c.at[0] + ',' + c.at[1]));
+    (def.crates || []).forEach(q => keySet.add(q[0] + ',' + q[1]));
+    if (def.cabinet) keySet.add(def.cabinet[0] + ',' + def.cabinet[1]);
+    (def.items || []).forEach(it => (it.at || []).forEach(q => keySet.add(q[0] + ',' + q[1])));
+    const openDir = (x, y) => {
+      const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let i = 0; i < dirs.length; i++) {
+        const nx = x + dirs[i][0], ny = y + dirs[i][1];
+        if (isWall(nx, ny)) continue;
+        if (keySet.has(nx + ',' + ny)) continue;
+        return dirs[i];
+      }
+      return null;
+    };
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x2a4a4d, roughness: 0.82, metalness: 0.12 });
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0x3b2c1b, roughness: 0.9, metalness: 0.05 });
+    let nPillar = 0, nTable = 0;
+    for (let y = 0; y < MH; y++) {
+      for (let x = 0; x < MW; x++) {
+        if (!isWall(x, y)) continue;
+        const dir = openDir(x, y);
+        if (!dir) continue;
+        const k = x * 7 + y * 13;
+        if (k % 5 === 0 && nPillar < 6) {
+          const pm = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 3.1, 10), pillarMat);
+          pm.position.set(ox + x, 1.55, oz + y);
+          pm.castShadow = true;
+          G.add(pm);
+          nPillar++;
+        } else if (k % 7 === 0 && nTable < 4) {
+          const tb = new THREE.Group();
+          const top = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.09, 0.42), tableMat);
+          top.position.y = 0.78;
+          tb.add(top);
+          const legL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.78, 0.07), tableMat);
+          legL.position.set(-0.33, 0.39, 0);
+          tb.add(legL);
+          const legR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.78, 0.07), tableMat);
+          legR.position.set(0.33, 0.39, 0);
+          tb.add(legR);
+          tb.position.set(ox + x + dir[0] * 0.45, 0, oz + y + dir[1] * 0.45);
+          G.add(tb);
+          nTable++;
+        }
+      }
+    }
 
     // 琛€杩癸細璐村湴鏆楃孩锛屽帇鍦?now 灞傘€傞粯璁ゅ崐閫忔槑鈥斺€旀病"鐪嬫竻"涔嬪墠涓嶇粰鐪嬫竻銆
 const bloodMat = new THREE.MeshBasicMaterial({
@@ -68446,7 +68499,7 @@ el.addEventListener('dblclick', e => {
       const k = e.key.toLowerCase();
       if (k === 'q') { c.yaw += 0.12; c.recenter = false; }
       else if (k === 'e') { c.yaw -= 0.12; c.recenter = false; }
-      else if (k === 'r') { c.pitch = 0.72; c.dist = 9.5; this.recenterCamera(); }
+      else if (k === 'r') { c.pitch = 0.72; c.dist = 3.9; this.recenterCamera(); }
     });
   }
 }
