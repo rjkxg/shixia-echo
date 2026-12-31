@@ -1591,6 +1591,7 @@ body.past #watch .wl{ color:rgba(255,205,140,.95); }
   </div>
   <div id="tutBody"></div>
   <div id="tutHint"></div>
+  <div id="tutTimer" style="display:none;margin-top:6px;font:700 15px Consolas,monospace;color:#ffcf7a;letter-spacing:1px"></div>
   <div id="tutFoot">
     <div id="tutDots"><i></i><i></i><i></i><i></i><i></i></div>
     <span id="tutSkip">跳过教程</span>
@@ -6709,6 +6710,7 @@ function draw(){
   ctx.restore();
   if(!G){ drawTitleBg(); syncTouch(); requestAnimationFrame(draw); return; }
   if(mode==='playing') freeMove(0.016);
+  if(G && G.isTut) tutTimerTick(0.016);
   var lx=0, ly=0;
   if(shakeT>0){ shakeT-=0.016; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
   ctx.save(); ctx.translate(lx,ly);
@@ -7445,6 +7447,14 @@ function interact(){
   var targets=[[x,y],[fx,fy]];
   for(var i=0;i<targets.length;i++){
     var tx=targets[i][0], ty=targets[i][1];
+    if(G.isTut && G.def && G.def.tutSwitches){
+      var swi=-1;
+      for(var si=0;si<G.def.tutSwitches.length;si++) if(same(G.def.tutSwitches[si],[tx,ty])) swi=si;
+      if(swi>=0){ tutToggleSwitch(swi); return; }
+      var lmi=-1;
+      for(var lj=0;lj<G.def.tutLamps.length;lj++) if(same(G.def.tutLamps[lj],[tx,ty])) lmi=lj;
+      if(lmi>=0){ tutReadLamp(lmi); return; }
+    }
     var dg=gateHere();
     if(dg && dg.def.gpos && same(dg.def.gpos,[tx,ty])){
       if(!(G.flags && G.flags[dg.def.id])){
@@ -8973,14 +8983,11 @@ document.addEventListener('pointerdown', function(e){
 var TUT = {
   id: -1,
   tut: true,
-  name: '学会看',
+  name: '三盏灯',
   place: '观澜大厦 · 未启用的会议室',
   lay: 1,
-  // 教程只讲「过去 / 现在」两层，所以只要两刻。
-  // 之前写成 [1220,1290] 被当成起点终点、中间按 3 分钟铺成 25 格，
-  // 结果走一步时间就在 20:20 和 20:23 之间来回跳。
-  tl: [1220, 1223],
-  start: 1220, end: 1223,
+  tl: [1205, 1220],
+  start: 1205, end: 1220,
   baseIdxOverride: 1,
   spawn: [9, 6],
   map: [
@@ -8999,100 +9006,112 @@ var TUT = {
     '###################'
   ],
   blood: [],
-  moments: [{ at: 1, kind: 'trace', pos: [[9, 5]], once: true,
-    text: '地上有一道很浅的拖痕，还没被踩掉。' }],
+  moments: [],
   fissures: [],
   doors: [],
-  clocks: [{ at: [7, 9], m: 2 }],
-  cabinet: [9, 9],
+  clocks: [],
+  cabinet: null,
   crates: [],
   items: [],
   plate: null,
   quiz: [],
-  objectives: ['跟着下面的引导条做', '学会了就能开始逃'],
+  objectives: ['跟着下面的引导条做', '一分钟内判断三个开关和灯泡的对应关系'],
   watch: true,
+  tutSwitches: [[4, 10], [7, 10], [10, 10]],
+  tutLamps: [[4, 2], [7, 2], [10, 2]],
   intro: [
-    { who:'', text:'（教程）这不是哪一层。这是让你先学会走路的走廊。' },
-    { who:'你', text:'……右手还在抖。刚才那口冷咖啡的味道还没散。' },
-    { who:'', text:'空会议室。地上有一道还没被踩掉的拖痕。你右手心攥着一样东西——一只旧怀表，表壳上刻着「时隙」。' },
-    { who:'', text:'这表不指时间，指「层」。<b>青色</b>是你脚下这一刻；<b>琥珀色</b>是同一间屋子的另一刻。' },
-    { who:'', text:'点它，或者按 V，你就地翻到另一层；再点一下，回来。不用找门，站在哪儿都能翻。' },
-    { who:'', text:'但记住两件事：翻得越勤，街上那只嗅表越知道你在附近；站着不动，也一样。' },
-    { who:'', text:'先学会三件事：怎么走、怎么看、怎么拨时刻。' }
+    { who:'', text:'（教程）三只开关，三盏灯。开关在这头，灯泡在那头，你只有一分钟。' },
+    { who:'', text:'你没法同时看见开关和灯泡——但你有一只怀表。' },
+    { who:'', text:'先拨到十五分钟前，打开一盏灯，让它一直亮着。' },
+    { who:'', text:'再拨回来，关掉这盏，打开另一盏。' },
+    { who:'', text:'亮着的、灭着但还热的、冷的——三盏灯会告诉你三个开关分别对应谁。' },
+    { who:'', text:'一分钟从你第一次按下开关开始。先走到下面的开关前。' }
   ]
 };
 
 /* ---------------- 教程步骤：电脑端 ---------------- */
 var TUT_STEPS_PC = [
   {
-    title: '走 · 移动',
-    body: '用 <b>WASD</b> 走动。<br>方向是<b>相对镜头</b>的——W 永远是你看到的前方。',
-    hint: '按 <b>W</b> 往前走，踩到那道拖痕上。',
-    need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
+    title: '走 · 到开关前',
+    body: '用 <b>WASD</b> 走到下方三个开关前。<br>方向是<b>相对镜头</b>的。',
+    hint: '走到下面的开关旁。',
+    need: function(){ return G && G.pos[G.cur][1] >= 9; }
   },
   {
     title: '看 · 查看',
-    body: '站在痕迹上按 <b>Z</b> 查看。<br>记住这条铁律：<b>先看，再为</b>。你没看清的东西，另一层也不会给你看。',
-    hint: '按 <b>Z</b>，看清它。',
-    need: function(){ return G && G.mseen && G.mseen['ktrace1']; }
+    body: '走到开关或灯泡前按 <b>Z</b> 查看。<br>先看清它们，再动手。',
+    hint: '按 <b>Z</b> 看看开关或灯泡。',
+    need: function(){ return G && G.tutReadAny; }
   },
   {
-    title: '拨 · 时隙怀表',
-    body: '点它——或者按 <b>V</b>——就<b>就地翻进琥珀色的过去</b>，再点一下就回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>而且：你在这儿站过的地方，那一层会一直留着你的脚印。',
-    hint: '按 <b>V</b>，或者点右下角那只表。',
+    title: '拨 · 十五分钟前',
+    body: '按 <b>V</b> 或点怀表，拨到<b>十五分钟前</b>。<br>过去和现在，是同一间屋子。',
+    hint: '按 <b>V</b>，拨到 20:05。',
     need: function(){ return G && G.cur === 'past'; }
   },
   {
-    title: '拨 · 信号钟',
-    body: '信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去那座已经停了。<br>它像同一条河上的闸：上游一拧，下游跟着动。',
-    hint: '再按一次 <b>V</b> 回「现在」，去左下角那座钟前按 <b>Z</b>。',
-    need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
+    title: '开 · 过去开一盏',
+    body: '在十五分钟前打开<b>一盏灯</b>，让它亮着、发热。<br>记住是哪一只开关。',
+    hint: '走到一个开关前按 <b>Z</b> 打开。',
+    need: function(){ return G && G.cur === 'past' && G.tutSwitches && G.tutSwitches.some(Boolean); }
   },
   {
-    title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——正式时隙里，这三件事拼起来就是一条路。<br>而且往往是：<b>现在的你动手，过去的你受益</b>。',
-    hint: '按 <b>S</b> 走到下面的柜子前按 <b>Z</b>，教程结束。',
-    need: function(){ return G && G.cabinetDone; }
+    title: '回 · 现在关一开一',
+    body: '按 <b>V</b> 回现在：关掉刚才那盏，再打开<b>另一盏</b>。<br>从第一次按下开关起，你只有一分钟。',
+    hint: '回现在，关一盏、开另一盏。',
+    need: function(){ return G && G.cur === 'present' && G.tutSwitches && G.tutSwitches.filter(Boolean).length === 1 && G.tutHeat && G.tutHeat.filter(Boolean).length === 2; }
+  },
+  {
+    title: '看 · 判断',
+    body: '亮着的、灭着但还热的、冷的——<br>看三盏灯，判断三个开关分别对应谁。',
+    hint: '走到三盏灯前，各按一次 <b>Z</b>。',
+    need: function(){ return G && G.tutLampSeen && G.tutLampSeen.filter(Boolean).length === 3; }
   }
 ];
 
 /* ---------------- 教程步骤：手机端 ---------------- */
-/* 手机没有键盘，所以一步都不提按键；只说「哪个位置、怎么动手」。 */
 var TUT_STEPS_TOUCH = [
   {
     title: '走 · 点地面',
-    body: '<b>点一下地面</b>，人就自己走过去，会绕开墙和箱子。<br>想停就再点一下自己脚下。',
-    hint: '点上面那道拖痕，人物会自己走过去。',
+    body: '<b>点一下地面</b>，人就自己走过去。<br>先走到下方三个开关前。',
+    hint: '点下面开关旁边的地面。',
     aim: { sel: 'cv3d', pos: 'mid', label: '点这里的地面' },
-    need: function(){ return G && G.pos[G.cur][1] === 5 && G.pos[G.cur][0] === 9; }
+    need: function(){ return G && G.pos[G.cur][1] >= 9; }
   },
   {
     title: '看 · 查看键',
-    body: '右边的圆按钮里，<b>金色那个「◇ 查看」</b>就是动手。<br>铁律：<b>先看，再为</b>。没看清的东西，另一层也不会给你看。',
-    hint: '点下面闪光的那个按钮。',
+    body: '右边的圆按钮里，<b>金色那个「◇ 查看」</b>就是动手。<br>走到开关或灯泡前点它。',
+    hint: '点下面闪光的查看键。',
     aim: { sel: 'actInteract', label: '查看键' },
-    need: function(){ return G && G.mseen && G.mseen['ktrace1']; }
+    need: function(){ return G && G.tutReadAny; }
   },
   {
     title: '拨 · 右下怀表',
-    body: '右下角那只<b>怀表</b>点一下，就<b>就地翻进琥珀色的过去</b>；再点一下回「现在」。<br>不用找门，<b>站在哪儿都能拨</b>。<br>而且：你在这儿站过的地方，那一层会一直留着你的脚印。',
-    hint: '点下面闪光的那个按钮。',
+    body: '点右下角那只<b>怀表</b>，拨到<b>十五分钟前</b>。<br>过去和现在是同一间屋子。',
+    hint: '点下面闪光的怀表。',
     aim: { sel: 'watch', label: '时隙怀表' },
     need: function(){ return G && G.cur === 'past'; }
   },
   {
-    title: '拨 · 信号钟',
-    body: '信号钟<b>两层共享</b>：拨一次，两个时刻一起变。<br>但只有「现在」能拨——过去那座已经停了。<br>它像同一条河上的闸：上游一拧，下游跟着动。',
-    hint: '再点一次怀表回「现在」，然后点钟旁边的地面走过去，再点 <b>◇ 查看</b>。',
-    aim: { sel: 'watch', label: '先点它回现在' },
-    need: function(){ return G && G.layers && G.layers.present.clock >= 1; }
+    title: '开 · 过去开一盏',
+    body: '在十五分钟前打开<b>一盏灯</b>，让它亮着、发热。<br>记住是哪一只开关。',
+    hint: '走到一个开关前，点 <b>◇ 查看</b> 打开。',
+    aim: { sel: 'actInteract', label: '查看键' },
+    need: function(){ return G && G.cur === 'past' && G.tutSwitches && G.tutSwitches.some(Boolean); }
   },
   {
-    title: '开 · 收尾',
-    body: '正下方的<b>储物柜</b>只能在这里打开。<br>会走、会看、会拨——正式时隙里，这三件事拼起来就是一条路。<br>而且往往是：<b>现在的你动手，过去的你受益</b>。',
-    hint: '点下面柜子旁边的地面走过去，再点 <b>◇ 查看</b>。教程结束。',
+    title: '回 · 现在关一开一',
+    body: '点怀表回现在：关掉刚才那盏，再打开<b>另一盏</b>。<br>从第一次按下开关起，你只有一分钟。',
+    hint: '回现在，关一盏、开另一盏。',
+    aim: { sel: 'watch', label: '先点它回现在' },
+    need: function(){ return G && G.cur === 'present' && G.tutSwitches && G.tutSwitches.filter(Boolean).length === 1 && G.tutHeat && G.tutHeat.filter(Boolean).length === 2; }
+  },
+  {
+    title: '看 · 判断',
+    body: '亮着的、灭着但还热的、冷的——<br>看三盏灯，判断三个开关分别对应谁。',
+    hint: '走到三盏灯前，各点一次 <b>◇ 查看</b>。',
     aim: { sel: 'actInteract', label: '查看键' },
-    need: function(){ return G && G.cabinetDone; }
+    need: function(){ return G && G.tutLampSeen && G.tutLampSeen.filter(Boolean).length === 3; }
   }
 ];
 
@@ -9249,6 +9268,12 @@ function createTutState(){
   S.seenCrates={present:false,past:false};
   S.cabinetDone=false;
   S.tutLooked=false;
+  S.tutSwitches=[false,false,false];
+  S.tutHeat=[false,false,false];
+  S.tutLampSeen=[false,false,false];
+  S.tutTimer=60;
+  S.tutTimerOn=false;
+  S.tutReadAny=false;
   try{ window.__tutLooked = false; }catch(_){}
   S.log=[];
 
@@ -9319,6 +9344,14 @@ function tutRender(){
   $('tutTitle').textContent=_tw(st.title);
   $('tutBody').innerHTML=_tx(st.body);
   $('tutHint').innerHTML='▸ '+_tx(st.hint);
+  var timerEl=$('tutTimer');
+  if(timerEl){
+    if(G && G.isTut && (G.tutTimerOn || tutStep>=3)){
+      timerEl.style.display='block';
+      var ts=Math.max(0,Math.ceil(G.tutTimer||0));
+      timerEl.textContent='⏱ '+String(Math.floor(ts/60)).padStart(2,'0')+':'+String(ts%60).padStart(2,'0');
+    } else timerEl.style.display='none';
+  }
   var dots=$('tutDots').children;
   for(var i=0;i<dots.length;i++){
     dots[i].className = i<tutStep?'ok':(i===tutStep?'on':'');
@@ -9354,6 +9387,50 @@ function tutTick(){
     if(!st.need()) break;
     tutStep++;
     tutRender();
+  }
+}
+
+function tutToggleSwitch(i){
+  if(!G || !G.isTut) return;
+  G.tutSwitches=G.tutSwitches||[false,false,false];
+  G.tutHeat=G.tutHeat||[false,false,false];
+  G.tutSwitches[i]=!G.tutSwitches[i];
+  if(G.tutSwitches[i]) G.tutHeat[i]=true;
+  G.tutReadAny=true;
+  G.tutLampSeen=[false,false,false];
+  if(!G.tutTimerOn){ G.tutTimerOn=true; G.tutTimer=60; }
+  stepTime(0.1);
+  toast('开关 '+(i+1)+'：'+(G.tutSwitches[i]?'开':'关'));
+  hud(); tutTick(); tutRender();
+}
+function tutReadLamp(i){
+  if(!G || !G.isTut) return;
+  var on=G.tutSwitches&&G.tutSwitches[i], heat=G.tutHeat&&G.tutHeat[i];
+  var state=on?'亮着':(heat?'灭了，但还热':'冷着');
+  G.tutReadAny=true;
+  G.tutLampSeen=G.tutLampSeen||[false,false,false];
+  G.tutLampSeen[i]=true;
+  askDialog([{who:'', text:'灯泡 '+(i+1)+'：'+state+'。'}], function(){
+    if(mode==='dialog') mode='playing';
+    tutTick();
+  });
+  tutTick();
+}
+function tutTimerTick(dt){
+  if(!G || !G.isTut || !G.tutTimerOn || mode!=='playing') return;
+  G.tutTimer -= dt;
+  var el=$('tutTimer');
+  if(el){
+    var ts=Math.max(0,Math.ceil(G.tutTimer));
+    el.textContent='⏱ '+String(Math.floor(ts/60)).padStart(2,'0')+':'+String(ts%60).padStart(2,'0');
+  }
+  if(G.tutTimer<=0){
+    G.tutTimer=60; G.tutTimerOn=false;
+    G.tutSwitches=[false,false,false];
+    G.tutHeat=[false,false,false];
+    G.tutLampSeen=[false,false,false];
+    tutStep=2; tutShown=-1; tutRender();
+    toast('一分钟到了。灯全灭了，重新来。');
   }
 }
 
@@ -9598,7 +9675,7 @@ document.addEventListener('mouseover', function(e){
 });
 
 /* 供浏览器控制台/自动化测试使用 */
-var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move, freeMove:freeMove,
+var API={ get G(){return G;}, get mode(){return mode;}, startLevel:startLevel, move:move, freeMove:freeMove, tutTick:tutTick, tutTimerTick:tutTimerTick,
   interact:interact, save:save, E:E, rewind:rewind, closeDialog:closeDialog,
   openCodex:openCodex, setMode:function(m){ mode=m; },
   jumpTo:jumpTo, ticks:ticks, actorAt:actorAt, tryGate:tryGate, talkTo:talkTo };
@@ -67781,6 +67858,32 @@ if (this.clockFallback) this.clockFallback.visible = false;
 
     const ox = this.ox, oz = this.oz;
 
+    /* 教程：三个开关、三盏灯。灯泡状态由 G.tutSwitches / G.tutHeat 驱动。 */
+    this.tutLampMeshes = [];
+    this.tutSwitchMeshes = [];
+    (def.tutSwitches || []).forEach(([sx, sy], i) => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x3a4a4a, roughness: 0.6, metalness: 0.3, emissive: 0x000000, emissiveIntensity: 0 });
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.16), mat);
+      box.position.set(ox + sx, 0.95, oz + sy);
+      box.castShadow = true;
+      G.add(box);
+      this.tutSwitchMeshes.push(box);
+    });
+    (def.tutLamps || []).forEach(([lx, ly], i) => {
+      const lamp = new THREE.Group();
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x39484a, roughness: 0.7, metalness: 0.2 });
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.45, 8), poleMat);
+      pole.position.y = 0.725; lamp.add(pole);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.08, 12), poleMat);
+      base.position.y = 0.04; lamp.add(base);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x2a3a3a, roughness: 0.25, metalness: 0.1, emissive: 0x000000, emissiveIntensity: 0 });
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), mat);
+      bulb.position.y = 1.65; lamp.add(bulb);
+      lamp.position.set(ox + lx, 0, oz + ly);
+      G.add(lamp);
+      this.tutLampMeshes.push(bulb);
+    });
+
     /* 场景装饰：靠墙的柱子/台子。只贴在墙格内侧，不占可走格、不参与碰撞。 */
     const map = def.map || [];
     const MW = (map[0] || '').length, MH = map.length;
@@ -68338,6 +68441,23 @@ const other = s.cur === 'present' ? 'past' : 'present';
 
     // 鈹€鈹€ 娓呴亾鍛橈紙鍗犱綅绾㈣壊鍦嗘煴浣擄級鈹€鈹€
     const sw = s.sweeper;
+
+    if (this.tutLampMeshes && this.tutLampMeshes.length) {
+      const on = s.tutSwitches || [], heat = s.tutHeat || [];
+      this.tutLampMeshes.forEach((m, i) => {
+        const lit = !!on[i], warm = !lit && !!heat[i];
+        m.material.color.setHex(lit ? 0xffe08a : (warm ? 0xff8a3c : 0x2a3a3a));
+        m.material.emissive.setHex(lit ? 0xffc45a : (warm ? 0x8a3a12 : 0x000000));
+        m.material.emissiveIntensity = lit ? 1.2 : (warm ? 0.5 : 0);
+      });
+    }
+    if (this.tutSwitchMeshes && this.tutSwitchMeshes.length) {
+      const on = s.tutSwitches || [];
+      this.tutSwitchMeshes.forEach((m, i) => {
+        m.material.color.setHex(on[i] ? 0x7fe3d6 : 0x3a4a4a);
+        m.material.emissive.setHex(on[i] ? 0x2a6a62 : 0x000000);
+      });
+    }
     // 目标节点：有 GLB 就把 sweeperRoot 当主体（胶囊占位藏掉），没有就退回胶囊占位
     const node = this.sweeperModel ? this.sweeperRoot : this.sweeperMesh;
     if (node) {
