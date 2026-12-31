@@ -6782,17 +6782,21 @@ function draw(){
   if(!G){ drawTitleBg(); syncTouch(); requestAnimationFrame(draw); return; }
   if(mode==='playing') freeMove(0.016);
   if(G && G.isTut) tutTimerTick(0.016);
-  var lx=0, ly=0;
-  if(shakeT>0){ shakeT-=0.016; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
-  ctx.save(); ctx.translate(lx,ly);
-  drawFloor();
-  drawWalls();
-  drawMarks();
-  drawObjects();
-  drawGates();
-  drawPlayer();
-  ctx.restore();
-  drawVignette();
+  /* 教程已经全走 3D；旧平面教程的 2D 世界绘制直接跳过，别再往隐藏画布上空画。 */
+  var flat2d = !(G && (G.isTut || (typeof tutOn !== 'undefined' && tutOn)));
+  if(flat2d){
+    var lx=0, ly=0;
+    if(shakeT>0){ shakeT-=0.016; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
+    ctx.save(); ctx.translate(lx,ly);
+    drawFloor();
+    drawWalls();
+    drawMarks();
+    drawObjects();
+    drawGates();
+    drawPlayer();
+    ctx.restore();
+    drawVignette();
+  }
   if(flashA>0){ ctx.save(); ctx.globalAlpha=flashA; ctx.fillStyle='#bff8f2'; ctx.fillRect(-2000,-2000,6000,6000); ctx.restore(); flashA=Math.max(0,flashA-0.05); }
   if(transit){ drawTransit(); }
   tutTick();
