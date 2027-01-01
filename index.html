@@ -6784,21 +6784,25 @@ function newRun(li){
 
 /* ------------------ 绘制 ------------------ */
 window.__drawCount = 0;
-function draw(){
-  anim += 0.016;
+// 使用动画帧时间戳。长帧最多补 50ms，避免切回前台时穿墙或瞬间被追上。
+var lastGameFrame=null;
+function draw(now){
+  var dt=lastGameFrame===null ? 1/60 : Math.max(0,Math.min(0.05,(now-lastGameFrame)/1000));
+  lastGameFrame=now;
+  anim += dt;
   window.__drawCount++;
   ctx.save();
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height);
   ctx.restore();
   if(!G){ drawTitleBg(); syncTouch(); requestAnimationFrame(draw); return; }
-  if(mode==='playing') freeMove(0.016);
-  if(G && G.isTut) tutTimerTick(0.016);
+  if(mode==='playing') freeMove(dt);
+  if(G && G.isTut) tutTimerTick(dt);
   /* 教程已经全走 3D；旧平面教程的 2D 世界绘制直接跳过，别再往隐藏画布上空画。 */
   var flat2d = !(G && (G.isTut || (typeof tutOn !== 'undefined' && tutOn)));
   if(flat2d){
     var lx=0, ly=0;
-    if(shakeT>0){ shakeT-=0.016; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
+    if(shakeT>0){ shakeT-=dt; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
     ctx.save(); ctx.translate(lx,ly);
     drawFloor();
     drawWalls();
@@ -6809,13 +6813,13 @@ function draw(){
     ctx.restore();
     drawVignette();
   }
-  if(flashA>0){ ctx.save(); ctx.globalAlpha=flashA; ctx.fillStyle='#bff8f2'; ctx.fillRect(-2000,-2000,6000,6000); ctx.restore(); flashA=Math.max(0,flashA-0.05); }
+  if(flashA>0){ ctx.save(); ctx.globalAlpha=flashA; ctx.fillStyle='#bff8f2'; ctx.fillRect(-2000,-2000,6000,6000); ctx.restore(); flashA=Math.max(0,flashA-3*dt); }
   if(transit){ drawTransit(); }
   tutTick();
   syncTouch();
   syncWatch();
-  huntTick();
-  chaserHunt();
+  huntTick(dt);
+  chaserHunt(dt);
   unblockTick();
   requestAnimationFrame(draw);
 }
@@ -7210,6 +7214,14 @@ var FREE_MOVE_SPEED = 3.6; // 格/秒；逻辑格只负责碰撞和机关，画�
 var FREE_MOVE_RADIUS = 0.24;
 var _playerMoveAt = 0;
 var MOVE_KEYS = Object.create(null);
+function resetGameInput(){
+  lastGameFrame=null;
+  MOVE_KEYS=Object.create(null);
+  if(autoWalk) stopAutoWalk();
+  if(G) G.freeMoving=false;
+}
+window.addEventListener('blur',resetGameInput);
+document.addEventListener('visibilitychange',resetGameInput);
 
 function moveCell(x,y){ return [Math.floor(x+0.5), Math.floor(y+0.5)]; }
 
@@ -8809,13 +8821,13 @@ function unblockTick(){
   }
 }
 
-function chaserHunt(){
+function chaserHunt(dt){
   if(!G) return;
 
   // —— 实体清道员：在房间里真的走动，从门进来 ——
   // 只有「和玩家同一格、同一层」才判被抓。
   if(G.sweeper && window.sweeperTick){
-    var sw = window.sweeperTick(G, 0.016);
+    var sw = window.sweeperTick(G, dt);
     if(sw && sw.spawned){
       toast('门开了。有人走了进来。');
     }
@@ -8838,10 +8850,10 @@ function chaserHunt(){
   if(!c.on) return;
   // 面板开着时清道员也照走，但不判「同刻被抓」
   if(mode!=='playing'){
-    window.chaserTick(G, 0.016);
+    window.chaserTick(G, dt);
     return;
   }
-  var r=window.chaserTick(G, 0.016);
+  var r=window.chaserTick(G, dt);
   if(!r) return;
   // 「同刻撞上」不再直接判被抓 —— 抓人只认空间上「清道员和玩家重叠」
   // （见上面 sweeperTick 的 same）。这里只保留它靠近时的提示。
@@ -8850,13 +8862,13 @@ function chaserHunt(){
   }
 }
 
-function huntTick(){
+function huntTick(dt){
   if(!G || !G.heat) return;
   if(mode!=='playing') return;
   var h=G.heat;
   // 热度随真实时间缓慢上涨
-  h.v = Math.min(100, h.v + h.rate * 0.016 * (h.jumpy>0?1.7:1));
-  if(h.jumpy>0) h.jumpy -= 0.016;
+  h.v = Math.min(100, h.v + h.rate * dt * (h.jumpy>0?1.7:1));
+  if(h.jumpy>0) h.jumpy -= dt;
 
   // 到警戒线报一次
   var stage=STORY.heatStage(h.v);
@@ -9628,9 +9640,13 @@ function tutEnd(silent){
 }
 
 window.addEventListener('keydown', function(e){
+  if(e.repeat && !KEY[e.key]){
+    if(e.key===' ' || e.key==='Enter') e.preventDefault();
+    return;
+  }
   if(e.key==='Escape'){
     if(mode==='timeline'){ closeTimeline(); return; }
-    if(mode==='playing'){ mode='paused'; $('menuL').classList.add('show'); }
+    if(mode==='playing'){ resetGameInput(); mode='paused'; $('menuL').classList.add('show'); }
     else if(mode==='paused'){ mode='playing'; $('menuL').classList.remove('show'); }
     return;
   }
