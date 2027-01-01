@@ -683,7 +683,7 @@ html.rot #levelsL .caseRow .st{ order:2 !important; margin-left:auto !important 
 }
 /* 教程全程使用 3D 画面，不再显示 2D 网格小地图。 */
 body.tut-on #cv3d{ opacity:1 !important; pointer-events:auto; }
-body.tut-on #cv{ display:none !important; }
+body.tut-on:not(.no-gl) #cv{ display:none !important; }
 /* 按 M 切成全屏速览时：盖在上面但半透明 */
 body.cv-full #cv{
   right:0 !important; top:0 !important;
@@ -6799,7 +6799,7 @@ function draw(now){
   if(mode==='playing') freeMove(dt);
   if(G && G.isTut) tutTimerTick(dt);
   /* 教程已经全走 3D；旧平面教程的 2D 世界绘制直接跳过，别再往隐藏画布上空画。 */
-  var flat2d = !(G && (G.isTut || (typeof tutOn !== 'undefined' && tutOn)));
+  var flat2d = window.__ECHO_NO_GL || !(G && (G.isTut || (typeof tutOn !== 'undefined' && tutOn)));
   if(flat2d){
     var lx=0, ly=0;
     if(shakeT>0){ shakeT-=dt; lx=(Math.random()-0.5)*8; ly=(Math.random()-0.5)*8; }
@@ -6923,6 +6923,19 @@ function drawMarks(){
 }
 
 function drawObjects(){
+  if(G.isTut && window.__ECHO_NO_GL){
+    ctx.save();
+    ctx.font='bold 15px sans-serif'; ctx.textAlign='center';
+    [G.def.tutSwitches,G.def.tutLamps].forEach(function(points,row){
+      points.forEach(function(pt,i){
+        var x=(pt[0]+.5)*CS, y=(pt[1]+.5)*CS;
+        ctx.fillStyle='#11282d';ctx.fillRect(x-22,y-15,44,30);
+        ctx.fillStyle=row?'#ffda87':G.tutSwitches[i]?'#96ffbc':'#ace9ff';
+        ctx.fillText(row?'灯'+(i+1):(G.tutSwitches[i]?'开':'关')+(i+1),x,y+5);
+      });
+    });
+    ctx.restore();
+  }
   var past=G.cur==='past';
 
   // —— 时间轴上的人：只有他还在的那几分钟才看得见 ——
@@ -67709,8 +67722,8 @@ lit[x][y] = isWall ? false : (((x + y) % 2 === 0) === (def.lay === 0));
 class Scene3D {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !matchMedia("(pointer: coarse)").matches, alpha: false });
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2));
     this.renderer.shadowMap.enabled = false;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x060d0e);
@@ -69016,8 +69029,8 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
   'use strict';
   var cv3d = document.getElementById('cv3d');
   if (!cv3d) { console.warn('[3D] 找不到 #cv3d'); return; }
-  if (!window.THREE) { console.warn('[3D] THREE 未载入'); return; }
-  if (!window.ECHO3D) { console.warn('[3D] ECHO3D 未载入'); return; }
+  if (!window.THREE) { fallback2D('THREE 未载入'); return; }
+  if (!window.ECHO3D) { fallback2D('ECHO3D 未载入'); return; }
 
   var S = null;
   function fallback2D(reason) {
@@ -69032,13 +69045,6 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
       /* 旋转布局下 body 宽高是屏高×屏宽，直接用 vw/vh 会错位；交给 body.no-gl 的 width/height:100% 铺满。 */
     }
   }
-  function webglAvailable() {
-    try {
-      var c = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
-    } catch (e) { return false; }
-  }
-  if (!webglAvailable()) { fallback2D('WebGL 不可用'); return; }
   try {
     S = new window.ECHO3D.Scene3D(cv3d);
   } catch (e) {
@@ -69046,6 +69052,22 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
     return;
   }
   window.__ECHO3D = S;
+  var lost=false, failures=0;
+  cv3d.addEventListener('webglcontextlost',function(e){
+    e.preventDefault();
+    lost=true;
+    fallback2D('WebGL 上下文丢失');
+    window.dispatchEvent(new Event('resize'));
+  });
+  cv3d.addEventListener('webglcontextrestored',function(){
+    lost=false; failures=0;
+    window.__ECHO_NO_GL=false;
+    window.__3dErr=null;
+    document.body.classList.remove('no-gl');
+    cv3d.style.display='';
+    document.getElementById('cv').style.pointerEvents='';
+    window.dispatchEvent(new Event('resize'));
+  });
 
   var lastLevel = null;
   var lastG = null;
@@ -69110,6 +69132,7 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
   };
 
   function frame(now) {
+    if(lost){requestAnimationFrame(frame);return;}
     var dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
     lastT = now;
     var G = window.__ECHO && window.__ECHO.G;
@@ -69123,7 +69146,7 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
         S.setGates((G.gates || []).map(function (g) {
           return { at: [g.x, g.y], life: 1 };
         }));
-        S.update(dt, G);
+        S.update(dt, G); failures=0;
       } else {
         if (!booted) {
           booted = true;
@@ -69133,7 +69156,13 @@ window.ECHO3D = { Scene3D: Scene3D, parseMap: parseMap, TILE: TILE, WALL_H: WALL
         }
         S.update(dt, null);
       }
+      failures=0;
     } catch (e) {
+      if(++failures>=3){
+        fallback2D('render: '+e.message);
+        window.dispatchEvent(new Event('resize'));
+        return;
+      }
       if (!window.__3dErr) {
         window.__3dErr = String(e && e.message);
         console.warn('[3D] frame error:', e);
